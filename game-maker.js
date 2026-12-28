@@ -1,13 +1,14 @@
 document.addEventListener("DOMContentLoaded", () => {
   "use strict";
 
-  // ==========================================
-  // AURIX GAME MAKER - COMPLETE JAVASCRIPT
-  // ==========================================
+  // ============================================
+  // AURIX GAME MAKER V3
+  // ============================================
 
   const API_URL = "https://nova-ai-backend.ishreyaskamble.workers.dev";
+  const STORAGE_KEY = "aurix_saved_games";
 
-  const $ = (id) => document.getElementById(id);
+  const $ = id => document.getElementById(id);
 
   const el = {
     mode2D: $("mode2D"),
@@ -34,46 +35,54 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const required = [
-    "mode2D", "mode3D", "gamePrompt", "generateBtn",
-    "gameFrame", "playBtn", "restartBtn", "fullscreenBtn",
-    "downloadBtn", "saveBtn"
+    "mode2D",
+    "mode3D",
+    "gamePrompt",
+    "generateBtn",
+    "gameFrame",
+    "playBtn",
+    "restartBtn",
+    "fullscreenBtn",
+    "downloadBtn",
+    "saveBtn"
   ];
 
   const missing = required.filter(id => !$(id));
 
   if (missing.length) {
-    console.error("AURIX missing HTML elements:", missing);
-    alert("AURIX Game Maker HTML is missing: " + missing.join(", "));
+    console.error("Missing HTML elements:", missing);
+    alert("Missing HTML elements: " + missing.join(", "));
     return;
   }
 
   let currentMode = "2D";
-  let currentGameHTML = "";
-  let currentGameName = "My AURIX Game";
+  let currentHTML = "";
+  let currentName = "My AURIX Game";
   let generating = false;
 
-  // ==========================================
-  // MESSAGE DISPLAY
-  // ==========================================
+  // ============================================
+  // MESSAGES
+  // ============================================
 
-  function showMessage(message, type = "error") {
+  function message(text, type = "error") {
     if (!el.messageBox) {
-      console.log(message);
+      console.log(text);
       return;
     }
 
-    el.messageBox.textContent = message;
+    el.messageBox.textContent = text;
     el.messageBox.style.display = "block";
     el.messageBox.dataset.type = type;
   }
 
-  function hideMessage() {
+  function clearMessage() {
     if (!el.messageBox) return;
+
     el.messageBox.textContent = "";
     el.messageBox.style.display = "none";
   }
 
-  function setLoading(active, text = "Creating your game...") {
+  function loading(active, text = "Creating your game...") {
     if (el.loadingState) {
       el.loadingState.style.display = active ? "flex" : "none";
     }
@@ -88,52 +97,57 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (el.generateBtn) {
       el.generateBtn.disabled = active;
-      el.generateBtn.textContent = active ? "GENERATING..." : "GENERATE GAME";
+      el.generateBtn.textContent = active
+        ? "GENERATING..."
+        : "GENERATE GAME";
     }
 
     if (el.previewStatus) {
-      el.previewStatus.textContent = active ? "Generating..." : "Ready";
+      el.previewStatus.textContent = active
+        ? "Generating..."
+        : "Ready";
     }
   }
 
-  // ==========================================
-  // MODE SELECTION
-  // ==========================================
+  // ============================================
+  // MODE
+  // ============================================
 
-  function selectMode(mode) {
+  function setMode(mode) {
     currentMode = mode;
 
     el.mode2D.classList.toggle("active", mode === "2D");
     el.mode3D.classList.toggle("active", mode === "3D");
 
     if (el.previewSubtitle) {
-      el.previewSubtitle.textContent =
-        mode === "2D" ? "2D GAME PREVIEW" : "3D GAME PREVIEW";
+      el.previewSubtitle.textContent = mode + " GAME PREVIEW";
     }
 
-    hideMessage();
+    clearMessage();
   }
 
-  el.mode2D.addEventListener("click", () => selectMode("2D"));
-  el.mode3D.addEventListener("click", () => selectMode("3D"));
+  el.mode2D.addEventListener("click", () => setMode("2D"));
+  el.mode3D.addEventListener("click", () => setMode("3D"));
 
-  // ==========================================
-  // PROMPT CHARACTER COUNT
-  // ==========================================
+  // ============================================
+  // CHARACTER COUNT
+  // ============================================
 
-  if (el.prompt && el.characterCount) {
+  if (el.characterCount) {
     el.prompt.addEventListener("input", () => {
       el.characterCount.textContent = el.prompt.value.length;
     });
   }
 
-  // ==========================================
+  // ============================================
   // EXAMPLE PROMPTS
-  // ==========================================
+  // ============================================
 
   document.querySelectorAll(".example").forEach(button => {
     button.addEventListener("click", () => {
-      const prompt = button.dataset.prompt || button.textContent.trim();
+      const prompt =
+        button.dataset.prompt ||
+        button.textContent.trim();
 
       el.prompt.value = prompt;
 
@@ -142,36 +156,45 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       el.prompt.focus();
-      hideMessage();
+      clearMessage();
     });
   });
 
-  // ==========================================
-  // BACKEND REQUEST
-  // ==========================================
+  // ============================================
+  // AI REQUEST
+  // ============================================
 
-  async function callAI(prompt) {
+  async function requestAI(prompt) {
     const systemPrompt = `
-You are AURIX GAME ENGINE, an expert HTML5 game developer.
+You are AURIX GAME ENGINE, a professional browser game developer.
 
-Create a complete, playable ${currentMode} browser game.
+Create a complete playable ${currentMode} HTML5 game.
 
-IMPORTANT RULES:
-1. Return a complete HTML document.
-2. Include all CSS and JavaScript inside the HTML.
-3. Do not use Markdown code fences.
-4. Do not explain your code.
-5. Do not use placeholders or unfinished functions.
-6. Make the game playable immediately.
-7. Include a start screen, game controls, score and restart functionality.
-8. Make the interface polished and responsive.
-9. For 2D, use HTML Canvas.
-10. For 3D, use Three.js from its CDN.
-11. Ensure the game works inside an iframe.
-12. Return only the complete HTML document.
-
-The game must follow this user request:
+USER GAME IDEA:
 ${prompt}
+
+MANDATORY REQUIREMENTS:
+
+1. Return a complete HTML document.
+2. Begin your response with <!DOCTYPE html>.
+3. Include all CSS inside <style>.
+4. Include all JavaScript inside <script>.
+5. End with </html>.
+6. Never use Markdown code fences.
+7. Never return explanations.
+8. Do not leave TODOs or placeholders.
+9. Make the game playable immediately.
+10. Include a polished start screen.
+11. Include score and game controls.
+12. Include a working restart feature.
+13. Make the game responsive.
+14. Use Canvas for 2D games.
+15. Use Three.js CDN for 3D games.
+16. Keep the entire game in one HTML file.
+17. Make all buttons functional.
+18. Ensure the game can run inside an iframe.
+
+Return ONLY the HTML source code.
 `;
 
     let response;
@@ -190,42 +213,44 @@ ${prompt}
             },
             {
               role: "user",
-              content: "Build the complete playable game now."
+              content: "Generate the complete playable HTML game now."
             }
           ]
         })
       });
     } catch (error) {
       throw new Error(
-        "NETWORK ERROR: Could not connect to AURIX backend. " +
-        "Check your internet connection and Worker URL. Details: " +
-        error.message
+        "NETWORK ERROR: " + error.message +
+        ". Check the backend URL, internet connection and CORS settings."
       );
     }
 
-    const rawText = await response.text();
+    const raw = await response.text();
 
     let data;
 
     try {
-      data = JSON.parse(rawText);
+      data = JSON.parse(raw);
     } catch {
       throw new Error(
-        "BACKEND ERROR: The server returned invalid JSON. " +
-        "HTTP " + response.status + ". Response: " +
-        rawText.slice(0, 500)
+        "INVALID BACKEND RESPONSE. HTTP " +
+        response.status +
+        ". Response: " +
+        raw.slice(0, 700)
       );
     }
 
     if (!response.ok) {
       throw new Error(
         "HTTP " + response.status + ": " +
-        (data.error || data.message || rawText.slice(0, 500))
+        (data.error || data.message || JSON.stringify(data))
       );
     }
 
     if (data.error) {
-      throw new Error("AI PROVIDER ERROR: " + data.error);
+      throw new Error(
+        "AI ERROR: " + data.error
+      );
     }
 
     const reply =
@@ -234,65 +259,81 @@ ${prompt}
       data.content ||
       data.message;
 
-    if (!reply || typeof reply !== "string") {
+    if (typeof reply !== "string" || !reply.trim()) {
       throw new Error(
-        "EMPTY AI RESPONSE: Backend did not return a text reply. " +
-        JSON.stringify(data).slice(0, 500)
+        "EMPTY AI RESPONSE: " + JSON.stringify(data).slice(0, 700)
       );
     }
 
     return reply;
   }
 
-  // ==========================================
-  // EXTRACT GENERATED HTML
-  // ==========================================
+  // ============================================
+  // HTML EXTRACTION
+  // ============================================
 
   function extractHTML(reply) {
-    let html = reply.trim();
+    let html = String(reply || "").trim();
 
+    // Remove Markdown fences
     html = html
-      .replace(/^```html\s*/i, "")
-      .replace(/^```\s*/i, "")
-      .replace(/\s*```$/, "")
+      .replace(/^```(?:html|HTML)?\s*/i, "")
+      .replace(/\s*```$/i, "")
       .trim();
 
-    const start = html.toLowerCase().indexOf("<!doctype html");
+    // Remove explanation before the HTML
+    const documentStart = html.search(
+      /<!doctype\s+html|<html[\s>]/i
+    );
 
-    if (start !== -1) {
-      html = html.slice(start);
-    } else {
-      const htmlStart = html.toLowerCase().indexOf("<html");
-
-      if (htmlStart !== -1) {
-        html = html.slice(htmlStart);
-      }
+    if (documentStart >= 0) {
+      html = html.slice(documentStart);
     }
 
-    const end = html.toLowerCase().lastIndexOf("</html>");
-
-    if (end !== -1) {
-      html = html.slice(0, end + 7);
-    }
-
+    // Complete document
     if (
-      !html.toLowerCase().includes("<html") &&
-      !html.toLowerCase().includes("<body")
+      /<html[\s>]/i.test(html) &&
+      /<\/html>/i.test(html)
     ) {
-      throw new Error(
-        "NO HTML GAME FOUND: The AI replied, but did not return a complete HTML game. Try generating again."
-      );
+      return html;
     }
 
-    return html;
+    // HTML fragment
+    const hasUsefulHTML =
+      /<(canvas|body|div|main|section|button|script|style)[\s>]/i.test(html);
+
+    if (hasUsefulHTML) {
+      return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURIX Generated Game</title>
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { overflow: auto; }
+</style>
+</head>
+<body>
+${html}
+</body>
+</html>`;
+    }
+
+    throw new Error(
+      "The AI returned text but no usable HTML. " +
+      "Its response may be incomplete. Preview: " +
+      html.slice(0, 300)
+    );
   }
 
-  // ==========================================
-  // DISPLAY GAME
-  // ==========================================
+  // ============================================
+  // PREVIEW
+  // ============================================
 
-  function showGame(html) {
-    currentGameHTML = html;
+  function displayGame(html) {
+    currentHTML = html;
 
     el.gameFrame.srcdoc = html;
     el.gameFrame.style.display = "block";
@@ -311,87 +352,86 @@ ${prompt}
 
     if (el.previewSubtitle) {
       el.previewSubtitle.textContent =
-        currentMode + " GAME GENERATED SUCCESSFULLY";
+        currentMode + " GAME GENERATED";
     }
   }
 
-  // ==========================================
-  // GENERATE GAME
-  // ==========================================
+  // ============================================
+  // GENERATE
+  // ============================================
 
-  async function generateGame(customPrompt) {
+  async function generate(promptOverride) {
     if (generating) return;
 
-    const prompt = (customPrompt || el.prompt.value).trim();
+    const prompt = String(
+      promptOverride || el.prompt.value
+    ).trim();
 
-    if (!prompt) {
-      showMessage("Please enter a game idea first.");
+    if (prompt.length < 5) {
+      message("Please enter a game idea with at least 5 characters.");
       el.prompt.focus();
       return;
     }
 
-    if (prompt.length < 5) {
-      showMessage("Please describe your game idea in more detail.");
-      return;
-    }
-
     generating = true;
-    hideMessage();
-    setLoading(true, "Connecting to AURIX AI...");
+    clearMessage();
+
+    loading(true, "Connecting to AURIX AI...");
 
     try {
-      console.log("AURIX: Sending game prompt:", prompt);
+      console.log("AURIX prompt:", prompt);
 
-      setLoading(true, "AI is designing your game...");
+      loading(true, "AI is designing your game...");
 
-      const reply = await callAI(prompt);
+      const reply = await requestAI(prompt);
 
-      console.log("AURIX AI response:", reply);
+      console.log("AURIX raw response:", reply);
 
-      setLoading(true, "Building your game preview...");
+      loading(true, "Preparing game preview...");
 
       const html = extractHTML(reply);
 
-      currentGameName = prompt.slice(0, 45);
+      currentName = prompt.slice(0, 60);
 
-      showGame(html);
+      displayGame(html);
 
-      showMessage("Your game has been generated successfully!", "success");
+      message("Game generated successfully!", "success");
 
     } catch (error) {
-      console.error("AURIX GENERATION ERROR:", error);
+      console.error("AURIX GAME GENERATION ERROR:", error);
 
-      setLoading(false);
+      loading(false);
 
-      if (el.emptyState) {
-        el.emptyState.style.display = currentGameHTML ? "none" : "flex";
+      if (currentHTML && el.emptyState) {
+        el.emptyState.style.display = "none";
       }
 
       if (el.previewStatus) {
         el.previewStatus.textContent = "Generation Failed";
       }
 
-      showMessage("GENERATION FAILED\n\n" + error.message);
+      message(
+        "GENERATION FAILED\n\n" +
+        error.message
+      );
 
     } finally {
       generating = false;
 
-      if (el.generateBtn) {
-        el.generateBtn.disabled = false;
-        el.generateBtn.textContent = "GENERATE GAME";
-      }
+      el.generateBtn.disabled = false;
+      el.generateBtn.textContent = "GENERATE GAME";
     }
   }
 
-  el.generateBtn.addEventListener("click", () => generateGame());
+  el.generateBtn.addEventListener("click", () => generate());
 
-  // ==========================================
-  // PLAY GAME
-  // ==========================================
+  // ============================================
+  // PLAY
+  // ============================================
 
   el.playBtn.addEventListener("click", () => {
-    if (!currentGameHTML) {
-      showMessage("Generate a game first.");
+    if (!currentHTML) {
+      message("Generate a game first.");
       return;
     }
 
@@ -402,51 +442,47 @@ ${prompt}
     }
   });
 
-  // ==========================================
-  // RESTART GAME
-  // ==========================================
+  // ============================================
+  // RESTART
+  // ============================================
 
   el.restartBtn.addEventListener("click", () => {
-    if (!currentGameHTML) {
-      showMessage("Generate a game first.");
+    if (!currentHTML) {
+      message("Generate a game first.");
       return;
     }
 
-    el.gameFrame.srcdoc = currentGameHTML;
+    el.gameFrame.srcdoc = currentHTML;
   });
 
-  // ==========================================
+  // ============================================
   // FULLSCREEN
-  // ==========================================
+  // ============================================
 
   el.fullscreenBtn.addEventListener("click", async () => {
-    if (!currentGameHTML) {
-      showMessage("Generate a game first.");
+    if (!currentHTML) {
+      message("Generate a game first.");
       return;
     }
 
     try {
-      if (el.gameFrame.requestFullscreen) {
-        await el.gameFrame.requestFullscreen();
-      } else {
-        showMessage("Fullscreen is not supported by this browser.");
-      }
+      await el.gameFrame.requestFullscreen();
     } catch (error) {
-      showMessage("Fullscreen error: " + error.message);
+      message("Fullscreen error: " + error.message);
     }
   });
 
-  // ==========================================
-  // DOWNLOAD GAME
-  // ==========================================
+  // ============================================
+  // DOWNLOAD
+  // ============================================
 
   el.downloadBtn.addEventListener("click", () => {
-    if (!currentGameHTML) {
-      showMessage("Generate a game first.");
+    if (!currentHTML) {
+      message("Generate a game first.");
       return;
     }
 
-    const blob = new Blob([currentGameHTML], {
+    const blob = new Blob([currentHTML], {
       type: "text/html"
     });
 
@@ -460,69 +496,36 @@ ${prompt}
     link.click();
     link.remove();
 
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
 
-  // ==========================================
-  // SAVE GAME
-  // ==========================================
+  // ============================================
+  // SAVED GAMES
+  // ============================================
 
   function getSavedGames() {
     try {
       return JSON.parse(
-        localStorage.getItem("aurix_saved_games") || "[]"
+        localStorage.getItem(STORAGE_KEY) || "[]"
       );
     } catch {
       return [];
     }
   }
 
-  function saveGame() {
-    if (!currentGameHTML) {
-      showMessage("Generate a game before saving.");
-      return;
-    }
-
-    const games = getSavedGames();
-
-    games.unshift({
-      name: currentGameName,
-      mode: currentMode,
-      html: currentGameHTML,
-      date: new Date().toLocaleString()
-    });
-
-    try {
-      localStorage.setItem(
-        "aurix_saved_games",
-        JSON.stringify(games.slice(0, 30))
-      );
-
-      renderSavedGames();
-      showMessage("Game saved successfully!", "success");
-
-    } catch (error) {
-      showMessage("Could not save game: " + error.message);
-    }
-  }
-
-  el.saveBtn.addEventListener("click", saveGame);
-
-  // ==========================================
-  // SAVED GAMES LIBRARY
-  // ==========================================
-
   function renderSavedGames() {
     if (!el.savedGames) return;
 
     const games = getSavedGames();
 
+    el.savedGames.innerHTML = "";
+
     if (!games.length) {
-      el.savedGames.innerHTML = "<p>No saved games yet.</p>";
+      const empty = document.createElement("p");
+      empty.textContent = "No saved games yet.";
+      el.savedGames.appendChild(empty);
       return;
     }
-
-    el.savedGames.innerHTML = "";
 
     games.forEach((game, index) => {
       const item = document.createElement("div");
@@ -532,90 +535,127 @@ ${prompt}
       title.textContent = game.name || "Untitled Game";
 
       const details = document.createElement("small");
-      details.textContent = (game.mode || "2D") + " · " + (game.date || "");
+      details.textContent =
+        (game.mode || "2D") + " · " + (game.date || "");
 
-      const loadButton = document.createElement("button");
-      loadButton.textContent = "Open";
-      loadButton.type = "button";
+      const open = document.createElement("button");
+      open.type = "button";
+      open.textContent = "Open";
 
-      loadButton.addEventListener("click", () => {
-        currentGameHTML = game.html;
-        currentGameName = game.name || "Saved Game";
-        currentMode = game.mode || "2D";
-
-        selectMode(currentMode);
-        showGame(currentGameHTML);
-        hideMessage();
+      open.addEventListener("click", () => {
+        currentHTML = game.html;
+        currentName = game.name;
+        setMode(game.mode || "2D");
+        displayGame(game.html);
+        clearMessage();
       });
 
-      item.append(title, details, loadButton);
+      item.append(title, details, open);
       el.savedGames.appendChild(item);
     });
   }
+
+  el.saveBtn.addEventListener("click", () => {
+    if (!currentHTML) {
+      message("Generate a game before saving.");
+      return;
+    }
+
+    const games = getSavedGames();
+
+    games.unshift({
+      name: currentName,
+      mode: currentMode,
+      html: currentHTML,
+      date: new Date().toLocaleString()
+    });
+
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(games.slice(0, 30))
+      );
+
+      renderSavedGames();
+      message("Game saved successfully!", "success");
+
+    } catch (error) {
+      message("Save failed: " + error.message);
+    }
+  });
 
   if (el.clearSavedBtn) {
     el.clearSavedBtn.addEventListener("click", () => {
       if (!confirm("Delete all saved games?")) return;
 
-      localStorage.removeItem("aurix_saved_games");
+      localStorage.removeItem(STORAGE_KEY);
       renderSavedGames();
-      showMessage("Saved games cleared.", "success");
+      message("Saved games deleted.", "success");
     });
   }
 
-  // ==========================================
+  // ============================================
   // IMPROVE GAME
-  // ==========================================
+  // ============================================
 
   if (el.editBtn) {
     el.editBtn.addEventListener("click", () => {
+      if (!currentHTML) {
+        message("Generate a game first.");
+        return;
+      }
+
       const instruction = el.editPrompt
         ? el.editPrompt.value.trim()
         : "";
 
-      if (!currentGameHTML) {
-        showMessage("Generate a game before editing.");
-        return;
-      }
-
       if (!instruction) {
-        showMessage("Enter what you want to improve.");
+        message("Enter your improvement request.");
         return;
       }
 
-      const newPrompt =
-        "Create a complete improved version of this game. " +
-        "Original game idea: " + currentGameName +
-        ". Requested improvements: " + instruction;
+      const prompt = `
+Improve this existing game:
+${currentName}
 
-      el.prompt.value = newPrompt;
-      generateGame(newPrompt);
-    });
-  }
+Requested changes:
+${instruction}
 
-  // ==========================================
-  // KEYBOARD SHORTCUT
-  // ==========================================
+Create a complete new playable game with all requested changes.
+`;
 
-  if (el.prompt) {
-    el.prompt.addEventListener("keydown", event => {
-      if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
-        event.preventDefault();
-        generateGame();
+      el.prompt.value = prompt;
+
+      if (el.characterCount) {
+        el.characterCount.textContent = prompt.length;
       }
+
+      generate(prompt);
     });
   }
 
-  // ==========================================
-  // INITIALIZE
-  // ==========================================
+  // ============================================
+  // KEYBOARD SHORTCUT
+  // ============================================
 
-  selectMode("2D");
+  el.prompt.addEventListener("keydown", event => {
+    if (
+      event.key === "Enter" &&
+      (event.ctrlKey || event.metaKey)
+    ) {
+      event.preventDefault();
+      generate();
+    }
+  });
+
+  // ============================================
+  // STARTUP
+  // ============================================
+
+  setMode("2D");
   renderSavedGames();
 
-  if (el.gameFrame) {
-    el.gameFrame.style.display = "none";
-  }
+  el.gameFrame.style.display = "none";
 
-  console.log("AURIX GAME MAKER initialized successfully.");
+  console.log("AURIX GAME MAKER V3 initialized.");
 });
