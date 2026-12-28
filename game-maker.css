@@ -1,14 +1,19 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
+/* ==========================================
+   AURIX GAME MAKER — WHITE PREMIUM EDITION
+========================================== */
+
 :root {
-  --bg: #101120;
-  --panel: #191a2e;
-  --panel2: #20213a;
+  --bg: #ffffff;
+  --panel: #ffffff;
+  --panel2: #f7f7fc;
   --purple: #806cff;
   --purple2: #6048ec;
-  --text: #f5f4ff;
-  --muted: #999bb8;
-  --border: #30314c;
+  --text: #191a2b;
+  --muted: #85899b;
+  --border: #e8e8f1;
+  --shadow: 0 12px 40px rgba(35,30,90,.07);
 }
 
 * {
@@ -17,14 +22,15 @@
   padding: 0;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   min-height: 100vh;
-  background:
-    radial-gradient(ellipse at 15% 0%,#29204f 0,transparent 38%),
-    radial-gradient(ellipse at 90% 20%,#182a4b 0,transparent 35%),
-    var(--bg);
+  background: #ffffff;
   color: var(--text);
-  font-family: 'DM Sans',sans-serif;
+  font-family: 'DM Sans', sans-serif;
 }
 
 button, textarea, input {
@@ -42,19 +48,22 @@ button {
   padding: 0 36px;
 }
 
+/* TOP BAR */
+
 .topbar {
   height: 78px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid #ffffff12;
+  border-bottom: 1px solid var(--border);
+  background: white;
 }
 
 .brand {
   display: flex;
   align-items: center;
   gap: 12px;
-  color: white;
+  color: var(--text);
   text-decoration: none;
   font-family: 'Space Grotesk',sans-serif;
   font-size: 17px;
@@ -62,7 +71,7 @@ button {
 }
 
 .brand b {
-  color: #a99aff;
+  color: var(--purple);
   margin-left: 5px;
 }
 
@@ -73,7 +82,8 @@ button {
   place-items: center;
   border-radius: 13px;
   background: linear-gradient(135deg,#a090ff,#5a42e6);
-  box-shadow: 0 7px 25px #806cff50;
+  box-shadow: 0 7px 25px #806cff35;
+  color: white;
   font-size: 23px;
 }
 
@@ -84,23 +94,28 @@ button {
 }
 
 .status {
-  color: #a6a7c2;
+  color: var(--muted);
   font-size: 12px;
 }
 
 .back-link {
-  color: white;
+  color: var(--text);
   text-decoration: none;
   border: 1px solid var(--border);
   padding: 10px 15px;
   border-radius: 10px;
   font-size: 12px;
+  background: white;
+  transition: .2s;
 }
 
 .back-link:hover {
   border-color: var(--purple);
-  color: #c4baff;
+  color: var(--purple);
+  background: #f7f5ff;
 }
+
+/* WORKSPACE */
 
 .workspace {
   display: grid;
@@ -114,7 +129,7 @@ button {
 }
 
 .eyebrow {
-  color: #a99aff;
+  color: var(--purple);
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 2px;
@@ -129,7 +144,7 @@ h1 {
 }
 
 h1 span {
-  color: #9886ff;
+  color: #806cff;
 }
 
 .intro {
@@ -140,15 +155,19 @@ h1 span {
   line-height: 1.8;
 }
 
+/* LABELS */
+
 .mode-heading,
 .prompt-label,
 .examples-title,
 .edit-heading {
-  color: #aaaac4;
+  color: #777b90;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 1.4px;
 }
+
+/* GAME MODE */
 
 .mode-options {
   display: grid;
@@ -165,8 +184,8 @@ h1 span {
   padding: 12px;
   border: 1px solid var(--border);
   border-radius: 13px;
-  background: var(--panel);
-  color: white;
+  background: #ffffff;
+  color: var(--text);
   text-align: left;
   transition: .2s;
 }
@@ -174,13 +193,13 @@ h1 span {
 .mode:hover,
 .mode.active {
   border-color: var(--purple);
-  background: #292344;
-  box-shadow: 0 0 0 2px #806cff15;
+  background: #f5f2ff;
+  box-shadow: 0 0 0 3px #806cff12;
 }
 
 .mode-icon {
   font-size: 25px;
-  color: #a99aff;
+  color: var(--purple);
 }
 
 .mode b,
@@ -198,6 +217,8 @@ h1 span {
   font-size: 10px;
 }
 
+/* PROMPT */
+
 textarea {
   width: 100%;
   height: 150px;
@@ -207,29 +228,33 @@ textarea {
   outline: none;
   border: 1px solid var(--border);
   border-radius: 14px;
-  background: var(--panel);
-  color: white;
+  background: #fafaff;
+  color: var(--text);
   line-height: 1.7;
   font-size: 13px;
+  transition: .2s;
 }
 
 textarea:focus,
 input:focus {
   border-color: var(--purple);
+  box-shadow: 0 0 0 3px #806cff12;
 }
 
 textarea::placeholder,
 input::placeholder {
-  color: #777994;
+  color: #a4a5b5;
 }
 
 .prompt-footer {
   display: flex;
   justify-content: space-between;
   margin: 8px 2px 22px;
-  color: #777994;
+  color: var(--muted);
   font-size: 10px;
 }
+
+/* EXAMPLES */
 
 .examples-title {
   margin-bottom: 11px;
@@ -245,15 +270,19 @@ input::placeholder {
   padding: 9px 11px;
   border: 1px solid var(--border);
   border-radius: 9px;
-  background: #1a1b30;
-  color: #c6c5dc;
+  background: #f8f8fc;
+  color: #555970;
   font-size: 11px;
+  transition: .2s;
 }
 
 .example:hover {
   border-color: var(--purple);
-  color: white;
+  color: var(--purple);
+  background: #f5f2ff;
 }
+
+/* GENERATE BUTTON */
 
 .generate-btn {
   width: 100%;
@@ -265,13 +294,13 @@ input::placeholder {
   color: white;
   font-size: 14px;
   font-weight: 800;
-  box-shadow: 0 10px 28px #6655f540;
+  box-shadow: 0 10px 28px #6655f535;
   transition: .2s;
 }
 
 .generate-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 14px 35px #6655f55c;
+  box-shadow: 0 14px 35px #6655f54a;
 }
 
 .generate-btn:disabled {
@@ -282,11 +311,13 @@ input::placeholder {
 
 .small-note {
   margin-top: 13px;
-  color: #777994;
+  color: var(--muted);
   text-align: center;
   font-size: 10px;
   line-height: 1.6;
 }
+
+/* PREVIEW */
 
 .preview-column {
   min-width: 0;
@@ -301,6 +332,7 @@ input::placeholder {
 }
 
 .preview-title {
+  color: var(--text);
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 1.3px;
@@ -313,20 +345,22 @@ input::placeholder {
 }
 
 .preview-indicator {
-  color: #66d9ad;
+  color: #159e70;
   font-size: 10px;
   letter-spacing: .7px;
 }
+
+/* PREVIEW FRAME */
 
 .preview-frame {
   position: relative;
   width: 100%;
   min-height: 430px;
   overflow: hidden;
-  border: 1px solid #41405e;
+  border: 1px solid #e5e5ee;
   border-radius: 17px;
-  background: #090a15;
-  box-shadow: 0 20px 60px #0005;
+  background: #ffffff;
+  box-shadow: 0 15px 45px rgba(30,25,80,.07);
 }
 
 #gameFrame {
@@ -346,6 +380,7 @@ input::placeholder {
   justify-content: center;
   text-align: center;
   padding: 25px;
+  background: #ffffff;
 }
 
 .empty-icon {
@@ -354,46 +389,54 @@ input::placeholder {
   display: grid;
   place-items: center;
   margin-bottom: 20px;
-  border: 1px solid #8c7aff55;
+  border: 1px solid #e1dcff;
   border-radius: 27px;
-  background: #806cff19;
+  background: #f4f1ff;
   font-size: 37px;
 }
 
 .empty-state h2,
 .loading-state h3 {
+  color: var(--text);
   font-family: 'Space Grotesk',sans-serif;
   font-size: 22px;
 }
 
 .empty-state p,
 .loading-state p {
+  max-width: 330px;
   margin-top: 10px;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.6;
 }
 
+/* LOADING */
+
 .loading-state {
   display: none;
   position: absolute;
   inset: 0;
-  background: #0c0d1cf5;
+  background: #fffffffa;
 }
 
 .loader {
   width: 44px;
   height: 44px;
   margin-bottom: 22px;
-  border: 3px solid #ffffff22;
-  border-top-color: #9b8bff;
+  border: 3px solid #e8e5f5;
+  border-top-color: #806cff;
   border-radius: 50%;
   animation: spin .8s linear infinite;
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
+
+/* PREVIEW BUTTONS */
 
 .preview-toolbar {
   display: flex;
@@ -407,14 +450,17 @@ input::placeholder {
   padding: 10px 13px;
   border: 1px solid var(--border);
   border-radius: 9px;
-  background: var(--panel);
-  color: #d7d5ee;
+  background: white;
+  color: #555970;
   font-size: 11px;
+  transition: .2s;
 }
 
-.preview-toolbar button:not(:disabled):hover {
+.preview-toolbar button:not(:disabled):hover,
+.saved-heading button:hover {
   border-color: var(--purple);
-  color: white;
+  background: #f5f2ff;
+  color: var(--purple);
 }
 
 .preview-toolbar button:disabled {
@@ -422,13 +468,16 @@ input::placeholder {
   cursor: not-allowed;
 }
 
+/* EDIT PANEL */
+
 .edit-panel,
 .saved-panel {
   padding: 17px;
   border: 1px solid var(--border);
   border-radius: 13px;
-  background: #191a2d;
+  background: #ffffff;
   margin-bottom: 15px;
+  box-shadow: 0 5px 20px rgba(35,30,90,.035);
 }
 
 .edit-row {
@@ -445,8 +494,8 @@ input::placeholder {
   outline: none;
   border: 1px solid var(--border);
   border-radius: 9px;
-  background: #101120;
-  color: white;
+  background: #fafaff;
+  color: var(--text);
   font-size: 11px;
 }
 
@@ -460,16 +509,22 @@ input::placeholder {
   font-weight: 700;
 }
 
+.edit-row button:hover {
+  background: #5038d5;
+}
+
 .edit-row button:disabled {
   opacity: .4;
   cursor: not-allowed;
 }
 
+/* SAVED GAMES */
+
 .saved-heading {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  color: #aaaac4;
+  color: #777b90;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 1.2px;
@@ -482,7 +537,7 @@ input::placeholder {
 }
 
 .empty-saved {
-  color: #777994;
+  color: var(--muted);
   font-size: 11px;
 }
 
@@ -494,12 +549,12 @@ input::placeholder {
   padding: 11px;
   border: 1px solid var(--border);
   border-radius: 9px;
-  background: #111222;
+  background: #fafaff;
 }
 
 .saved-game strong {
   display: block;
-  color: #e7e5ff;
+  color: var(--text);
   font-size: 11px;
 }
 
@@ -512,21 +567,39 @@ input::placeholder {
 
 .saved-game button {
   padding: 7px 9px;
-  border: 1px solid var(--border);
+  border: 1px solid #ded8ff;
   border-radius: 7px;
-  background: #25213e;
-  color: #d7d0ff;
+  background: #f1eeff;
+  color: var(--purple2);
   font-size: 10px;
 }
 
+.saved-game button:hover {
+  background: #e7e1ff;
+}
+
+/* FOOTER */
+
 footer {
   padding: 20px 0 25px;
-  border-top: 1px solid #ffffff12;
-  color: #777994;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
   text-align: center;
   font-size: 9px;
   letter-spacing: 1.5px;
 }
+
+/* ACCESSIBILITY */
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 3px;
+}
+
+/* TABLET */
 
 @media(max-width:900px) {
   .workspace {
@@ -537,6 +610,8 @@ footer {
     max-width: 650px;
   }
 }
+
+/* MOBILE */
 
 @media(max-width:550px) {
   .studio {
@@ -591,5 +666,17 @@ footer {
 
   .edit-row button {
     min-height: 40px;
+  }
+}
+
+/* REDUCED MOTION */
+
+@media(prefers-reduced-motion:reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
   }
 }
