@@ -1,221 +1,367 @@
-// ========================================
-// AURIX AI - FRONTEND JAVASCRIPT
-// ========================================
+/* ==========================================
+   AURIX AI — COMPLETE FRONTEND JAVASCRIPT
+   Matches the current AURIX index.html
+========================================== */
 
 const API_URL = "https://nova-ai-backend.ishreyaskamble.workers.dev";
 
+// HTML ELEMENTS
+const sidebar = document.getElementById("sidebar");
+const newChatButton = document.getElementById("newChat");
+const historyElement = document.getElementById("history");
+const menuButton = document.getElementById("menuButton");
+const clearButton = document.getElementById("clearButton");
+const connectionStatus = document.getElementById("connectionStatus");
+
 const chatArea = document.getElementById("chatArea");
-const messagesContainer = document.getElementById("messages");
+const welcome = document.getElementById("welcome");
+const messagesElement = document.getElementById("messages");
+
 const messageInput = document.getElementById("messageInput");
 const sendButton = document.getElementById("sendButton");
-const welcomeScreen = document.getElementById("welcomeScreen");
-const newChatButton = document.getElementById("newChatButton");
-const clearButton = document.getElementById("clearButton");
+
 const imageButton = document.getElementById("imageButton");
 const voiceButton = document.getElementById("voiceButton");
 const documentButton = document.getElementById("documentButton");
-const fileInput = document.getElementById("fileInput");
-const historyList = document.getElementById("historyList");
-const menuButton = document.getElementById("menuButton");
-const sidebar = document.getElementById("sidebar");
+const documentInput = document.getElementById("documentInput");
+const modeLabel = document.getElementById("modeLabel");
 
+// APP STATE
 let messages = [];
-let currentChatId = Date.now().toString();
+let currentChatId = createId();
 let imageMode = false;
 let isLoading = false;
-let lastUserMessage = "";
+let recognition = null;
 
-// ========================================
-// CHAT STORAGE
-// ========================================
+const STORAGE_KEY = "aurix_ai_chats_v2";
+
+// ==========================================
+// UTILITIES
+// ==========================================
+
+function createId() {
+  return Date.now().toString() +
+    Math.random().toString(36).slice(2, 8);
+}
+
+function scrollToBottom() {
+  chatArea.scrollTop = chatArea.scrollHeight;
+}
+
+function setConnectionStatus(text, online = false) {
+  connectionStatus.textContent = text;
+
+  const dot = document.querySelector(".connection .online-dot");
+
+  if (dot) {
+    dot.style.background = online ? "#20c982" : "#f0a33a";
+    dot.style.boxShadow = online
+      ? "0 0 0 4px #20c98220"
+      : "0 0 0 4px #f0a33a20";
+  }
+}
+
+function setLoading(loading) {
+  isLoading = loading;
+  sendButton.disabled = loading;
+  sendButton.textContent = loading ? "…" : "↑";
+}
+
+// ==========================================
+// BACKEND CONNECTION CHECK
+// ==========================================
+
+async function checkBackend() {
+  setConnectionStatus("Connecting...");
+
+  try {
+    const response = await fetch(API_URL, {
+      method: "GET",
+      cache: "no-store"
+    });
+
+    if (!response.ok) {
+      throw new Error("Backend returned HTTP " + response.status);
+    }
+
+    const data = await response.json();
+
+    if (data.success && data.status === "online") {
+      setConnectionStatus("Connected", true);
+    } else {
+      setConnectionStatus("Backend unavailable");
+    }
+  } catch (error) {
+    console.error("AURIX connection error:", error);
+    setConnectionStatus("Connection failed");
+  }
+}
+
+// ==========================================
+// LOCAL CHAT STORAGE
+// ==========================================
+
+function getSavedChats() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+  } catch {
+    return [];
+  }
+}
 
 function saveChat() {
-  const chats = JSON.parse(localStorage.getItem("aurix_chats") || "[]");
+  if (messages.length === 0) return;
 
-  const existingIndex = chats.findIndex(
-    chat => chat.id === currentChatId
+  const chats = getSavedChats();
+
+  const firstUserMessage = messages.find(
+    item => item.role === "user"
   );
+
+  const title = firstUserMessage
+    ? firstUserMessage.content.slice(0, 42)
+    : "New conversation";
 
   const chat = {
     id: currentChatId,
-    title: messages.find(m => m.role === "user")?.content?.slice(0, 40) || "New Chat",
-    messages: messages,
+    title,
+    messages,
     updatedAt: Date.now()
   };
 
-  if (existingIndex >= 0) {
-    chats[existingIndex] = chat;
-  } else if (messages.length > 0) {
+  const index = chats.findIndex(
+    item => item.id === currentChatId
+  );
+
+  if (index >= 0) {
+    chats[index] = chat;
+  } else {
     chats.unshift(chat);
   }
 
-  localStorage.setItem("aurix_chats", JSON.stringify(chats.slice(0, 40)));
+  chats.sort((a, b) => b.updatedAt - a.updatedAt);
+
+  try {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(chats.slice(0, 40))
+    );
+  } catch (error) {
+    console.error("Could not save chat:", error);
+  }
+
   renderHistory();
 }
 
 function renderHistory() {
-  if (!historyList) return;
+  historyElement.innerHTML = "";
 
-  const chats = JSON.parse(localStorage.getItem("aurix_chats") || "[]");
-  historyList.innerHTML = "";
+  const chats = getSavedChats();
 
   chats.forEach(chat => {
     const item = document.createElement("div");
+
     item.className = "history-item";
-    item.textContent = chat.title || "New Chat";
 
     if (chat.id === currentChatId) {
       item.classList.add("active");
     }
 
-    item.addEventListener("click", () => loadChat(chat.id));
-    historyList.appendChild(item);
+    item.textContent = chat.title || "New conversation";
+
+    item.addEventListener("click", () => {
+      loadChat(chat.id);
+    });
+
+    historyElement.appendChild(item);
   });
 }
 
 function loadChat(id) {
-  const chats = JSON.parse(localStorage.getItem("aurix_chats") || "[]");
-  const chat = chats.find(item => item.id === id);
+  const chat = getSavedChats().find(item => item.id === id);
 
   if (!chat) return;
 
   currentChatId = chat.id;
   messages = chat.messages || [];
 
-  messagesContainer.innerHTML = "";
-  showChat();
+  messagesElement.innerHTML = "";
+  welcome.style.display = "none";
 
   messages.forEach(message => {
     addMessage(message.role, message.content, false);
   });
 
   renderHistory();
-  closeSidebarOnMobile();
+  closeMobileSidebar();
+  scrollToBottom();
 }
 
 function startNewChat() {
   messages = [];
-  currentChatId = Date.now().toString();
-  messagesContainer.innerHTML = "";
+  currentChatId = createId();
 
-  if (welcomeScreen) welcomeScreen.style.display = "block";
+  messagesElement.innerHTML = "";
+  welcome.style.display = "block";
 
-  imageMode = false;
-  updateImageButton();
+  messageInput.value = "";
+  messageInput.placeholder = "Message AURIX...";
+
+  setImageMode(false);
   renderHistory();
-  closeSidebarOnMobile();
+
+  closeMobileSidebar();
+  messageInput.focus();
 }
 
-function showChat() {
-  if (welcomeScreen) welcomeScreen.style.display = "none";
-}
-
-// ========================================
-// DISPLAY MESSAGES
-// ========================================
+// ==========================================
+// MESSAGE DISPLAY
+// ==========================================
 
 function addMessage(role, content, save = true) {
-  showChat();
+  welcome.style.display = "none";
 
   const message = document.createElement("div");
-  message.className = `message ${role}`;
+  message.className = "message " + role;
 
   const avatar = document.createElement("div");
   avatar.className = "message-avatar";
   avatar.textContent = role === "user" ? "YOU" : "A";
 
-  const contentWrapper = document.createElement("div");
-  contentWrapper.className = "message-content";
+  const contentBox = document.createElement("div");
+  contentBox.className = "message-content";
 
   const bubble = document.createElement("div");
   bubble.className = "message-bubble";
   bubble.textContent = content;
 
-  contentWrapper.appendChild(bubble);
+  contentBox.appendChild(bubble);
 
   if (role === "assistant") {
     const actions = document.createElement("div");
     actions.className = "message-actions";
 
-    const copyButton = makeActionButton("Copy", () => {
-      copyText(content);
-    });
+    const copy = document.createElement("button");
+    copy.textContent = "Copy";
+    copy.addEventListener("click", () => copyText(content, copy));
 
-    const speakButton = makeActionButton("Read aloud", () => {
-      speakText(content);
-    });
+    const speak = document.createElement("button");
+    speak.textContent = "Read aloud";
+    speak.addEventListener("click", () => speakText(content));
 
-    const regenerateButton = makeActionButton("Regenerate", () => {
-      regenerateResponse();
-    });
+    const regenerate = document.createElement("button");
+    regenerate.textContent = "Regenerate";
+    regenerate.addEventListener("click", regenerateResponse);
 
-    actions.append(copyButton, speakButton, regenerateButton);
-    contentWrapper.appendChild(actions);
+    actions.append(copy, speak, regenerate);
+    contentBox.appendChild(actions);
   }
 
-  message.append(avatar, contentWrapper);
-  messagesContainer.appendChild(message);
+  message.append(avatar, contentBox);
+  messagesElement.appendChild(message);
 
-  if (chatArea) {
-    chatArea.scrollTop = chatArea.scrollHeight;
-  }
+  scrollToBottom();
 
   if (save) saveChat();
 
   return message;
 }
 
-function makeActionButton(label, action) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.textContent = label;
-  button.addEventListener("click", action);
-  return button;
-}
+// ==========================================
+// TYPING INDICATOR
+// ==========================================
 
 function showTyping() {
-  const element = document.createElement("div");
-  element.className = "message";
-  element.id = "typingIndicator";
+  const typing = document.createElement("div");
 
-  element.innerHTML = `
-    <div class="message-avatar">A</div>
-    <div class="message-content">
-      <div class="typing">
-        <span></span><span></span><span></span>
-      </div>
-    </div>
-  `;
+  typing.className = "message";
+  typing.id = "aurixTyping";
 
-  messagesContainer.appendChild(element);
+  const avatar = document.createElement("div");
+  avatar.className = "message-avatar";
+  avatar.textContent = "A";
 
-  if (chatArea) {
-    chatArea.scrollTop = chatArea.scrollHeight;
+  const content = document.createElement("div");
+  content.className = "message-content";
+
+  const dots = document.createElement("div");
+  dots.className = "typing";
+
+  for (let i = 0; i < 3; i++) {
+    dots.appendChild(document.createElement("span"));
   }
+
+  content.appendChild(dots);
+  typing.append(avatar, content);
+
+  messagesElement.appendChild(typing);
+  scrollToBottom();
 }
 
 function removeTyping() {
-  document.getElementById("typingIndicator")?.remove();
+  document.getElementById("aurixTyping")?.remove();
 }
 
-// ========================================
+// ==========================================
+// CHAT API
+// ==========================================
+
+async function requestChat(history) {
+  const response = await fetch(API_URL + "/chat", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      messages: history.map(item => ({
+        role: item.role,
+        content: item.content
+      }))
+    })
+  });
+
+  let data;
+
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error("The server returned an invalid response.");
+  }
+
+  if (!response.ok || !data.reply) {
+    const details = data.failures
+      ?.map(item => item.provider + ": " + item.error)
+      .join("\n");
+
+    throw new Error(
+      details || data.error || "The AI request failed."
+    );
+  }
+
+  if (data.provider) {
+    console.log("AURIX provider:", data.provider);
+  }
+
+  return data.reply;
+}
+
+// ==========================================
 // SEND MESSAGE
-// ========================================
+// ==========================================
 
 async function sendMessage() {
   if (isLoading) return;
 
   const text = messageInput.value.trim();
-  if (!text && !imageMode) return;
 
-  if (imageMode && !text) {
-    alert("Please describe the image you want to create.");
+  if (!text) return;
+
+  if (imageMode) {
+    messageInput.value = "";
+    setImageMode(false);
+    await generateImage(text);
     return;
   }
-
-  lastUserMessage = text;
-  imageMode = false;
-  updateImageButton();
 
   messageInput.value = "";
   messageInput.style.height = "auto";
@@ -227,80 +373,121 @@ async function sendMessage() {
 
   addMessage("user", text, false);
 
-  isLoading = true;
-  sendButton.disabled = true;
+  setLoading(true);
   showTyping();
 
   try {
-    if (text && lastUserMessage && window.__aurixImageRequest) {
-      // Reserved for image mode; normal chat is handled below.
-    }
-
-    const response = await fetch(`${API_URL}/chat`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        messages: messages.map(message => ({
-          role: message.role,
-          content: message.content
-        }))
-      })
-    });
-
-    const data = await response.json();
-
-    if (!response.ok || !data.reply) {
-      throw new Error(
-        data.error || data.message || "The AI provider did not return a reply."
-      );
-    }
+    const reply = await requestChat(messages);
 
     removeTyping();
 
     messages.push({
       role: "assistant",
-      content: data.reply
+      content: reply
     });
 
-    addMessage("assistant", data.reply, false);
+    addMessage("assistant", reply, false);
     saveChat();
 
   } catch (error) {
     removeTyping();
 
-    const errorText = `I couldn't complete that request. ${error.message}`;
+    console.error("Chat error:", error);
+
+    const errorMessage =
+      "AURIX couldn't complete your request.\n\n" +
+      error.message;
 
     messages.push({
       role: "assistant",
-      content: errorText
+      content: errorMessage
     });
 
-    addMessage("assistant", errorText, false);
+    addMessage("assistant", errorMessage, false);
     saveChat();
 
   } finally {
-    isLoading = false;
-    sendButton.disabled = false;
+    setLoading(false);
     messageInput.focus();
   }
 }
 
-// ========================================
+// ==========================================
+// REGENERATE LAST RESPONSE
+// ==========================================
+
+async function regenerateResponse() {
+  if (isLoading || messages.length < 2) return;
+
+  const lastAssistant = messages[messages.length - 1];
+
+  if (lastAssistant.role !== "assistant") return;
+
+  messages.pop();
+
+  messagesElement.innerHTML = "";
+
+  welcome.style.display = "none";
+
+  messages.forEach(item => {
+    addMessage(item.role, item.content, false);
+  });
+
+  setLoading(true);
+  showTyping();
+
+  try {
+    const reply = await requestChat(messages);
+
+    removeTyping();
+
+    messages.push({
+      role: "assistant",
+      content: reply
+    });
+
+    addMessage("assistant", reply, false);
+    saveChat();
+
+  } catch (error) {
+    removeTyping();
+
+    const errorMessage =
+      "Regeneration failed: " + error.message;
+
+    messages.push({
+      role: "assistant",
+      content: errorMessage
+    });
+
+    addMessage("assistant", errorMessage, false);
+    saveChat();
+
+  } finally {
+    setLoading(false);
+  }
+}
+
+// ==========================================
 // IMAGE GENERATION
-// ========================================
+// ==========================================
 
 async function generateImage(prompt) {
   if (isLoading) return;
 
-  isLoading = true;
-  sendButton.disabled = true;
+  setLoading(true);
+
+  messages.push({
+    role: "user",
+    content: "Create an image: " + prompt
+  });
+
+  addMessage("user", "Create an image: " + prompt, false);
 
   showTyping();
 
   try {
-    const response = await fetch(`${API_URL}/image`, {
+    const response = await fetch(API_URL + "/image", {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
@@ -315,7 +502,6 @@ async function generateImage(prompt) {
     }
 
     removeTyping();
-    showChat();
 
     const message = document.createElement("div");
     message.className = "message assistant";
@@ -333,142 +519,159 @@ async function generateImage(prompt) {
 
     const image = document.createElement("img");
     image.className = "message-image";
-
-    const mimeType = data.mimeType || "image/png";
-    image.src = `data:${mimeType};base64,${data.image}`;
     image.alt = prompt;
+
+    if (data.image.startsWith("data:")) {
+      image.src = data.image;
+    } else {
+      image.src =
+        "data:" + (data.mimeType || "image/png") +
+        ";base64," + data.image;
+    }
 
     content.append(bubble, image);
     message.append(avatar, content);
-    messagesContainer.appendChild(message);
+
+    messagesElement.appendChild(message);
+    scrollToBottom();
+
+    messages.push({
+      role: "assistant",
+      content: "[Image generated: " + prompt + "]"
+    });
+
+    saveChat();
 
   } catch (error) {
     removeTyping();
-    addMessage("assistant", `Image generation failed: ${error.message}`);
+
+    console.error("Image error:", error);
+
+    const errorMessage =
+      "Image generation failed: " + error.message;
+
+    messages.push({
+      role: "assistant",
+      content: errorMessage
+    });
+
+    addMessage("assistant", errorMessage, false);
+    saveChat();
+
   } finally {
-    isLoading = false;
-    sendButton.disabled = false;
+    setLoading(false);
   }
 }
 
-// ========================================
-// IMAGE BUTTON
-// ========================================
+// ==========================================
+// IMAGE MODE
+// ==========================================
 
-function updateImageButton() {
-  if (!imageButton) return;
+function setImageMode(enabled) {
+  imageMode = enabled;
 
-  imageButton.classList.toggle("active", imageMode);
-  imageButton.textContent = imageMode ? "Image mode ON" : "Image";
+  imageButton.classList.toggle("active", enabled);
+
+  imageButton.textContent = enabled
+    ? "◈ Image ON"
+    : "◈ Image";
+
+  messageInput.placeholder = enabled
+    ? "Describe the image you want AURIX to create..."
+    : "Message AURIX...";
+
+  modeLabel.textContent = enabled
+    ? "IMAGE GENERATION"
+    : "AI CHAT";
 }
 
-imageButton?.addEventListener("click", () => {
-  imageMode = !imageMode;
-  updateImageButton();
-
-  messageInput.placeholder = imageMode
-    ? "Describe the image you want AURIX to create..."
-    : "Message AURIX AI...";
-
+imageButton.addEventListener("click", () => {
+  setImageMode(!imageMode);
   messageInput.focus();
 });
 
-// ========================================
-// SEND BUTTON AND ENTER KEY
-// ========================================
-
-sendButton?.addEventListener("click", () => {
-  const text = messageInput.value.trim();
-
-  if (imageMode && text) {
-    messageInput.value = "";
-    imageMode = false;
-    updateImageButton();
-    messageInput.placeholder = "Message AURIX AI...";
-    generateImage(text);
-  } else {
-    sendMessage();
-  }
-});
-
-messageInput?.addEventListener("keydown", event => {
-  if (event.key === "Enter" && !event.shiftKey) {
-    event.preventDefault();
-    sendButton.click();
-  }
-});
-
-messageInput?.addEventListener("input", () => {
-  messageInput.style.height = "auto";
-  messageInput.style.height =
-    Math.min(messageInput.scrollHeight, 160) + "px";
-});
-
-// ========================================
+// ==========================================
 // VOICE INPUT
-// ========================================
+// ==========================================
 
-voiceButton?.addEventListener("click", () => {
+voiceButton.addEventListener("click", () => {
   const SpeechRecognition =
-    window.SpeechRecognition || window.webkitSpeechRecognition;
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
 
   if (!SpeechRecognition) {
-    alert("Voice input is not supported in this browser. Try Chrome.");
+    alert("Voice input is not supported here. Try Chrome.");
     return;
   }
 
-  const recognition = new SpeechRecognition();
+  if (recognition) {
+    recognition.stop();
+    return;
+  }
+
+  recognition = new SpeechRecognition();
 
   recognition.lang = "en-IN";
   recognition.interimResults = false;
   recognition.continuous = false;
 
-  voiceButton.classList.add("active");
   voiceButton.textContent = "Listening...";
+  voiceButton.classList.add("active");
 
   recognition.onresult = event => {
     const transcript = event.results[0][0].transcript;
+
     messageInput.value = (
       messageInput.value + " " + transcript
     ).trim();
+
+    messageInput.focus();
   };
 
-  recognition.onerror = () => {
-    alert("Microphone error. Check your browser microphone permission.");
+  recognition.onerror = event => {
+    console.error("Voice input error:", event.error);
   };
 
   recognition.onend = () => {
+    recognition = null;
+    voiceButton.textContent = "🎙 Voice";
     voiceButton.classList.remove("active");
-    voiceButton.textContent = "Voice";
   };
 
-  recognition.start();
+  try {
+    recognition.start();
+  } catch (error) {
+    recognition = null;
+    voiceButton.textContent = "🎙 Voice";
+    voiceButton.classList.remove("active");
+  }
 });
 
-// ========================================
+// ==========================================
 // DOCUMENT UPLOAD
-// Supports TXT, MD and CSV files
-// ========================================
+// TXT, MD AND CSV
+// ==========================================
 
-documentButton?.addEventListener("click", () => {
-  fileInput?.click();
+documentButton.addEventListener("click", () => {
+  documentInput.click();
 });
 
-fileInput?.addEventListener("change", async () => {
-  const file = fileInput.files?.[0];
+documentInput.addEventListener("change", async () => {
+  const file = documentInput.files?.[0];
+
   if (!file) return;
 
   const allowed = /\.(txt|md|csv)$/i.test(file.name);
 
   if (!allowed) {
-    alert("Currently supported: TXT, MD and CSV files.");
-    fileInput.value = "";
+    alert("Supported files: TXT, MD and CSV.");
+    documentInput.value = "";
     return;
   }
 
   if (file.size > 1024 * 1024) {
-    alert("Please upload a document smaller than 1 MB.");
-    fileInput.value = "";
+    alert("Please select a file smaller than 1 MB.");
+    documentInput.value = "";
     return;
   }
 
@@ -476,38 +679,53 @@ fileInput?.addEventListener("change", async () => {
     const content = await file.text();
 
     messageInput.value =
-      `Please read and help me with this document: ${file.name}\n\n${content}`;
+      "Please read and analyse this document: " +
+      file.name +
+      "\n\n" +
+      content;
 
     messageInput.focus();
 
   } catch (error) {
-    alert("Could not read this document.");
+    alert("Could not read the selected document.");
   }
 
-  fileInput.value = "";
+  documentInput.value = "";
 });
 
-// ========================================
-// COPY AND READ ALOUD
-// ========================================
+// ==========================================
+// COPY RESPONSE
+// ==========================================
 
-async function copyText(text) {
+async function copyText(text, button) {
   try {
     await navigator.clipboard.writeText(text);
-    alert("Copied!");
   } catch {
-    const textarea = document.createElement("textarea");
-    textarea.value = text;
-    document.body.appendChild(textarea);
-    textarea.select();
+    const temporary = document.createElement("textarea");
+
+    temporary.value = text;
+    document.body.appendChild(temporary);
+
+    temporary.select();
     document.execCommand("copy");
-    textarea.remove();
-    alert("Copied!");
+
+    temporary.remove();
   }
+
+  const oldText = button.textContent;
+  button.textContent = "Copied!";
+
+  setTimeout(() => {
+    button.textContent = oldText;
+  }, 1500);
 }
 
+// ==========================================
+// READ ALOUD
+// ==========================================
+
 function speakText(text) {
-  if (!("speechSynthesis" in window)) {
+  if (!window.speechSynthesis) {
     alert("Read aloud is not supported in this browser.");
     return;
   }
@@ -515,122 +733,68 @@ function speakText(text) {
   window.speechSynthesis.cancel();
 
   const utterance = new SpeechSynthesisUtterance(text);
+
   utterance.lang = "en-IN";
   utterance.rate = 1;
 
   window.speechSynthesis.speak(utterance);
 }
 
-// ========================================
-// REGENERATE RESPONSE
-// ========================================
+// ==========================================
+// BUTTON EVENTS
+// ==========================================
 
-async function regenerateResponse() {
-  if (isLoading) return;
+sendButton.addEventListener("click", sendMessage);
 
-  const lastAssistantIndex = messages.map(m => m.role).lastIndexOf("assistant");
-
-  if (lastAssistantIndex === -1) return;
-
-  messages = messages.slice(0, lastAssistantIndex);
-
-  messagesContainer.innerHTML = "";
-
-  messages.forEach(message => {
-    addMessage(message.role, message.content, false);
-  });
-
-  const lastMessage = messages[messages.length - 1];
-
-  if (!lastMessage || lastMessage.role !== "user") {
-    return;
-  }
-
-  isLoading = true;
-  sendButton.disabled = true;
-  showTyping();
-
-  try {
-    const response = await fetch(`${API_URL}/chat`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        messages: messages.map(message => ({
-          role: message.role,
-          content: message.content
-        }))
-      })
-    });
-
-    const data = await response.json();
-
-    if (!response.ok || !data.reply) {
-      throw new Error(data.error || "Regeneration failed.");
-    }
-
-    removeTyping();
-
-    messages.push({
-      role: "assistant",
-      content: data.reply
-    });
-
-    addMessage("assistant", data.reply, false);
-    saveChat();
-
-  } catch (error) {
-    removeTyping();
-    addMessage("assistant", `Regeneration failed: ${error.message}`);
-  } finally {
-    isLoading = false;
-    sendButton.disabled = false;
-  }
-}
-
-// ========================================
-// NEW CHAT AND CLEAR CHAT
-// ========================================
-
-newChatButton?.addEventListener("click", startNewChat);
-
-clearButton?.addEventListener("click", () => {
-  if (!messages.length) return;
-
-  if (confirm("Clear this conversation?")) {
-    startNewChat();
+messageInput.addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    sendMessage();
   }
 });
 
-// ========================================
-// SIDEBAR MOBILE MENU
-// ========================================
+messageInput.addEventListener("input", () => {
+  messageInput.style.height = "auto";
 
-menuButton?.addEventListener("click", () => {
-  sidebar?.classList.toggle("open");
+  messageInput.style.height =
+    Math.min(messageInput.scrollHeight, 150) + "px";
 });
 
-function closeSidebarOnMobile() {
+newChatButton.addEventListener("click", startNewChat);
+
+clearButton.addEventListener("click", startNewChat);
+
+menuButton.addEventListener("click", () => {
+  sidebar.classList.toggle("open");
+});
+
+function closeMobileSidebar() {
   if (window.innerWidth <= 760) {
-    sidebar?.classList.remove("open");
+    sidebar.classList.remove("open");
   }
 }
 
-// ========================================
+// ==========================================
 // SUGGESTION BUTTONS
-// ========================================
+// IMPORTANT: USE data-prompt, NOT textContent
+// ==========================================
 
 document.querySelectorAll(".suggestion").forEach(button => {
   button.addEventListener("click", () => {
-    messageInput.value = button.textContent.trim();
+    const prompt = button.dataset.prompt;
+
+    if (!prompt) return;
+
+    messageInput.value = prompt;
     sendMessage();
   });
 });
 
-// ========================================
-// STARTUP
-// ========================================
+// ==========================================
+// START AURIX
+// ==========================================
 
 renderHistory();
-updateImageButton();
+checkBackend();
+
+console.log("AURIX AI frontend loaded successfully.");
