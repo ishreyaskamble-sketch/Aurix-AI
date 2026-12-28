@@ -1,1138 +1,185 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080914">
-<title>AURIX AI — Think Beyond</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080b18">
 
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+  <title>AURIX AI — Next Generation Intelligence</title>
+  <meta name="description" content="Meet AURIX AI, your next-generation AI assistant.">
 
-:root {
-  --bg:#080914;
-  --panel:#101221;
-  --panel2:#15182a;
-  --text:#f4f5ff;
-  --muted:#858ba6;
-  --border:rgba(150,160,255,.12);
-  --blue:#557bff;
-  --purple:#a45bff;
-  --gradient:linear-gradient(110deg,#477bff,#a34dff);
-}
-
-* {box-sizing:border-box;margin:0;padding:0}
-
-body {
-  font-family:Inter,Arial,sans-serif;
-  background:var(--bg);
-  color:var(--text);
-  height:100vh;
-  overflow:hidden;
-}
-
-button,input,textarea {font:inherit}
-button {cursor:pointer}
-
-.app {
-  height:100vh;
-  display:flex;
-  overflow:hidden;
-}
-
-/* SIDEBAR */
-
-.sidebar {
-  width:265px;
-  flex-shrink:0;
-  background:#0d0f1c;
-  border-right:1px solid var(--border);
-  padding:20px 15px;
-  display:flex;
-  flex-direction:column;
-  transition:.3s;
-  z-index:5;
-}
-
-.brand {
-  display:flex;
-  align-items:center;
-  gap:11px;
-  padding:4px 5px 25px;
-}
-
-.brand img {
-  width:48px;
-  height:48px;
-  border-radius:13px;
-  object-fit:cover;
-}
-
-.brand-name {
-  font-size:21px;
-  font-weight:800;
-  letter-spacing:1px;
-}
-
-.brand-name span {
-  background:var(--gradient);
-  background-clip:text;
-  -webkit-background-clip:text;
-  color:transparent;
-}
-
-.brand-sub {
-  font-size:9px;
-  color:var(--muted);
-  letter-spacing:2px;
-  margin-top:4px;
-}
-
-.new-chat {
-  width:100%;
-  padding:13px;
-  color:white;
-  border:0;
-  border-radius:12px;
-  background:var(--gradient);
-  font-weight:700;
-  margin-bottom:24px;
-  transition:.2s;
-}
-
-.new-chat:hover {transform:translateY(-2px);filter:brightness(1.15)}
-
-.section-label {
-  color:var(--muted);
-  font-size:10px;
-  font-weight:700;
-  letter-spacing:1.5px;
-  padding:10px 8px;
-}
-
-.history {
-  flex:1;
-  overflow-y:auto;
-}
-
-.history-item {
-  padding:11px;
-  border-radius:9px;
-  color:#b5b9d0;
-  font-size:12px;
-  cursor:pointer;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  margin-bottom:4px;
-}
-
-.history-item:hover,.history-item.active {
-  background:#1a1d32;
-  color:white;
-}
-
-.sidebar-bottom {
-  border-top:1px solid var(--border);
-  padding-top:15px;
-}
-
-.sidebar-link {
-  padding:11px;
-  border-radius:9px;
-  color:#aeb3ca;
-  font-size:12px;
-  cursor:pointer;
-}
-
-.sidebar-link:hover {background:#1a1d32;color:white}
-
-/* MAIN */
-
-.main {
-  flex:1;
-  min-width:0;
-  display:flex;
-  flex-direction:column;
-  position:relative;
-  background:
-    radial-gradient(ellipse at 50% -30%,rgba(71,94,255,.13),transparent 60%),
-    var(--bg);
-}
-
-.topbar {
-  height:68px;
-  min-height:68px;
-  border-bottom:1px solid var(--border);
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  padding:0 25px;
-}
-
-.top-left {display:flex;align-items:center;gap:12px}
-
-.menu-btn {
-  background:none;
-  color:white;
-  border:0;
-  font-size:22px;
-  display:none;
-}
-
-.model {
-  background:#15182a;
-  border:1px solid var(--border);
-  padding:9px 13px;
-  border-radius:10px;
-  color:#cbd0e9;
-  font-size:11px;
-}
-
-.status {
-  color:#71e8ae;
-  font-size:11px;
-  display:flex;
-  align-items:center;
-  gap:7px;
-}
-
-.dot {
-  width:7px;
-  height:7px;
-  background:#5de6a4;
-  border-radius:50%;
-  box-shadow:0 0 10px #5de6a4;
-}
-
-/* CHAT AREA */
-
-.chat-area {
-  flex:1;
-  overflow-y:auto;
-  scroll-behavior:smooth;
-}
-
-.welcome {
-  min-height:100%;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  align-items:center;
-  text-align:center;
-  padding:35px 20px 80px;
-}
-
-.hero-logo {
-  width:150px;
-  height:115px;
-  object-fit:cover;
-  border-radius:25px;
-  margin-bottom:22px;
-  filter:drop-shadow(0 0 25px rgba(91,90,255,.4));
-  animation:float 4s ease-in-out infinite;
-}
-
-@keyframes float {
-  0%,100% {transform:translateY(0)}
-  50% {transform:translateY(-9px)}
-}
-
-.welcome h1 {
-  font-size:clamp(29px,5vw,46px);
-  font-weight:800;
-  letter-spacing:-2px;
-}
-
-.welcome h1 span {
-  background:var(--gradient);
-  background-clip:text;
-  -webkit-background-clip:text;
-  color:transparent;
-}
-
-.welcome p {
-  color:var(--muted);
-  font-size:13px;
-  margin-top:13px;
-  line-height:1.7;
-}
-
-.suggestions {
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,220px));
-  gap:10px;
-  margin-top:35px;
-  width:100%;
-  max-width:460px;
-}
-
-.suggestion {
-  background:rgba(22,25,45,.8);
-  border:1px solid var(--border);
-  padding:15px;
-  border-radius:13px;
-  color:#c7cbea;
-  text-align:left;
-  font-size:11px;
-  transition:.2s;
-}
-
-.suggestion:hover {
-  border-color:#7777ff;
-  transform:translateY(-3px);
-  background:#1a1d35;
-}
-
-/* MESSAGES */
-
-.messages {
-  max-width:850px;
-  margin:auto;
-  padding:30px 24px 45px;
-  width:100%;
-}
-
-.message {
-  display:flex;
-  gap:13px;
-  margin-bottom:28px;
-  animation:appear .3s ease;
-}
-
-@keyframes appear {
-  from {opacity:0;transform:translateY(8px)}
-  to {opacity:1;transform:translateY(0)}
-}
-
-.avatar {
-  width:34px;
-  height:34px;
-  border-radius:11px;
-  flex-shrink:0;
-  display:grid;
-  place-items:center;
-  font-size:13px;
-  font-weight:800;
-  background:#22263c;
-}
-
-.ai-avatar {
-  background:var(--gradient);
-  color:white;
-}
-
-.message-body {min-width:0;flex:1}
-
-.message-name {
-  font-size:11px;
-  font-weight:700;
-  margin:5px 0 10px;
-  color:#aeb6dc;
-}
-
-.message-text {
-  font-size:13px;
-  line-height:1.85;
-  color:#e0e3f4;
-  overflow-wrap:anywhere;
-}
-
-.message-text p {margin-bottom:10px}
-.message-text ul,.message-text ol {padding-left:22px;margin:10px 0}
-.message-text pre {
-  background:#080a14;
-  border:1px solid var(--border);
-  border-radius:10px;
-  padding:14px;
-  overflow:auto;
-  margin:12px 0;
-  color:#a9c5ff;
-  font-size:12px;
-}
-.message-text code {
-  background:#20243b;
-  padding:2px 5px;
-  border-radius:4px;
-  font-size:12px;
-}
-
-.message-actions {
-  margin-top:10px;
-  display:flex;
-  gap:12px;
-}
-
-.message-actions button {
-  background:none;
-  border:0;
-  color:#7e86a6;
-  font-size:11px;
-}
-
-.message-actions button:hover {color:white}
-
-/* TYPING */
-
-.typing {
-  display:flex;
-  gap:5px;
-  padding:8px 0;
-}
-
-.typing span {
-  width:6px;
-  height:6px;
-  border-radius:50%;
-  background:#8b80ff;
-  animation:bounce 1s infinite;
-}
-
-.typing span:nth-child(2){animation-delay:.15s}
-.typing span:nth-child(3){animation-delay:.3s}
-
-@keyframes bounce {
-  0%,60%,100% {transform:translateY(0);opacity:.4}
-  30% {transform:translateY(-5px);opacity:1}
-}
-
-/* COMPOSER */
-
-.composer-wrap {
-  padding:15px 20px 19px;
-  background:linear-gradient(transparent,rgba(8,9,20,.96) 25%);
-}
-
-.composer {
-  max-width:800px;
-  margin:auto;
-  background:#15182a;
-  border:1px solid rgba(132,137,255,.2);
-  border-radius:17px;
-  padding:12px 14px;
-  box-shadow:0 10px 45px rgba(0,0,0,.25);
-  transition:.2s;
-}
-
-.composer:focus-within {
-  border-color:#7773ff;
-  box-shadow:0 0 25px rgba(101,90,255,.12);
-}
-
-.composer textarea {
-  width:100%;
-  resize:none;
-  max-height:150px;
-  min-height:35px;
-  background:none;
-  color:white;
-  outline:none;
-  border:0;
-  padding:7px 5px;
-  font-size:13px;
-  line-height:1.5;
-}
-
-.composer textarea::placeholder {color:#777e9d}
-
-.composer-bottom {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-}
-
-.tools {display:flex;gap:7px}
-
-.tool-btn {
-  padding:8px 11px;
-  background:#20243a;
-  color:#aeb6d5;
-  border:0;
-  border-radius:8px;
-  font-size:11px;
-}
-
-.tool-btn:hover {background:#303653;color:white}
-
-.send-btn {
-  width:38px;
-  height:38px;
-  border:0;
-  border-radius:11px;
-  background:var(--gradient);
-  color:white;
-  font-size:18px;
-  font-weight:bold;
-}
-
-.send-btn:disabled {opacity:.5;cursor:not-allowed}
-
-.footer-note {
-  text-align:center;
-  font-size:9px;
-  color:#646b87;
-  margin-top:10px;
-}
-
-/* IMAGE VIEW */
-
-.image-preview {
-  width:100%;
-  max-width:450px;
-  border-radius:13px;
-  margin-top:12px;
-}
-
-/* SETTINGS */
-
-.modal {
-  position:fixed;
-  inset:0;
-  z-index:20;
-  background:rgba(0,0,0,.7);
-  display:none;
-  justify-content:center;
-  align-items:center;
-  padding:20px;
-}
-
-.modal.open {display:flex}
-
-.modal-box {
-  background:#141729;
-  border:1px solid var(--border);
-  border-radius:18px;
-  width:100%;
-  max-width:420px;
-  padding:25px;
-}
-
-.modal-box h2 {font-size:19px;margin-bottom:20px}
-.modal-box p {font-size:12px;color:var(--muted);margin:15px 0}
-.modal-box input {
-  width:100%;
-  background:#080a15;
-  border:1px solid var(--border);
-  border-radius:9px;
-  padding:12px;
-  color:white;
-  outline:none;
-}
-
-.modal-actions {display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
-
-.modal-actions button {
-  border:0;
-  border-radius:9px;
-  padding:10px 16px;
-  background:#272b43;
-  color:white;
-}
-
-.modal-actions .save {background:var(--gradient)}
-
-@media(max-width:700px) {
-  .sidebar {
-    position:fixed;
-    top:0;
-    bottom:0;
-    left:-280px;
-  }
-  .sidebar.open {left:0}
-  .menu-btn {display:block}
-  .topbar {padding:0 13px}
-  .messages {padding:22px 13px}
-  .composer-wrap {padding:10px}
-  .suggestions {grid-template-columns:1fr 1fr}
-  .welcome {padding-top:25px}
-  .hero-logo {width:120px;height:100px}
-  .model {font-size:10px}
-}
-</style>
+  <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
+  <div class="app">
 
-<div class="app">
-
-  <aside class="sidebar" id="sidebar">
-    <div class="brand">
-      <img src="./aurix-ai-animated-logo.gif" alt="AURIX">
-      <div>
-        <div class="brand-name">AURIX <span>AI</span></div>
-        <div class="brand-sub">THINK BEYOND</div>
-      </div>
-    </div>
-
-    <button class="new-chat" onclick="newChat()">＋ New conversation</button>
-
-    <div class="section-label">YOUR CONVERSATIONS</div>
-    <div class="history" id="history"></div>
-
-    <div class="sidebar-bottom">
-      <div class="sidebar-link" onclick="openSettings()">⚙ Settings</div>
-      <div class="sidebar-link" onclick="showImageMode()">✦ Image generation</div>
-      <div class="sidebar-link">◈ AURIX AI V1</div>
-    </div>
-  </aside>
-
-  <main class="main">
-
-    <header class="topbar">
-      <div class="top-left">
-        <button class="menu-btn" onclick="toggleSidebar()">☰</button>
-        <div class="model">✦ AURIX Intelligence</div>
-      </div>
-      <div class="status"><span class="dot"></span> AI Assistant</div>
-    </header>
-
-    <section class="chat-area" id="chatArea">
-
-      <div class="welcome" id="welcome">
-        <img class="hero-logo"
-          src="./aurix-ai-animated-logo.gif"
-          alt="AURIX AI">
-
-        <h1>Welcome to <span>AURIX AI</span></h1>
-        <p>Your intelligent assistant for ideas, learning, creativity<br>
-        and everything in between.</p>
-
-        <div class="suggestions">
-          <button class="suggestion" onclick="useSuggestion('Explain artificial intelligence in simple words')">
-            ✦ Explain something<br><br>Learn about AI
-          </button>
-          <button class="suggestion" onclick="useSuggestion('Help me write a creative story')">
-            ✎ Creative writing<br><br>Write a story
-          </button>
-          <button class="suggestion" onclick="useSuggestion('Help me build a website')">
-            ◈ Build something<br><br>Create a website
-          </button>
-          <button class="suggestion" onclick="useSuggestion('Give me interesting science facts')">
-            ✧ Explore ideas<br><br>Discover science
-          </button>
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo">
+          <img src="./aurix-ai-animated-logo.gif" alt="AURIX AI Logo">
+        </div>
+        <div class="brand-text">
+          <h2>AURIX <span>AI</span></h2>
+          <small>INTELLIGENCE REIMAGINED</small>
         </div>
       </div>
 
-      <div class="messages" id="messages" style="display:none"></div>
+      <button class="new-chat" id="newChatBtn" type="button">
+        <span>＋</span> New conversation
+      </button>
 
-    </section>
+      <div class="sidebar-label">YOUR CONVERSATIONS</div>
+      <div class="history" id="history">
+        <p class="empty-history">Your conversations will appear here.</p>
+      </div>
 
-    <div class="composer-wrap">
-      <div class="composer">
-        <textarea id="prompt"
-          placeholder="Message AURIX AI..."
-          rows="1"
-          oninput="resizeInput(this)"
-          onkeydown="handleEnter(event)"></textarea>
-
-        <div class="composer-bottom">
-          <div class="tools">
-            <button class="tool-btn" onclick="showImageMode()">✦ Create image</button>
-            <button class="tool-btn" onclick="clearInput()">⌫ Clear</button>
+      <div class="sidebar-bottom">
+        <button class="sidebar-action" id="settingsBtn" type="button">
+          ⚙ Settings
+        </button>
+        <div class="developer">
+          <span class="status-dot"></span>
+          <div>
+            <strong>AURIX AI</strong>
+            <small>Created by Shreyas</small>
           </div>
-          <button class="send-btn" id="sendBtn" onclick="sendMessage()">↑</button>
         </div>
       </div>
-      <div class="footer-note">AURIX AI can make mistakes. Check important information.</div>
-    </div>
+    </aside>
 
-  </main>
-</div>
+    <!-- MAIN AREA -->
+    <main class="main">
+      <header class="topbar">
+        <button class="menu-btn" id="menuBtn" type="button" aria-label="Toggle sidebar">
+          ☰
+        </button>
 
-<!-- SETTINGS -->
+        <div class="topbar-title">
+          <strong>AURIX AI</strong>
+          <span><i class="status-dot"></i> AI ASSISTANT ONLINE</span>
+        </div>
 
-<div class="modal" id="settingsModal">
-  <div class="modal-box">
-    <h2>⚙ AURIX Settings</h2>
-    <p>Personalize your assistant.</p>
+        <button class="topbar-settings" id="topSettingsBtn" type="button" aria-label="Settings">
+          ⚙
+        </button>
+      </header>
 
-    <p>Display name</p>
-    <input id="displayName" placeholder="Your name">
+      <section class="chat-area" id="chatArea">
 
-    <p>Theme</p>
-    <select id="themeSelect" style="width:100%;padding:12px;background:#080a15;color:white;border:1px solid #30344b;border-radius:9px">
-      <option value="dark">Dark futuristic</option>
-      <option value="light">Light</option>
-    </select>
+        <!-- WELCOME SCREEN -->
+        <div class="welcome" id="welcome">
+          <div class="hero-logo">
+            <img src="./aurix-ai-animated-logo.gif" alt="AURIX AI">
+          </div>
 
-    <div class="modal-actions">
-      <button onclick="closeSettings()">Close</button>
-      <button class="save" onclick="saveSettings()">Save changes</button>
+          <div class="welcome-badge">
+            <span class="status-dot"></span>
+            YOUR AI EXPERIENCE STARTS HERE
+          </div>
+
+          <h1>Welcome to <span>AURIX AI</span></h1>
+
+          <p class="welcome-description">
+            Think bigger. Explore more. Create anything.
+            Your intelligent assistant is ready to help.
+          </p>
+
+          <div class="suggestions">
+            <button class="suggestion" data-prompt="Explain something interesting about space">
+              <span>✦</span>
+              <strong>Explore knowledge</strong>
+              <small>Discover something new</small>
+            </button>
+
+            <button class="suggestion" data-prompt="Help me write a creative story">
+              <span>✎</span>
+              <strong>Creative writing</strong>
+              <small>Turn ideas into words</small>
+            </button>
+
+            <button class="suggestion" data-prompt="Teach me a useful coding concept">
+              <span>⌘</span>
+              <strong>Learn coding</strong>
+              <small>Build your skills</small>
+            </button>
+
+            <button class="suggestion" data-prompt="Give me an interesting science project idea">
+              <span>⚡</span>
+              <strong>Get inspired</strong>
+              <small>Find your next idea</small>
+            </button>
+          </div>
+        </div>
+
+        <!-- CHAT MESSAGES -->
+        <div class="messages" id="messages" aria-live="polite"></div>
+
+      </section>
+
+      <!-- COMPOSER -->
+      <footer class="composer-area">
+        <div class="composer">
+          <button class="attach-btn" id="imageModeBtn" type="button" title="Image generation">
+            ✧
+          </button>
+
+          <textarea
+            id="prompt"
+            placeholder="Message AURIX AI..."
+            rows="1"
+            aria-label="Message AURIX AI"
+          ></textarea>
+
+          <button class="send-btn" id="sendBtn" type="button" aria-label="Send message">
+            ➤
+          </button>
+        </div>
+
+        <div class="composer-info">
+          <span id="modeLabel">✦ AURIX AI Assistant</span>
+          <span>AI can make mistakes. Check important information.</span>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modal" id="settingsModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2>Settings</h2>
+          <p>Customize your AURIX experience.</p>
+        </div>
+        <button id="closeSettingsBtn" type="button" aria-label="Close settings">✕</button>
+      </div>
+
+      <label for="displayName">Display name</label>
+      <input
+        id="displayName"
+        type="text"
+        placeholder="Enter your name"
+        maxlength="40"
+      >
+
+      <label for="themeSelect">Appearance</label>
+      <select id="themeSelect">
+        <option value="dark">Dark mode</option>
+        <option value="light">Light mode</option>
+      </select>
+
+      <div class="settings-note">
+        AURIX AI · Your intelligent workspace
+      </div>
+
+      <button class="save-settings" id="saveSettingsBtn" type="button">
+        Save settings
+      </button>
     </div>
   </div>
-</div>
 
-<script>
-
-/* ==================================
-   AURIX AI CONFIGURATION
-================================== */
-
-// IMPORTANT: Replace this with your deployed Cloudflare Worker URL.
-// Example: https://your-worker.your-subdomain.workers.dev
-
-const WORKER_URL = "PASTE_YOUR_CLOUDFLARE_WORKER_URL_HERE";
-
-const CHAT_ENDPOINT = WORKER_URL.replace(/\/$/,"") + "/chat";
-const IMAGE_ENDPOINT = WORKER_URL.replace(/\/$/,"") + "/image";
-
-let conversations = [];
-let currentChat = null;
-let waiting = false;
-let imageMode = false;
-
-/* ==================================
-   INITIALIZATION
-================================== */
-
-function loadData() {
-  try {
-    conversations = JSON.parse(
-      localStorage.getItem("aurix_chats") || "[]"
-    );
-  } catch(e) {
-    conversations = [];
-  }
-
-  const savedName = localStorage.getItem("aurix_name");
-  if(savedName) {
-    document.getElementById("displayName").value = savedName;
-  }
-
-  renderHistory();
-
-  if(conversations.length) {
-    openChat(conversations[0].id);
-  }
-}
-
-function saveData() {
-  localStorage.setItem("aurix_chats",JSON.stringify(conversations));
-}
-
-function newChat() {
-  currentChat = {
-    id:Date.now(),
-    title:"New conversation",
-    messages:[]
-  };
-
-  conversations.unshift(currentChat);
-  saveData();
-
-  document.getElementById("welcome").style.display="flex";
-  document.getElementById("messages").style.display="none";
-  document.getElementById("messages").innerHTML="";
-
-  renderHistory();
-  closeSidebar();
-}
-
-function openChat(id) {
-  currentChat = conversations.find(c=>c.id===id);
-  if(!currentChat) return;
-
-  document.getElementById("welcome").style.display="none";
-  document.getElementById("messages").style.display="block";
-
-  const box=document.getElementById("messages");
-  box.innerHTML="";
-
-  currentChat.messages.forEach(m=>{
-    addMessage(m.role,m.content,false);
-  });
-
-  renderHistory();
-  closeSidebar();
-  scrollBottom();
-}
-
-function renderHistory() {
-  const box=document.getElementById("history");
-  box.innerHTML="";
-
-  conversations.forEach(c=>{
-    const item=document.createElement("div");
-    item.className="history-item"+(currentChat?.id===c.id?" active":"");
-    item.textContent="◈ "+c.title;
-    item.onclick=()=>openChat(c.id);
-    box.appendChild(item);
-  });
-}
-
-/* ==================================
-   MESSAGES
-================================== */
-
-function escapeHTML(str) {
-  return String(str).replace(/[&<>"']/g,c=>({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  })[c]);
-}
-
-function formatText(text) {
-  let s=escapeHTML(text);
-
-  s=s.replace(/```([\s\S]*?)```/g,
-    '<pre><code>$1</code></pre>');
-
-  s=s.replace(/`([^`]+)`/g,'<code>$1</code>');
-  s=s.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
-  s=s.replace(/\*(.*?)\*/g,'<em>$1</em>');
-  s=s.replace(/^### (.*)$/gm,'<h3>$1</h3>');
-  s=s.replace(/^## (.*)$/gm,'<h2>$1</h2>');
-  s=s.replace(/^# (.*)$/gm,'<h1>$1</h1>');
-  s=s.replace(/^\s*[-*] (.*)$/gm,'• $1');
-  s=s.replace(/\n/g,'<br>');
-
-  return s;
-}
-
-function addMessage(role,content,save=true) {
-  document.getElementById("welcome").style.display="none";
-
-  const box=document.getElementById("messages");
-  box.style.display="block";
-
-  const item=document.createElement("div");
-  item.className="message";
-
-  const isAI=role==="assistant";
-
-  item.innerHTML=`
-    <div class="avatar ${isAI?"ai-avatar":""}">
-      ${isAI?"A":"U"}
-    </div>
-    <div class="message-body">
-      <div class="message-name">${isAI?"AURIX AI":"You"}</div>
-      <div class="message-text">${formatText(content)}</div>
-      ${isAI?`
-      <div class="message-actions">
-        <button onclick="copyMessage(this)">▢ Copy</button>
-      </div>`:""}
-    </div>
-  `;
-
-  box.appendChild(item);
-  scrollBottom();
-
-  if(save && currentChat) {
-    currentChat.messages.push({role,content});
-
-    if(currentChat.messages.length===1) {
-      currentChat.title=content.slice(0,35);
-    }
-
-    saveData();
-    renderHistory();
-  }
-
-  return item;
-}
-
-function copyMessage(button) {
-  const text=button.closest(".message-body")
-    .querySelector(".message-text").innerText;
-
-  navigator.clipboard.writeText(text);
-  button.textContent="✓ Copied";
-}
-
-function showTyping() {
-  const box=document.getElementById("messages");
-  const item=document.createElement("div");
-
-  item.id="typingIndicator";
-  item.className="message";
-
-  item.innerHTML=`
-    <div class="avatar ai-avatar">A</div>
-    <div class="message-body">
-      <div class="message-name">AURIX AI</div>
-      <div class="typing"><span></span><span></span><span></span></div>
-    </div>
-  `;
-
-  box.appendChild(item);
-  scrollBottom();
-}
-
-function removeTyping() {
-  document.getElementById("typingIndicator")?.remove();
-}
-
-/* ==================================
-   CHAT CONNECTION
-================================== */
-
-async function sendMessage() {
-  const input=document.getElementById("prompt");
-  const prompt=input.value.trim();
-
-  if(!prompt || waiting) return;
-
-  if(WORKER_URL.includes("PASTE_YOUR")) {
-    alert("Please add your Cloudflare Worker URL in the HTML configuration first.");
-    return;
-  }
-
-  if(!currentChat) newChat();
-
-  input.value="";
-  resizeInput(input);
-
-  addMessage("user",prompt);
-
-  waiting=true;
-  document.getElementById("sendBtn").disabled=true;
-
-  showTyping();
-
-  try {
-    const history=currentChat.messages
-      .slice(-30)
-      .map(m=>({
-        role:m.role,
-        content:m.content
-      }));
-
-    const response=await fetch(CHAT_ENDPOINT,{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-        messages:history,
-        message:prompt
-      })
-    });
-
-    const data=await response.json();
-
-    removeTyping();
-
-    if(!response.ok || data.success===false) {
-      throw new Error(data.error || data.message || "AI request failed");
-    }
-
-    const answer=
-      data.response ||
-      data.reply ||
-      data.text ||
-      data.output ||
-      data.content ||
-      data.result?.response ||
-      data.result?.text;
-
-    if(typeof answer!=="string" || !answer.trim()) {
-      throw new Error("The AI returned no readable answer. Check your Worker response format.");
-    }
-
-    addMessage("assistant",answer);
-
-  } catch(error) {
-    removeTyping();
-
-    addMessage(
-      "assistant",
-      "I couldn't complete that request. Error: "+error.message+
-      "\n\nPlease check your Cloudflare Worker URL, logs and AI provider settings."
-    );
-
-  } finally {
-    waiting=false;
-    document.getElementById("sendBtn").disabled=false;
-    input.focus();
-  }
-}
-
-/* ==================================
-   IMAGE GENERATION
-================================== */
-
-function showImageMode() {
-  document.getElementById("prompt").value="";
-  document.getElementById("prompt").placeholder=
-    "Describe the image you want AURIX to create...";
-  imageMode=true;
-  document.getElementById("prompt").focus();
-
-  const old=document.getElementById("imageHint");
-  if(old) old.remove();
-
-  const hint=document.createElement("div");
-  hint.id="imageHint";
-  hint.style.cssText="color:#a8aaff;font-size:11px;padding:8px 5px";
-  hint.textContent="✦ Image mode selected — describe your image and press ↑";
-
-  document.querySelector(".composer").prepend(hint);
-}
-
-async function generateImage(prompt) {
-  if(WORKER_URL.includes("PASTE_YOUR")) {
-    throw new Error("Configure your Worker URL first.");
-  }
-
-  const response=await fetch(IMAGE_ENDPOINT,{
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({prompt})
-  });
-
-  const data=await response.json();
-
-  if(!response.ok || data.success===false) {
-    throw new Error(data.error || "Image generation failed");
-  }
-
-  return data.image || data.url || data.image_url || data.result;
-}
-
-/* ==================================
-   UI HELPERS
-================================== */
-
-function useSuggestion(text) {
-  document.getElementById("prompt").value=text;
-  sendMessage();
-}
-
-function clearInput() {
-  document.getElementById("prompt").value="";
-  document.getElementById("prompt").focus();
-}
-
-function resizeInput(el) {
-  el.style.height="auto";
-  el.style.height=Math.min(el.scrollHeight,150)+"px";
-}
-
-function handleEnter(e) {
-  if(e.key==="Enter" && !e.shiftKey) {
-    e.preventDefault();
-    sendMessage();
-  }
-}
-
-function scrollBottom() {
-  const area=document.getElementById("chatArea");
-  area.scrollTop=area.scrollHeight;
-}
-
-function toggleSidebar() {
-  document.getElementById("sidebar").classList.toggle("open");
-}
-
-function closeSidebar() {
-  document.getElementById("sidebar").classList.remove("open");
-}
-
-/* ==================================
-   SETTINGS
-================================== */
-
-function openSettings() {
-  document.getElementById("settingsModal").classList.add("open");
-}
-
-function closeSettings() {
-  document.getElementById("settingsModal").classList.remove("open");
-}
-
-function saveSettings() {
-  localStorage.setItem(
-    "aurix_name",
-    document.getElementById("displayName").value
-  );
-
-  const theme=document.getElementById("themeSelect").value;
-
-  if(theme==="light") {
-    document.documentElement.style.setProperty("--bg","#f0f2fb");
-    document.documentElement.style.setProperty("--text","#16182a");
-    document.documentElement.style.setProperty("--panel","#ffffff");
-  } else {
-    document.documentElement.style.setProperty("--bg","#080914");
-    document.documentElement.style.setProperty("--text","#f4f5ff");
-    document.documentElement.style.setProperty("--panel","#101221");
-  }
-
-  localStorage.setItem("aurix_theme",theme);
-  closeSettings();
-}
-
-/* ==================================
-   START
-================================== */
-
-const savedTheme=localStorage.getItem("aurix_theme");
-
-if(savedTheme==="light") {
-  document.documentElement.style.setProperty("--bg","#f0f2fb");
-  document.documentElement.style.setProperty("--text","#16182a");
-  document.documentElement.style.setProperty("--panel","#ffffff");
-}
-
-document.getElementById("prompt").addEventListener("input",function(){
-  if(this.value.trim()) {
-    imageMode=false;
-    document.getElementById("imageHint")?.remove();
-    this.placeholder="Message AURIX AI...";
-  }
-});
-
-document.getElementById("sendBtn").addEventListener("click",async function(){
-  if(!imageMode) return;
-
-  const input=document.getElementById("prompt");
-  const prompt=input.value.trim();
-
-  if(!prompt || waiting) return;
-
-  if(!currentChat) newChat();
-
-  input.value="";
-  imageMode=false;
-  document.getElementById("imageHint")?.remove();
-  input.placeholder="Message AURIX AI...";
-
-  addMessage("user","✦ Create image: "+prompt);
-
-  waiting=true;
-  this.disabled=true;
-  showTyping();
-
-  try {
-    const result=await generateImage(prompt);
-    removeTyping();
-
-    if(typeof result==="string" && result) {
-      const item=addMessage("assistant","Your image is ready!");
-      const img=document.createElement("img");
-      img.className="image-preview";
-      img.alt="Generated image";
-      img.src=result.startsWith("http") || result.startsWith("data:")
-        ? result
-        : "data:image/png;base64,"+result;
-
-      item.querySelector(".message-text").appendChild(img);
-    } else {
-      throw new Error("No image was returned. Check your Worker image response.");
-    }
-
-  } catch(error) {
-    removeTyping();
-    addMessage("assistant","Image generation error: "+error.message);
-  } finally {
-    waiting=false;
-    this.disabled=false;
-  }
-});
-
-loadData();
-
-</script>
+  <script src="script.js"></script>
 </body>
 </html>
