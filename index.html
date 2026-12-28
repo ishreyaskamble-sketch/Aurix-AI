@@ -3,181 +3,160 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080b18">
-
-  <title>AURIX AI — Next Generation Intelligence</title>
-  <meta name="description" content="Meet AURIX AI, your next-generation AI assistant.">
-
+  <meta name="theme-color" content="#ffffff">
+  <title>AURIX AI — Your Intelligent Assistant</title>
   <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
+
   <div class="app">
 
     <!-- SIDEBAR -->
     <aside class="sidebar" id="sidebar">
       <div class="brand">
-        <div class="brand-logo">
-          <img src="./aurix-ai-animated-logo.gif" alt="AURIX AI Logo">
-        </div>
-        <div class="brand-text">
-          <h2>AURIX <span>AI</span></h2>
-          <small>INTELLIGENCE REIMAGINED</small>
+        <div class="logo animated-logo">A</div>
+        <div>
+          <h2>AURIX</h2>
+          <span>ARTIFICIAL INTELLIGENCE</span>
         </div>
       </div>
 
-      <button class="new-chat" id="newChatBtn" type="button">
+      <button class="new-chat" id="newChat">
         <span>＋</span> New conversation
       </button>
 
-      <div class="sidebar-label">YOUR CONVERSATIONS</div>
-      <div class="history" id="history">
-        <p class="empty-history">Your conversations will appear here.</p>
-      </div>
+      <div class="sidebar-label">YOUR CHATS</div>
+      <div class="history" id="history"></div>
 
       <div class="sidebar-bottom">
-        <button class="sidebar-action" id="settingsBtn" type="button">
-          ⚙ Settings
-        </button>
-        <div class="developer">
-          <span class="status-dot"></span>
+        <div class="profile">
+          <div class="profile-avatar">A</div>
           <div>
             <strong>AURIX AI</strong>
-            <small>Created by Shreyas</small>
+            <small>Personal Assistant</small>
           </div>
         </div>
       </div>
     </aside>
 
-    <!-- MAIN AREA -->
+    <!-- MAIN -->
     <main class="main">
-      <header class="topbar">
-        <button class="menu-btn" id="menuBtn" type="button" aria-label="Toggle sidebar">
-          ☰
-        </button>
 
-        <div class="topbar-title">
-          <strong>AURIX AI</strong>
-          <span><i class="status-dot"></i> AI ASSISTANT ONLINE</span>
+      <header class="topbar">
+        <div class="top-left">
+          <button class="icon-btn" id="menuButton" aria-label="Toggle sidebar">☰</button>
+          <span class="top-brand">AURIX <span>AI</span></span>
         </div>
 
-        <button class="topbar-settings" id="topSettingsBtn" type="button" aria-label="Settings">
-          ⚙
-        </button>
+        <div class="top-right">
+          <div class="connection">
+            <span class="online-dot"></span>
+            <span id="connectionStatus">Ready</span>
+          </div>
+          <button class="icon-btn" id="clearButton" title="Clear conversation">↻</button>
+        </div>
       </header>
 
+      <!-- CHAT -->
       <section class="chat-area" id="chatArea">
 
-        <!-- WELCOME SCREEN -->
         <div class="welcome" id="welcome">
-          <div class="hero-logo">
-            <img src="./aurix-ai-animated-logo.gif" alt="AURIX AI">
+
+          <div class="hero-logo animated-logo">
+            A
+            <div class="logo-orbit"></div>
           </div>
 
-          <div class="welcome-badge">
-            <span class="status-dot"></span>
-            YOUR AI EXPERIENCE STARTS HERE
+          <div class="welcome-tag">
+            <span class="online-dot"></span>
+            YOUR AI ASSISTANT
           </div>
 
-          <h1>Welcome to <span>AURIX AI</span></h1>
+          <h1>Meet <span>AURIX.</span></h1>
 
           <p class="welcome-description">
-            Think bigger. Explore more. Create anything.
-            Your intelligent assistant is ready to help.
+            Think smarter. Create faster. Explore everything.
+            Your intelligent assistant is ready.
           </p>
 
           <div class="suggestions">
-            <button class="suggestion" data-prompt="Explain something interesting about space">
-              <span>✦</span>
-              <strong>Explore knowledge</strong>
-              <small>Discover something new</small>
+            <button class="suggestion" data-prompt="Explain artificial intelligence in simple words.">
+              <span class="suggestion-icon purple">✦</span>
+              <span>
+                <strong>Learn something</strong>
+                <small>Explain a difficult topic</small>
+              </span>
+              <span class="arrow">↗</span>
             </button>
 
-            <button class="suggestion" data-prompt="Help me write a creative story">
-              <span>✎</span>
-              <strong>Creative writing</strong>
-              <small>Turn ideas into words</small>
+            <button class="suggestion" data-prompt="Build me a modern website using HTML, CSS and JavaScript.">
+              <span class="suggestion-icon blue">⌘</span>
+              <span>
+                <strong>Write some code</strong>
+                <small>Create something amazing</small>
+              </span>
+              <span class="arrow">↗</span>
             </button>
 
-            <button class="suggestion" data-prompt="Teach me a useful coding concept">
-              <span>⌘</span>
-              <strong>Learn coding</strong>
-              <small>Build your skills</small>
+            <button class="suggestion" data-prompt="Give me five creative business ideas.">
+              <span class="suggestion-icon orange">◈</span>
+              <span>
+                <strong>Explore ideas</strong>
+                <small>Discover new possibilities</small>
+              </span>
+              <span class="arrow">↗</span>
             </button>
 
-            <button class="suggestion" data-prompt="Give me an interesting science project idea">
-              <span>⚡</span>
-              <strong>Get inspired</strong>
-              <small>Find your next idea</small>
+            <button class="suggestion" data-prompt="Write a creative short story.">
+              <span class="suggestion-icon green">✎</span>
+              <span>
+                <strong>Get creative</strong>
+                <small>Write a story or brainstorm</small>
+              </span>
+              <span class="arrow">↗</span>
             </button>
           </div>
         </div>
 
-        <!-- CHAT MESSAGES -->
-        <div class="messages" id="messages" aria-live="polite"></div>
+        <div class="messages" id="messages"></div>
 
       </section>
 
       <!-- COMPOSER -->
-      <footer class="composer-area">
-        <div class="composer">
-          <button class="attach-btn" id="imageModeBtn" type="button" title="Image generation">
-            ✧
-          </button>
+      <footer class="composer-section">
+
+        <div class="composer" id="composer">
 
           <textarea
-            id="prompt"
-            placeholder="Message AURIX AI..."
+            id="messageInput"
+            placeholder="Message AURIX..."
             rows="1"
-            aria-label="Message AURIX AI"
           ></textarea>
 
-          <button class="send-btn" id="sendBtn" type="button" aria-label="Send message">
-            ➤
-          </button>
+          <div class="composer-bottom">
+
+            <div class="composer-tools">
+              <button class="tool-btn" id="imageButton" title="Generate an image">
+                ◈ <span>Image</span>
+              </button>
+
+              <span class="mode-label" id="modeLabel">AI CHAT</span>
+            </div>
+
+            <button class="send-btn" id="sendButton" aria-label="Send message">
+              ↑
+            </button>
+
+          </div>
         </div>
 
-        <div class="composer-info">
-          <span id="modeLabel">✦ AURIX AI Assistant</span>
-          <span>AI can make mistakes. Check important information.</span>
-        </div>
+        <p class="disclaimer">
+          AURIX AI can make mistakes. Verify important information.
+        </p>
+
       </footer>
+
     </main>
-  </div>
-
-  <!-- SETTINGS MODAL -->
-  <div class="modal" id="settingsModal">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div>
-          <h2>Settings</h2>
-          <p>Customize your AURIX experience.</p>
-        </div>
-        <button id="closeSettingsBtn" type="button" aria-label="Close settings">✕</button>
-      </div>
-
-      <label for="displayName">Display name</label>
-      <input
-        id="displayName"
-        type="text"
-        placeholder="Enter your name"
-        maxlength="40"
-      >
-
-      <label for="themeSelect">Appearance</label>
-      <select id="themeSelect">
-        <option value="dark">Dark mode</option>
-        <option value="light">Light mode</option>
-      </select>
-
-      <div class="settings-note">
-        AURIX AI · Your intelligent workspace
-      </div>
-
-      <button class="save-settings" id="saveSettingsBtn" type="button">
-        Save settings
-      </button>
-    </div>
   </div>
 
   <script src="script.js"></script>
