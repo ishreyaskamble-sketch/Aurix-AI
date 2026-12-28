@@ -730,3 +730,33 @@ button {
     font-size: 31px;
   }
 }
+.game-maker-link {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 47px;
+  margin-top: 10px;
+  padding: 0 14px;
+  border: 1px solid #ded8ff;
+  border-radius: 13px;
+  background: linear-gradient(110deg,#f0edff,#ffffff);
+  color: #5946d8;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 800;
+  transition: .2s;
+}
+
+.game-maker-link:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 18px #6655f525;
+}
+
+.new-label {
+  margin-left: auto;
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: #6655f5;
+  color: white;
+  font-size: 9px;
+}
