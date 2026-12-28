@@ -4,9 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#ffffff">
-
-  <title>AURIX AI - Intelligent Assistant</title>
-
+  <meta name="description" content="AURIX AI — Your intelligent AI assistant. Chat, create images and build games with Game Maker.">
+  <title>AURIX AI — Your AI Assistant</title>
   <link rel="stylesheet" href="style.css">
 </head>
 
@@ -17,69 +16,84 @@
   <!-- SIDEBAR -->
   <aside class="sidebar" id="sidebar">
 
-    <div class="brand">
-      <div class="logo animated-logo">A</div>
+    <div class="sidebar-header">
+      <a href="index.html" class="brand">
+        <span class="brand-logo">A</span>
+        <span>AURIX</span>
+      </a>
 
-      <div>
-        <h2>AURIX</h2>
-        <span>ARTIFICIAL INTELLIGENCE</span>
-      </div>
+      <button class="icon-button" id="menuButton" aria-label="Toggle sidebar">
+        ☰
+      </button>
     </div>
 
-    <button class="new-chat" id="newChat">
-      <span>＋</span> New conversation
-    </button>
+    <div class="sidebar-content">
 
-    <div class="sidebar-label">YOUR CHATS</div>
+      <button class="new-chat" id="newChat">
+        <span>＋</span>
+        New conversation
+      </button>
 
-    <div class="history" id="history"></div>
+      <!-- GAME MAKER -->
+      <a href="game-maker.html" class="game-maker-link">
+        <span class="game-maker-icon">🎮</span>
+        <span>GAME MAKER</span>
+        <span class="new-label">NEW</span>
+      </a>
 
-    <div class="sidebar-bottom">
+      <div class="sidebar-section-title">
+        YOUR CONVERSATIONS
+      </div>
+
+      <div class="history" id="history">
+        <!-- Saved conversations appear here -->
+      </div>
+
+    </div>
+
+    <div class="sidebar-footer">
+
       <div class="profile">
         <div class="profile-avatar">A</div>
-
-        <div>
+        <div class="profile-info">
           <strong>AURIX AI</strong>
-          <small>Personal Assistant</small>
+          <small>Personal AI assistant</small>
         </div>
+        <span class="profile-menu">⋯</span>
       </div>
+
     </div>
 
   </aside>
 
 
-  <!-- MAIN -->
+  <!-- MAIN AREA -->
   <main class="main">
 
-    <!-- HEADER -->
+    <!-- TOPBAR -->
     <header class="topbar">
 
-      <div class="top-left">
+      <div class="topbar-left">
+        <button class="icon-button mobile-menu" id="mobileMenu">
+          ☰
+        </button>
 
-        <button
-          class="icon-btn"
-          id="menuButton"
-          aria-label="Toggle sidebar"
-        >☰</button>
-
-        <span class="top-brand">
-          AURIX <span>AI</span>
-        </span>
-
+        <div class="topbar-title">
+          <strong>AURIX AI</strong>
+          <span>Intelligent assistant</span>
+        </div>
       </div>
 
-      <div class="top-right">
+      <div class="topbar-right">
 
         <div class="connection">
           <span class="online-dot"></span>
           <span id="connectionStatus">Connecting...</span>
         </div>
 
-        <button
-          class="icon-btn"
-          id="clearButton"
-          title="New chat"
-        >↻</button>
+        <button class="icon-button" id="clearButton" title="New conversation">
+          ↻
+        </button>
 
       </div>
 
@@ -92,162 +106,157 @@
       <!-- WELCOME SCREEN -->
       <div class="welcome" id="welcome">
 
-        <div class="hero-logo animated-logo">
-          A
-          <div class="logo-orbit"></div>
+        <div class="welcome-logo">
+          <span>A</span>
         </div>
 
-        <div class="welcome-tag">
-          <span class="online-dot"></span>
-          YOUR AI ASSISTANT
+        <div class="welcome-label">
+          YOUR INTELLIGENT AI ASSISTANT
         </div>
 
-        <h1>Meet <span>AURIX.</span></h1>
+        <h1>
+          Welcome to <span>AURIX</span>
+        </h1>
 
         <p class="welcome-description">
-          Think smarter. Create faster. Explore everything.
-          Your intelligent assistant is ready.
+          Ask questions, explore ideas, create images,
+          and build something amazing.
         </p>
 
 
         <!-- SUGGESTIONS -->
         <div class="suggestions">
 
-          <button
-            class="suggestion"
-            data-prompt="Explain artificial intelligence in simple words."
-          >
-            <span class="suggestion-icon purple">✦</span>
+          <button class="suggestion"
+            data-prompt="Explain artificial intelligence in simple words with examples.">
+
+            <span class="suggestion-icon">✦</span>
 
             <span>
               <strong>Learn something</strong>
-              <small>Understand difficult topics</small>
+              <small>Explain a difficult topic simply</small>
             </span>
 
-            <span class="arrow">↗</span>
+            <span class="suggestion-arrow">→</span>
           </button>
 
 
-          <button
-            class="suggestion"
-            data-prompt="Build a modern website using HTML, CSS and JavaScript."
-          >
-            <span class="suggestion-icon blue">⌘</span>
+          <button class="suggestion"
+            data-prompt="Give me five creative and original app ideas that I can build.">
 
-            <span>
-              <strong>Write some code</strong>
-              <small>Create something amazing</small>
-            </span>
-
-            <span class="arrow">↗</span>
-          </button>
-
-
-          <button
-            class="suggestion"
-            data-prompt="Give me five creative business ideas."
-          >
-            <span class="suggestion-icon orange">◈</span>
+            <span class="suggestion-icon">◈</span>
 
             <span>
               <strong>Explore ideas</strong>
-              <small>Discover new possibilities</small>
+              <small>Discover creative possibilities</small>
             </span>
 
-            <span class="arrow">↗</span>
+            <span class="suggestion-arrow">→</span>
           </button>
 
 
-          <button
-            class="suggestion"
-            data-prompt="Write a creative short story."
-          >
-            <span class="suggestion-icon green">✎</span>
+          <button class="suggestion"
+            data-prompt="Create a beginner-friendly JavaScript project and explain how it works.">
+
+            <span class="suggestion-icon">⌘</span>
 
             <span>
-              <strong>Get creative</strong>
-              <small>Write a story or brainstorm</small>
+              <strong>Write code</strong>
+              <small>Build a coding project</small>
             </span>
 
-            <span class="arrow">↗</span>
+            <span class="suggestion-arrow">→</span>
+          </button>
+
+
+          <button class="suggestion"
+            data-prompt="Help me create an exciting story with an interesting plot and characters.">
+
+            <span class="suggestion-icon">✎</span>
+
+            <span>
+              <strong>Create something</strong>
+              <small>Write a story or creative project</small>
+            </span>
+
+            <span class="suggestion-arrow">→</span>
           </button>
 
         </div>
 
+
+        <!-- GAME MAKER PROMOTION -->
+        <a href="game-maker.html" class="welcome-game-maker">
+
+          <div class="welcome-game-icon">🎮</div>
+
+          <div>
+            <strong>Try AURIX GAME MAKER</strong>
+            <small>Describe a game and let AI build it for you.</small>
+          </div>
+
+          <span>→</span>
+
+        </a>
+
       </div>
 
 
-      <!-- MESSAGES -->
-      <div class="messages" id="messages"></div>
+      <!-- CHAT MESSAGES -->
+      <div class="messages" id="messages">
+      </div>
 
     </section>
 
 
-    <!-- MESSAGE COMPOSER -->
-    <footer class="composer-section">
+    <!-- COMPOSER -->
+    <footer class="composer-area">
 
-      <div class="composer" id="composer">
+      <div class="composer">
 
-        <textarea
-          id="messageInput"
-          placeholder="Message AURIX..."
-          rows="1"
-          aria-label="Message AURIX"
-        ></textarea>
+        <div class="composer-tools">
 
+          <button class="tool-button" id="imageButton" title="Generate an image">
+            ◈ Image
+          </button>
 
-        <div class="composer-bottom">
+          <button class="tool-button" id="voiceButton" title="Voice input">
+            🎙 Voice
+          </button>
 
-          <div class="composer-tools">
+          <button class="tool-button" id="documentButton" title="Upload a text document">
+            ▤ Document
+          </button>
 
-            <!-- IMAGE -->
-            <button
-              class="tool-btn"
-              id="imageButton"
-              title="Generate image"
-            >
-              ◈ Image
-            </button>
+          <input
+            type="file"
+            id="documentInput"
+            accept=".txt,.md,.csv,text/plain,text/markdown,text/csv"
+            hidden
+          >
 
+          <span class="mode-label" id="modeLabel">
+            AI CHAT
+          </span>
 
-            <!-- VOICE -->
-            <button
-              class="tool-btn"
-              id="voiceButton"
-              title="Voice input"
-            >
-              🎙 Voice
-            </button>
+        </div>
 
 
-            <!-- DOCUMENT -->
-            <button
-              class="tool-btn"
-              id="documentButton"
-              title="Upload document"
-            >
-              📄 Document
-            </button>
+        <div class="composer-input-row">
 
-            <input
-              type="file"
-              id="documentInput"
-              accept=".txt,.md,.csv"
-              hidden
-            >
+          <textarea
+            id="messageInput"
+            rows="1"
+            maxlength="12000"
+            placeholder="Message AURIX..."
+            aria-label="Message AURIX"
+          ></textarea>
 
-            <span class="mode-label" id="modeLabel">
-              AI CHAT
-            </span>
-
-          </div>
-
-
-          <!-- SEND -->
           <button
-            class="send-btn"
+            class="send-button"
             id="sendButton"
             aria-label="Send message"
+            title="Send message"
           >
             ↑
           </button>
@@ -256,9 +265,8 @@
 
       </div>
 
-
-      <p class="disclaimer">
-        AURIX AI can make mistakes. Verify important information.
+      <p class="composer-disclaimer">
+        AURIX AI can make mistakes. Check important information.
       </p>
 
     </footer>
@@ -268,7 +276,7 @@
 </div>
 
 
-<!-- JAVASCRIPT -->
+<!-- EXISTING CHAT JAVASCRIPT -->
 <script src="script.js"></script>
 
 </body>
