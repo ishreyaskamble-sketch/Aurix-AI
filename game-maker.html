@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111225">
+  <title>AURIX GAME MAKER</title>
+  <link rel="stylesheet" href="game-maker.css">
+</head>
+<body>
+  <div class="studio">
+
+    <header class="topbar">
+      <a class="brand" href="index.html">
+        <span class="brand-icon">A</span>
+        <span>AURIX <b>GAME MAKER</b></span>
+      </a>
+      <div class="top-actions">
+        <span class="status" id="status">Ready to create</span>
+        <a class="back-link" href="index.html">← Back to AURIX</a>
+      </div>
+    </header>
+
+    <main class="workspace">
+
+      <section class="creator">
+        <div class="eyebrow">AI GAME CREATION STUDIO</div>
+        <h1>Imagine it.<br><span>Play it.</span></h1>
+        <p class="intro">
+          Describe your game idea. AURIX will turn your prompt
+          into a playable browser game.
+        </p>
+
+        <div class="mode-heading">CHOOSE YOUR GAME TYPE</div>
+
+        <div class="mode-options">
+          <button class="mode active" data-mode="2D">
+            <span class="mode-icon">▦</span>
+            <span><b>2D Game</b><small>Canvas games</small></span>
+          </button>
+          <button class="mode" data-mode="3D">
+            <span class="mode-icon">◇</span>
+            <span><b>3D Game</b><small>Three-dimensional</small></span>
+          </button>
+        </div>
+
+        <label class="prompt-label" for="gamePrompt">
+          DESCRIBE YOUR GAME
+        </label>
+
+        <textarea id="gamePrompt"
+          placeholder="Example: Create a 2D platform game where a character jumps between floating platforms, collects stars and reaches the finish line..."
+          maxlength="2500"></textarea>
+
+        <div class="prompt-footer">
+          <span id="charCount">0 / 2500</span>
+          <span>Be as creative as you like</span>
+        </div>
+
+        <div class="examples-title">TRY AN IDEA</div>
+        <div class="examples">
+          <button class="example" data-prompt="Create a 2D space adventure game. Pilot a spaceship, avoid asteroids, collect stars and earn points. Include keyboard controls, lives and a restart button.">🚀 Space adventure</button>
+          <button class="example" data-prompt="Create a 2D platform game with a character that jumps across platforms, collects coins and reaches a finish flag. Include keyboard and touch controls.">🕹 Platform game</button>
+          <button class="example" data-prompt="Create a 3D low-poly island exploration game. Let the player move around a colorful island, explore objects and see the world from a third-person camera.">🌴 3D island</button>
+          <button class="example" data-prompt="Create a 3D obstacle course game with a controllable character, colorful platforms, checkpoints and a finish area.">🏁 3D obstacle course</button>
+        </div>
+
+        <button class="generate-btn" id="generateBtn">
+          <span>✦</span> Generate my game
+        </button>
+
+        <p class="small-note">
+          Generated games run locally in your browser preview.
+          AI output may need another attempt.
+        </p>
+      </section>
+
+      <section class="preview-column">
+        <div class="preview-header">
+          <div>
+            <div class="preview-title">GAME PREVIEW</div>
+            <div class="preview-subtitle" id="previewSubtitle">
+              Your creation will appear here
+            </div>
+          </div>
+          <span class="preview-indicator">● LIVE PREVIEW</span>
+        </div>
+
+        <div class="preview-frame">
+          <div class="empty-state" id="emptyState">
+            <div class="empty-icon">🎮</div>
+            <h2>Your game starts here</h2>
+            <p>Write a prompt and press Generate my game.</p>
+          </div>
+          <iframe
+            id="gameFrame"
+            title="Generated game preview"
+            sandbox="allow-scripts"
+            allow="fullscreen"
+          ></iframe>
+          <div class="loading-state" id="loadingState">
+            <div class="loader"></div>
+            <h3>Building your game</h3>
+            <p id="loadingText">AURIX is creating your world...</p>
+          </div>
+        </div>
+
+        <div class="preview-toolbar">
+          <button id="playBtn" disabled>▶ Run again</button>
+          <button id="fullscreenBtn" disabled>⛶ Fullscreen</button>
+          <button id="downloadBtn" disabled>↓ Download HTML</button>
+          <button id="saveBtn" disabled>♡ Save game</button>
+        </div>
+
+        <div class="edit-panel">
+          <div class="edit-heading">WANT TO CHANGE SOMETHING?</div>
+          <div class="edit-row">
+            <input id="editPrompt"
+              placeholder="Example: Add more levels and a score counter..."
+              maxlength="1200">
+            <button id="editBtn" disabled>Update game</button>
+          </div>
+        </div>
+
+        <div class="saved-panel">
+          <div class="saved-heading">
+            <span>MY GAMES</span>
+            <button id="refreshSaved">Refresh</button>
+          </div>
+          <div id="savedGames" class="saved-games">
+            <p class="empty-saved">Your saved games will appear here.</p>
+          </div>
+        </div>
+
+      </section>
+    </main>
+
+    <footer>
+      AURIX GAME MAKER · CREATE SOMETHING AMAZING
+    </footer>
+  </div>
+
+  <script src="game-maker.js"></script>
+</body>
+</html>
