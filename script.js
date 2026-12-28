@@ -1,493 +1,496 @@
-/* =========================================
-   AURIX AI — COMPLETE JAVASCRIPT
-   ========================================= */
+// ========================================
+// AURIX AI - MAIN APPLICATION
+// ========================================
 
-// 1. YOUR CLOUDFLARE WORKER URL
-// Replace this with your actual Worker URL.
-const WORKER_URL = "PASTE_YOUR_CLOUDFLARE_WORKER_URL_HERE";
+// Your existing Cloudflare Worker
+const API_URL = "https://nova-ai-backend.ishreyaskamble.workers.dev";
 
-// 2. APP SETTINGS
-const STORAGE_KEY = "aurix_ai_data_v1";
-
-let conversations = [];
-let currentChatId = null;
-let imageMode = false;
-let isGenerating = false;
-
-// 3. ELEMENTS
-const promptInput = document.getElementById("prompt");
-const sendBtn = document.getElementById("sendBtn");
-const messagesEl = document.getElementById("messages");
-const welcomeEl = document.getElementById("welcome");
-const historyEl = document.getElementById("history");
-
-const imageModeBtn = document.getElementById("imageModeBtn");
+// Elements
+const messageInput = document.getElementById("messageInput");
+const sendButton = document.getElementById("sendButton");
+const messagesBox = document.getElementById("messages");
+const welcome = document.getElementById("welcome");
+const chatArea = document.getElementById("chatArea");
+const imageButton = document.getElementById("imageButton");
 const modeLabel = document.getElementById("modeLabel");
+const historyBox = document.getElementById("history");
+const connectionStatus = document.getElementById("connectionStatus");
 
-const settingsModal = document.getElementById("settingsModal");
-const displayNameInput = document.getElementById("displayName");
-const themeSelect = document.getElementById("themeSelect");
+let messages = [];
+let imageMode = false;
+let isLoading = false;
 
-// 4. STORAGE
-function saveData() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify({
-    conversations,
-    currentChatId,
-    displayName: displayNameInput.value,
-    theme: themeSelect.value
-  }));
+let conversations = JSON.parse(
+  localStorage.getItem("aurix_conversations") || "[]"
+);
+
+// ========================================
+// SAVE HISTORY
+// ========================================
+
+function saveHistory() {
+  localStorage.setItem(
+    "aurix_conversations",
+    JSON.stringify(conversations)
+  );
 }
 
-function loadData() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+function updateHistory() {
+  historyBox.innerHTML = "";
 
-    if (!saved) return;
-
-    conversations = Array.isArray(saved.conversations)
-      ? saved.conversations
-      : [];
-
-    currentChatId = saved.currentChatId || null;
-
-    displayNameInput.value = saved.displayName || "";
-    themeSelect.value = saved.theme || "dark";
-
-    applyTheme(saved.theme || "dark");
-  } catch (error) {
-    console.error("Could not load saved data:", error);
-  }
-}
-
-// 5. CHAT MANAGEMENT
-function createChat() {
-  const chat = {
-    id: Date.now().toString(),
-    title: "New conversation",
-    messages: []
-  };
-
-  conversations.unshift(chat);
-  currentChatId = chat.id;
-
-  saveData();
-  renderHistory();
-  renderMessages();
-}
-
-function getCurrentChat() {
-  return conversations.find(chat => chat.id === currentChatId);
-}
-
-function newChat() {
-  createChat();
-}
-
-function renderHistory() {
-  historyEl.innerHTML = "";
-
-  if (!conversations.length) {
-    historyEl.innerHTML =
-      '<p class="empty-history">Your conversations will appear here.</p>';
-    return;
-  }
-
-  conversations.forEach(chat => {
+  conversations.slice().reverse().forEach((chat) => {
     const button = document.createElement("button");
+
     button.className = "history-item";
-
-    if (chat.id === currentChatId) {
-      button.classList.add("active");
-    }
-
-    button.textContent = chat.title;
+    button.textContent = "◦ " + chat.title;
 
     button.addEventListener("click", () => {
-      currentChatId = chat.id;
-      saveData();
-      renderHistory();
-      renderMessages();
+      loadConversation(chat.id);
     });
 
-    historyEl.appendChild(button);
+    historyBox.appendChild(button);
   });
 }
 
-// 6. SAFE MESSAGE DISPLAY
-function addMessage(role, content) {
+function saveConversation() {
+  if (!messages.length) return;
+
+  let chat = conversations.find(c => c.id === currentChatId);
+
+  if (!chat) {
+    chat = {
+      id: Date.now(),
+      title: messages[0].content.slice(0, 35),
+      messages: []
+    };
+
+    conversations.push(chat);
+    currentChatId = chat.id;
+  }
+
+  chat.messages = [...messages];
+
+  saveHistory();
+  updateHistory();
+}
+
+let currentChatId = null;
+
+function loadConversation(id) {
+  const chat = conversations.find(c => c.id === id);
+
+  if (!chat) return;
+
+  currentChatId = id;
+  messages = [...chat.messages];
+
+  messagesBox.innerHTML = "";
+  welcome.style.display = "none";
+
+  messages.forEach(message => {
+    addMessage(message.role, message.content);
+  });
+
+  chatArea.scrollTop = chatArea.scrollHeight;
+}
+
+// ========================================
+// DISPLAY MESSAGES
+// ========================================
+
+function addMessage(role, content, image = null) {
+  welcome.style.display = "none";
+
   const wrapper = document.createElement("div");
   wrapper.className = `message ${role}`;
 
   const avatar = document.createElement("div");
   avatar.className = "message-avatar";
-  avatar.textContent = role === "user" ? "YOU" : "A";
+  avatar.textContent = role === "user" ? "Y" : "A";
 
-  const body = document.createElement("div");
-  body.className = "message-content";
+  const contentBox = document.createElement("div");
+  contentBox.className = "message-content";
+
+  const name = document.createElement("div");
+  name.className = "message-name";
+  name.textContent = role === "user" ? "You" : "AURIX";
 
   const text = document.createElement("div");
   text.className = "message-text";
   text.textContent = content;
 
-  body.appendChild(text);
-  wrapper.appendChild(avatar);
-  wrapper.appendChild(body);
+  contentBox.appendChild(name);
+  contentBox.appendChild(text);
 
-  messagesEl.appendChild(wrapper);
-  messagesEl.scrollTop = messagesEl.scrollHeight;
+  if (image) {
+    const img = document.createElement("img");
+    img.className = "message-image";
+    img.src = image;
+    img.alt = "Generated image";
+    contentBox.appendChild(img);
+  }
+
+  wrapper.appendChild(avatar);
+  wrapper.appendChild(contentBox);
+
+  messagesBox.appendChild(wrapper);
+
+  chatArea.scrollTop = chatArea.scrollHeight;
 
   return wrapper;
 }
 
-function renderMessages() {
-  messagesEl.innerHTML = "";
+// ========================================
+// TYPING ANIMATION
+// ========================================
 
-  const chat = getCurrentChat();
+function showTyping() {
+  welcome.style.display = "none";
 
-  if (!chat || !chat.messages.length) {
-    welcomeEl.style.display = "flex";
-    return;
+  const wrapper = document.createElement("div");
+  wrapper.className = "message";
+  wrapper.id = "typingIndicator";
+
+  const avatar = document.createElement("div");
+  avatar.className = "message-avatar";
+  avatar.textContent = "A";
+
+  const content = document.createElement("div");
+  content.className = "message-content";
+
+  const name = document.createElement("div");
+  name.className = "message-name";
+  name.textContent = "AURIX is thinking";
+
+  const dots = document.createElement("div");
+  dots.className = "typing";
+
+  for (let i = 0; i < 3; i++) {
+    dots.appendChild(document.createElement("span"));
   }
 
-  welcomeEl.style.display = "none";
+  content.appendChild(name);
+  content.appendChild(dots);
 
-  chat.messages.forEach(message => {
-    addMessage(message.role, message.content);
-  });
+  wrapper.appendChild(avatar);
+  wrapper.appendChild(content);
+
+  messagesBox.appendChild(wrapper);
+  chatArea.scrollTop = chatArea.scrollHeight;
 }
 
-// 7. TYPING INDICATOR
-function showTyping() {
-  const typing = document.createElement("div");
-  typing.className = "message assistant typing";
-  typing.id = "typingIndicator";
-  typing.textContent = "AURIX AI is thinking...";
-  messagesEl.appendChild(typing);
-  messagesEl.scrollTop = messagesEl.scrollHeight;
-}
-
-function hideTyping() {
+function removeTyping() {
   document.getElementById("typingIndicator")?.remove();
 }
 
-// 8. WORKER REQUEST
-async function workerRequest(endpoint, data) {
-  if (
-    !WORKER_URL ||
-    WORKER_URL.includes("PASTE_YOUR")
-  ) {
-    throw new Error("Please add your Cloudflare Worker URL in script.js.");
+// ========================================
+// API REQUEST
+// ========================================
+
+async function apiRequest(endpoint, data) {
+  const response = await fetch(API_URL + endpoint, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(data)
+  });
+
+  let result;
+
+  try {
+    result = await response.json();
+  } catch {
+    throw new Error("The AI server returned an invalid response.");
   }
 
-  const response = await fetch(
-    `${WORKER_URL.replace(/\/+$/, "")}${endpoint}`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(data)
-    }
-  );
-
-  const result = await response.json().catch(() => ({}));
-
-  if (!response.ok) {
+  if (!response.ok || result.success === false) {
     throw new Error(
       result.error ||
       result.message ||
-      `Worker error: ${response.status}`
+      `Server error: ${response.status}`
     );
   }
 
   return result;
 }
 
-// 9. EXTRACT AI RESPONSE
-function extractAIText(data) {
-  const possible = [
-    data.response,
-    data.reply,
-    data.text,
-    data.output,
-    data.content,
-    data.result?.response,
-    data.result?.text
-  ];
+// ========================================
+// CHAT RESPONSE
+// ========================================
 
-  const answer = possible.find(
-    value => typeof value === "string" && value.trim()
-  );
+function extractReply(result) {
+  const reply =
+    result.reply ||
+    result.response ||
+    result.text ||
+    result.output ||
+    result.content ||
+    result.result?.response ||
+    result.result?.reply ||
+    result.result?.text;
 
-  if (!answer) {
-    throw new Error("The AI returned no readable text.");
+  if (typeof reply === "string" && reply.trim()) {
+    return reply.trim();
   }
 
-  return answer.trim();
+  throw new Error("AURIX received no readable response.");
 }
 
-// 10. CHAT FUNCTION
-async function sendChatMessage(message) {
-  const chat = getCurrentChat();
+// ========================================
+// SEND CHAT MESSAGE
+// ========================================
 
-  if (!chat) throw new Error("Could not create conversation.");
-
-  const response = await workerRequest("/chat", {
-    message,
-    messages: chat.messages
-      .slice(-30)
-      .map(item => ({
-        role: item.role,
-        content: item.content
-      }))
-  });
-
-  return extractAIText(response);
-}
-
-// 11. IMAGE GENERATION
-async function generateImage(prompt) {
-  const result = await workerRequest("/image", {
-    prompt
-  });
-
-  const imageUrl =
-    result.image ||
-    result.url ||
-    result.image_url ||
-    result.result?.image ||
-    result.result?.url;
-
-  if (typeof imageUrl !== "string" || !imageUrl.trim()) {
-    throw new Error(
-      "The image endpoint did not return an image URL or supported image field."
-    );
-  }
-
-  return imageUrl;
-}
-
-// 12. DISPLAY GENERATED IMAGE
-function addGeneratedImage(url) {
-  const wrapper = document.createElement("div");
-  wrapper.className = "message assistant";
-
-  const body = document.createElement("div");
-  body.className = "message-content";
-
-  const image = document.createElement("img");
-  image.src = url;
-  image.alt = "Generated by AURIX AI";
-  image.style.maxWidth = "100%";
-  image.style.borderRadius = "16px";
-  image.style.marginTop = "10px";
-
-  image.onerror = () => {
-    image.alt = "Image could not be displayed.";
-  };
-
-  body.appendChild(image);
-  wrapper.appendChild(body);
-  messagesEl.appendChild(wrapper);
-
-  messagesEl.scrollTop = messagesEl.scrollHeight;
-}
-
-// 13. MAIN SEND FUNCTION
 async function sendMessage() {
-  const message = promptInput.value.trim();
+  const prompt = messageInput.value.trim();
 
-  if (!message || isGenerating) return;
+  if (!prompt || isLoading) return;
 
-  if (!currentChatId || !getCurrentChat()) {
-    createChat();
+  if (imageMode) {
+    await generateImage(prompt);
+    return;
   }
 
-  const chat = getCurrentChat();
+  isLoading = true;
+  sendButton.disabled = true;
 
-  isGenerating = true;
-  sendBtn.disabled = true;
-
-  welcomeEl.style.display = "none";
-
-  chat.messages.push({
+  messages.push({
     role: "user",
-    content: message
+    content: prompt
   });
 
-  if (chat.title === "New conversation") {
-    chat.title = message.slice(0, 35);
-  }
+  addMessage("user", prompt);
 
-  promptInput.value = "";
-  renderHistory();
-  addMessage("user", message);
-  saveData();
+  messageInput.value = "";
+  messageInput.style.height = "43px";
 
   showTyping();
 
+  connectionStatus.textContent = "Thinking...";
+
   try {
-    if (imageMode) {
-      const imageUrl = await generateImage(message);
+    const result = await apiRequest("/chat", {
+      messages: messages
+    });
 
-      hideTyping();
+    const reply = extractReply(result);
 
-      addMessage("assistant", "Your image is ready!");
-      addGeneratedImage(imageUrl);
+    messages.push({
+      role: "assistant",
+      content: reply
+    });
 
-      chat.messages.push({
-        role: "assistant",
-        content: "Generated an image for: " + message
-      });
-    } else {
-      const answer = await sendChatMessage(message);
+    removeTyping();
+    addMessage("assistant", reply);
 
-      hideTyping();
+    saveConversation();
 
-      addMessage("assistant", answer);
-
-      chat.messages.push({
-        role: "assistant",
-        content: answer
-      });
-    }
-
-    saveData();
+    connectionStatus.textContent = "Ready";
 
   } catch (error) {
-    hideTyping();
+    removeTyping();
 
     addMessage(
       "assistant",
       "I couldn't complete that request.\n\nError: " + error.message
     );
 
-    console.error("AURIX AI error:", error);
+    // Remove the unanswered user message from the saved AI context.
+    messages.pop();
+
+    connectionStatus.textContent = "Connection error";
 
   } finally {
-    isGenerating = false;
-    sendBtn.disabled = false;
-    promptInput.focus();
+    isLoading = false;
+    sendButton.disabled = false;
+    messageInput.focus();
   }
 }
 
-// 14. IMAGE MODE BUTTON
-imageModeBtn.addEventListener("click", () => {
+// ========================================
+// IMAGE GENERATION
+// ========================================
+
+async function generateImage(prompt) {
+  isLoading = true;
+  sendButton.disabled = true;
+
+  addMessage("user", "Create an image: " + prompt);
+
+  messageInput.value = "";
+  messageInput.style.height = "43px";
+
+  showTyping();
+
+  connectionStatus.textContent = "Creating image...";
+
+  try {
+    const result = await apiRequest("/image", {
+      prompt: prompt,
+      width: 1024,
+      height: 768
+    });
+
+    const imageData = result.image || result.url || result.image_url;
+
+    if (!imageData) {
+      throw new Error("The image server returned no image.");
+    }
+
+    let imageURL = imageData;
+
+    if (!imageData.startsWith("data:") &&
+        !imageData.startsWith("http")) {
+
+      const mimeType = result.mimeType || "image/png";
+
+      imageURL = `data:${mimeType};base64,${imageData}`;
+    }
+
+    removeTyping();
+
+    addMessage(
+      "assistant",
+      "Your image has been generated.",
+      imageURL
+    );
+
+    connectionStatus.textContent = "Ready";
+
+  } catch (error) {
+    removeTyping();
+
+    addMessage(
+      "assistant",
+      "Image generation failed.\n\nError: " + error.message
+    );
+
+    connectionStatus.textContent = "Image error";
+
+  } finally {
+    isLoading = false;
+    sendButton.disabled = false;
+    messageInput.focus();
+  }
+}
+
+// ========================================
+// IMAGE MODE
+// ========================================
+
+imageButton.addEventListener("click", () => {
   imageMode = !imageMode;
 
-  imageModeBtn.classList.toggle("active", imageMode);
+  imageButton.classList.toggle("active", imageMode);
 
   modeLabel.textContent = imageMode
-    ? "✧ Image generation mode"
-    : "✦ AURIX AI Assistant";
+    ? "IMAGE GENERATION"
+    : "AI CHAT";
 
-  promptInput.placeholder = imageMode
+  messageInput.placeholder = imageMode
     ? "Describe the image you want to create..."
-    : "Message AURIX AI...";
+    : "Message AURIX...";
 });
 
-// 15. SEND BUTTON
-sendBtn.addEventListener("click", sendMessage);
+// ========================================
+// SEND BUTTON
+// ========================================
 
-// 16. ENTER TO SEND
-promptInput.addEventListener("keydown", event => {
+sendButton.addEventListener("click", sendMessage);
+
+// ========================================
+// ENTER TO SEND
+// ========================================
+
+messageInput.addEventListener("keydown", event => {
   if (event.key === "Enter" && !event.shiftKey) {
     event.preventDefault();
     sendMessage();
   }
 });
 
-// 17. AUTO RESIZE TEXTAREA
-promptInput.addEventListener("input", () => {
-  promptInput.style.height = "auto";
-  promptInput.style.height =
-    Math.min(promptInput.scrollHeight, 150) + "px";
+// ========================================
+// AUTO RESIZE INPUT
+// ========================================
+
+messageInput.addEventListener("input", () => {
+  messageInput.style.height = "43px";
+
+  messageInput.style.height =
+    Math.min(messageInput.scrollHeight, 150) + "px";
 });
 
-// 18. SUGGESTION BUTTONS
+// ========================================
+// NEW CHAT
+// ========================================
+
+function newChat() {
+  messages = [];
+  currentChatId = null;
+
+  messagesBox.innerHTML = "";
+
+  welcome.style.display = "block";
+
+  messageInput.value = "";
+  messageInput.placeholder = "Message AURIX...";
+
+  imageMode = false;
+  imageButton.classList.remove("active");
+  modeLabel.textContent = "AI CHAT";
+
+  connectionStatus.textContent = "Ready";
+}
+
+document.getElementById("newChat").addEventListener("click", newChat);
+
+document.getElementById("clearButton").addEventListener("click", newChat);
+
+// ========================================
+// SUGGESTIONS
+// ========================================
+
 document.querySelectorAll(".suggestion").forEach(button => {
   button.addEventListener("click", () => {
-    promptInput.value = button.dataset.prompt || "";
+    messageInput.value = button.dataset.prompt;
     sendMessage();
   });
 });
 
-// 19. NEW CHAT BUTTON
-document.getElementById("newChatBtn").addEventListener(
-  "click",
-  newChat
-);
+// ========================================
+// MOBILE SIDEBAR
+// ========================================
 
-// 20. SIDEBAR
-document.getElementById("menuBtn").addEventListener("click", () => {
+document.getElementById("menuButton").addEventListener("click", () => {
   document.getElementById("sidebar").classList.toggle("open");
 });
 
-// 21. SETTINGS
-function openSettings() {
-  settingsModal.classList.add("open");
-}
+// ========================================
+// SERVER CONNECTION CHECK
+// ========================================
 
-function closeSettings() {
-  settingsModal.classList.remove("open");
-}
+async function checkServer() {
+  try {
+    const response = await fetch(API_URL);
 
-document.getElementById("settingsBtn").addEventListener(
-  "click",
-  openSettings
-);
+    if (!response.ok) throw new Error("Offline");
 
-document.getElementById("topSettingsBtn").addEventListener(
-  "click",
-  openSettings
-);
+    const result = await response.json();
 
-document.getElementById("closeSettingsBtn").addEventListener(
-  "click",
-  closeSettings
-);
-
-document.getElementById("saveSettingsBtn").addEventListener(
-  "click",
-  () => {
-    applyTheme(themeSelect.value);
-    saveData();
-    closeSettings();
-  }
-);
-
-// 22. THEME
-function applyTheme(theme) {
-  document.body.classList.toggle("light-theme", theme === "light");
-}
-
-themeSelect.addEventListener("change", () => {
-  applyTheme(themeSelect.value);
-});
-
-// 23. CLOSE MODAL ON BACKGROUND CLICK
-settingsModal.addEventListener("click", event => {
-  if (event.target === settingsModal) {
-    closeSettings();
-  }
-});
-
-// 24. START APPLICATION
-function init() {
-  loadData();
-
-  if (!currentChatId || !getCurrentChat()) {
-    if (conversations.length) {
-      currentChatId = conversations[0].id;
+    if (result.status === "online" || result.success === true) {
+      connectionStatus.textContent = "Ready";
     } else {
-      createChat();
+      connectionStatus.textContent = "Check server";
     }
-  }
 
-  renderHistory();
-  renderMessages();
+  } catch {
+    connectionStatus.textContent = "Server unavailable";
+  }
 }
 
-init();
+// ========================================
+// START AURIX
+// ========================================
 
-console.log("AURIX AI initialized successfully.");
+updateHistory();
+checkServer();
