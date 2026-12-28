@@ -1,595 +1,750 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+"use strict";
 
-:root {
-  --bg: #101120;
-  --panel: #191a2e;
-  --panel2: #20213a;
-  --purple: #806cff;
-  --purple2: #6048ec;
-  --text: #f5f4ff;
-  --muted: #999bb8;
-  --border: #30314c;
-}
-
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-body {
-  min-height: 100vh;
-  background:
-    radial-gradient(ellipse at 15% 0%,#29204f 0,transparent 38%),
-    radial-gradient(ellipse at 90% 20%,#182a4b 0,transparent 35%),
-    var(--bg);
-  color: var(--text);
-  font-family: 'DM Sans',sans-serif;
-}
-
-button, textarea, input {
-  font: inherit;
-}
-
-button {
-  cursor: pointer;
-}
-
-.studio {
-  max-width: 1600px;
-  min-height: 100vh;
-  margin: auto;
-  padding: 0 36px;
-}
-
-.topbar {
-  height: 78px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid #ffffff12;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: white;
-  text-decoration: none;
-  font-family: 'Space Grotesk',sans-serif;
-  font-size: 17px;
-  font-weight: 700;
-}
-
-.brand b {
-  color: #a99aff;
-  margin-left: 5px;
-}
-
-.brand-icon {
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  border-radius: 13px;
-  background: linear-gradient(135deg,#a090ff,#5a42e6);
-  box-shadow: 0 7px 25px #806cff50;
-  font-size: 23px;
-}
-
-.top-actions {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.status {
-  color: #a6a7c2;
-  font-size: 12px;
-}
-
-.back-link {
-  color: white;
-  text-decoration: none;
-  border: 1px solid var(--border);
-  padding: 10px 15px;
-  border-radius: 10px;
-  font-size: 12px;
-}
-
-.back-link:hover {
-  border-color: var(--purple);
-  color: #c4baff;
-}
-
-.workspace {
-  display: grid;
-  grid-template-columns: minmax(300px,410px) minmax(0,1fr);
-  gap: 35px;
-  padding: 45px 0;
-}
-
-.creator {
-  padding: 12px 0;
-}
-
-.eyebrow {
-  color: #a99aff;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 2px;
-}
-
-h1 {
-  margin-top: 17px;
-  font-family: 'Space Grotesk',sans-serif;
-  font-size: clamp(42px,5vw,64px);
-  line-height: 1.02;
-  letter-spacing: -3px;
-}
-
-h1 span {
-  color: #9886ff;
-}
-
-.intro {
-  max-width: 380px;
-  margin: 17px 0 30px;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.8;
-}
-
-.mode-heading,
-.prompt-label,
-.examples-title,
-.edit-heading {
-  color: #aaaac4;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 1.4px;
-}
-
-.mode-options {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin: 12px 0 27px;
-}
-
-.mode {
-  min-height: 66px;
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: 13px;
-  background: var(--panel);
-  color: white;
-  text-align: left;
-  transition: .2s;
-}
-
-.mode:hover,
-.mode.active {
-  border-color: var(--purple);
-  background: #292344;
-  box-shadow: 0 0 0 2px #806cff15;
-}
-
-.mode-icon {
-  font-size: 25px;
-  color: #a99aff;
-}
-
-.mode b,
-.mode small {
-  display: block;
-}
-
-.mode b {
-  font-size: 13px;
-}
-
-.mode small {
-  margin-top: 4px;
-  color: var(--muted);
-  font-size: 10px;
-}
-
-textarea {
-  width: 100%;
-  height: 150px;
-  margin-top: 11px;
-  padding: 16px;
-  resize: vertical;
-  outline: none;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--panel);
-  color: white;
-  line-height: 1.7;
-  font-size: 13px;
-}
-
-textarea:focus,
-input:focus {
-  border-color: var(--purple);
-}
-
-textarea::placeholder,
-input::placeholder {
-  color: #777994;
-}
-
-.prompt-footer {
-  display: flex;
-  justify-content: space-between;
-  margin: 8px 2px 22px;
-  color: #777994;
-  font-size: 10px;
-}
-
-.examples-title {
-  margin-bottom: 11px;
-}
-
-.examples {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.example {
-  padding: 9px 11px;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  background: #1a1b30;
-  color: #c6c5dc;
-  font-size: 11px;
-}
-
-.example:hover {
-  border-color: var(--purple);
-  color: white;
-}
-
-.generate-btn {
-  width: 100%;
-  min-height: 54px;
-  margin-top: 24px;
-  border: 0;
-  border-radius: 13px;
-  background: linear-gradient(110deg,#8875ff,#5d43e8);
-  color: white;
-  font-size: 14px;
-  font-weight: 800;
-  box-shadow: 0 10px 28px #6655f540;
-  transition: .2s;
-}
-
-.generate-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 35px #6655f55c;
-}
-
-.generate-btn:disabled {
-  opacity: .55;
-  cursor: wait;
-  transform: none;
-}
-
-.small-note {
-  margin-top: 13px;
-  color: #777994;
-  text-align: center;
-  font-size: 10px;
-  line-height: 1.6;
-}
-
-.preview-column {
-  min-width: 0;
-}
-
-.preview-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  min-height: 57px;
-  margin-bottom: 12px;
-}
-
-.preview-title {
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 1.3px;
-}
-
-.preview-subtitle {
-  margin-top: 5px;
-  color: var(--muted);
-  font-size: 11px;
-}
-
-.preview-indicator {
-  color: #66d9ad;
-  font-size: 10px;
-  letter-spacing: .7px;
-}
-
-.preview-frame {
-  position: relative;
-  width: 100%;
-  min-height: 430px;
-  overflow: hidden;
-  border: 1px solid #41405e;
-  border-radius: 17px;
-  background: #090a15;
-  box-shadow: 0 20px 60px #0005;
-}
-
-#gameFrame {
-  display: none;
-  width: 100%;
-  height: 520px;
-  border: 0;
-  background: white;
-}
-
-.empty-state,
-.loading-state {
-  min-height: 430px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 25px;
-}
-
-.empty-icon {
-  width: 85px;
-  height: 85px;
-  display: grid;
-  place-items: center;
-  margin-bottom: 20px;
-  border: 1px solid #8c7aff55;
-  border-radius: 27px;
-  background: #806cff19;
-  font-size: 37px;
-}
-
-.empty-state h2,
-.loading-state h3 {
-  font-family: 'Space Grotesk',sans-serif;
-  font-size: 22px;
-}
-
-.empty-state p,
-.loading-state p {
-  margin-top: 10px;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.6;
-}
-
-.loading-state {
-  display: none;
-  position: absolute;
-  inset: 0;
-  background: #0c0d1cf5;
-}
-
-.loader {
-  width: 44px;
-  height: 44px;
-  margin-bottom: 22px;
-  border: 3px solid #ffffff22;
-  border-top-color: #9b8bff;
-  border-radius: 50%;
-  animation: spin .8s linear infinite;
-}
+/* =========================================
+   AURIX GAME MAKER
+   ========================================= */
 
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
+const API_URL =
+  "https://nova-ai-backend.ishreyaskamble.workers.dev";
 
-.preview-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 12px 0 22px;
-}
+const STORAGE_KEY = "aurix_game_maker_library_v1";
 
-.preview-toolbar button,
-.saved-heading button {
-  padding: 10px 13px;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  background: var(--panel);
-  color: #d7d5ee;
-  font-size: 11px;
-}
+/* =========================================
+   ELEMENTS
+   ========================================= */
 
-.preview-toolbar button:not(:disabled):hover {
-  border-color: var(--purple);
-  color: white;
-}
+const elements = {
+  mode2D: document.getElementById("mode2D"),
+  mode3D: document.getElementById("mode3D"),
 
-.preview-toolbar button:disabled {
-  opacity: .4;
-  cursor: not-allowed;
-}
+  gamePrompt: document.getElementById("gamePrompt"),
+  characterCount: document.getElementById("characterCount"),
 
-.edit-panel,
-.saved-panel {
-  padding: 17px;
-  border: 1px solid var(--border);
-  border-radius: 13px;
-  background: #191a2d;
-  margin-bottom: 15px;
-}
+  generateBtn: document.getElementById("generateBtn"),
+  messageBox: document.getElementById("messageBox"),
 
-.edit-row {
-  display: flex;
-  gap: 8px;
-  margin-top: 12px;
-}
+  gameFrame: document.getElementById("gameFrame"),
+  emptyState: document.getElementById("emptyState"),
+  loadingState: document.getElementById("loadingState"),
+  loadingText: document.getElementById("loadingText"),
 
-.edit-row input {
-  flex: 1;
-  min-width: 0;
-  height: 43px;
-  padding: 0 12px;
-  outline: none;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  background: #101120;
-  color: white;
-  font-size: 11px;
-}
+  previewSubtitle: document.getElementById("previewSubtitle"),
+  previewStatus: document.getElementById("previewStatus"),
 
-.edit-row button {
-  padding: 0 14px;
-  border: 0;
-  border-radius: 9px;
-  background: var(--purple2);
-  color: white;
-  font-size: 11px;
-  font-weight: 700;
-}
+  playBtn: document.getElementById("playBtn"),
+  restartBtn: document.getElementById("restartBtn"),
+  fullscreenBtn: document.getElementById("fullscreenBtn"),
+  downloadBtn: document.getElementById("downloadBtn"),
+  saveBtn: document.getElementById("saveBtn"),
 
-.edit-row button:disabled {
-  opacity: .4;
-  cursor: not-allowed;
-}
+  editPrompt: document.getElementById("editPrompt"),
+  editBtn: document.getElementById("editBtn"),
 
-.saved-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  color: #aaaac4;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 1.2px;
-}
+  savedGames: document.getElementById("savedGames"),
+  clearSavedBtn: document.getElementById("clearSavedBtn")
+};
 
-.saved-games {
-  display: grid;
-  gap: 8px;
-  margin-top: 12px;
-}
+/* =========================================
+   APPLICATION STATE
+   ========================================= */
 
-.empty-saved {
-  color: #777994;
-  font-size: 11px;
-}
+let selectedMode = "2D";
+let currentGameHTML = "";
+let currentGameTitle = "My AURIX Game";
+let currentPrompt = "";
+let isGenerating = false;
 
-.saved-game {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  padding: 11px;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  background: #111222;
-}
+/* =========================================
+   HELPERS
+   ========================================= */
 
-.saved-game strong {
-  display: block;
-  color: #e7e5ff;
-  font-size: 11px;
+function showMessage(message, type = "info") {
+  elements.messageBox.textContent = message;
+  elements.messageBox.className = "message-box show " + type;
 }
 
-.saved-game small {
-  display: block;
-  margin-top: 4px;
-  color: var(--muted);
-  font-size: 9px;
+function hideMessage() {
+  elements.messageBox.textContent = "";
+  elements.messageBox.className = "message-box";
 }
 
-.saved-game button {
-  padding: 7px 9px;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: #25213e;
-  color: #d7d0ff;
-  font-size: 10px;
+function setPreviewStatus(message) {
+  elements.previewStatus.textContent = message;
 }
 
-footer {
-  padding: 20px 0 25px;
-  border-top: 1px solid #ffffff12;
-  color: #777994;
-  text-align: center;
-  font-size: 9px;
-  letter-spacing: 1.5px;
-}
+function setLoading(active, message) {
+  elements.loadingState.style.display = active ? "flex" : "none";
 
-@media(max-width:900px) {
-  .workspace {
-    grid-template-columns: 1fr;
+  if (message) {
+    elements.loadingText.textContent = message;
   }
 
-  .creator {
-    max-width: 650px;
+  elements.generateBtn.disabled = active;
+  elements.generateBtn.innerHTML = active
+    ? "<span>✦</span> GENERATING GAME..."
+    : "<span>✦</span> GENERATE MY GAME";
+}
+
+function setGameButtons(enabled) {
+  elements.playBtn.disabled = !enabled;
+  elements.restartBtn.disabled = !enabled;
+  elements.fullscreenBtn.disabled = !enabled;
+  elements.downloadBtn.disabled = !enabled;
+  elements.saveBtn.disabled = !enabled;
+  elements.editBtn.disabled = !enabled;
+}
+
+/* =========================================
+   GAME MODE
+   ========================================= */
+
+function selectMode(mode) {
+  selectedMode = mode;
+
+  elements.mode2D.classList.toggle("active", mode === "2D");
+  elements.mode3D.classList.toggle("active", mode === "3D");
+
+  elements.gamePrompt.placeholder =
+    mode === "2D"
+      ? "Describe your 2D game. Example: Create a platform game with jumping, enemies, coins and levels..."
+      : "Describe your 3D game. Example: Create a 3D racing game with cars, roads, obstacles and a score system...";
+
+  hideMessage();
+}
+
+elements.mode2D.addEventListener("click", () => selectMode("2D"));
+elements.mode3D.addEventListener("click", () => selectMode("3D"));
+
+/* =========================================
+   CHARACTER COUNTER
+   ========================================= */
+
+elements.gamePrompt.addEventListener("input", () => {
+  elements.characterCount.textContent =
+    elements.gamePrompt.value.length + " / 5000";
+});
+
+/* =========================================
+   EXAMPLE PROMPTS
+   ========================================= */
+
+document.querySelectorAll(".example").forEach(button => {
+  button.addEventListener("click", () => {
+    const prompt = button.dataset.prompt || "";
+
+    elements.gamePrompt.value = prompt;
+    elements.characterCount.textContent =
+      prompt.length + " / 5000";
+
+    if (prompt.toLowerCase().includes("3d")) {
+      selectMode("3D");
+    } else {
+      selectMode("2D");
+    }
+
+    elements.gamePrompt.focus();
+    hideMessage();
+  });
+});
+
+/* =========================================
+   EXTRACT HTML FROM AI RESPONSE
+   ========================================= */
+
+function extractGameHTML(response) {
+  if (typeof response !== "string") {
+    throw new Error("The AI response was empty or invalid.");
+  }
+
+  let html = response.trim();
+
+  // Remove Markdown code fences.
+  html = html.replace(/^```(?:html)?\s*/i, "");
+  html = html.replace(/\s*```$/i, "");
+
+  // Find the actual HTML document.
+  const start = html.search(/<!doctype html|<html[\s>]/i);
+
+  if (start !== -1) {
+    html = html.slice(start);
+  }
+
+  const end = html.toLowerCase().lastIndexOf("</html>");
+
+  if (end !== -1) {
+    html = html.slice(0, end + 7);
+  }
+
+  if (
+    !/<html[\s>]/i.test(html) ||
+    !/<\/html>/i.test(html)
+  ) {
+    throw new Error(
+      "The AI did not return a complete HTML game. Try generating again with a shorter prompt."
+    );
+  }
+
+  return html;
+}
+
+/* =========================================
+   AI BACKEND REQUEST
+   ========================================= */
+
+async function askAurix(prompt, mode) {
+  const systemPrompt = `
+You are AURIX GAME MAKER, an expert browser game developer.
+
+Your task is to generate complete, playable browser games.
+
+GAME TYPE: ${mode}
+
+STRICT REQUIREMENTS:
+
+1. Return a complete standalone HTML document.
+2. Include all required CSS and JavaScript inside that HTML.
+3. Do not return Markdown code fences.
+4. Do not provide explanations outside the HTML.
+5. The game must actually work, not be a static mockup.
+6. Include working gameplay and controls.
+7. Include a visible start screen and start button.
+8. Include a restart option.
+9. Include a score or progress system appropriate to the game.
+10. Make the game responsive.
+11. Include instructions so the player knows how to play.
+12. Avoid unnecessary external dependencies.
+
+For 2D games:
+- Prefer HTML Canvas.
+- Implement a real game loop.
+- Implement keyboard and mouse controls when appropriate.
+- Include collision detection where needed.
+
+For 3D games:
+- You may use Three.js from its public CDN.
+- Implement a real 3D scene and camera.
+- Include working player controls.
+- Handle window resizing.
+- Show a useful message if the 3D library fails to load.
+
+Do not claim a feature works unless you implement it.
+
+Return ONLY the complete HTML document.
+`;
+
+  const controller = new AbortController();
+
+  const timeout = setTimeout(() => {
+    controller.abort();
+  }, 120000);
+
+  try {
+    const response = await fetch(API_URL + "/chat", {
+      method: "POST",
+
+      headers: {
+        "Content-Type": "application/json"
+      },
+
+      body: JSON.stringify({
+        messages: [
+          {
+            role: "system",
+            content: systemPrompt
+          },
+          {
+            role: "user",
+            content: prompt
+          }
+        ]
+      }),
+
+      signal: controller.signal
+    });
+
+    const rawText = await response.text();
+
+    let data;
+
+    try {
+      data = JSON.parse(rawText);
+    } catch {
+      throw new Error(
+        "The backend returned an invalid response. Check your Cloudflare Worker."
+      );
+    }
+
+    if (!response.ok) {
+      throw new Error(
+        data.error ||
+        data.message ||
+        "Backend error: HTTP " + response.status
+      );
+    }
+
+    const reply =
+      data.reply ||
+      data.response ||
+      data.content ||
+      data.message;
+
+    if (!reply || typeof reply !== "string") {
+      throw new Error(
+        "The backend responded, but no AI game code was returned. Check the Worker response format."
+      );
+    }
+
+    return reply;
+
+  } catch (error) {
+    if (error.name === "AbortError") {
+      throw new Error(
+        "Game generation timed out. Try a shorter game prompt."
+      );
+    }
+
+    if (
+      error instanceof TypeError &&
+      !error.message
+    ) {
+      throw new Error(
+        "Could not connect to AURIX AI. Check your internet connection and backend."
+      );
+    }
+
+    throw error;
+
+  } finally {
+    clearTimeout(timeout);
   }
 }
 
-@media(max-width:550px) {
-  .studio {
-    padding: 0 15px;
+/* =========================================
+   DISPLAY GENERATED GAME
+   ========================================= */
+
+function displayGame(html) {
+  currentGameHTML = html;
+
+  elements.emptyState.style.display = "none";
+  elements.gameFrame.style.display = "block";
+
+  // A sandboxed iframe prevents generated game code
+  // from accessing the parent page's normal DOM.
+  elements.gameFrame.srcdoc = html;
+
+  elements.previewSubtitle.textContent =
+    currentGameTitle;
+
+  setPreviewStatus("● GAME CREATED");
+
+  setGameButtons(true);
+}
+
+/* =========================================
+   GENERATE GAME
+   ========================================= */
+
+async function generateGame(prompt, mode) {
+  if (isGenerating) return;
+
+  if (!prompt || !prompt.trim()) {
+    showMessage(
+      "Please describe the game you want to create.",
+      "error"
+    );
+
+    elements.gamePrompt.focus();
+    return;
   }
 
-  .topbar {
-    height: auto;
-    min-height: 70px;
-    gap: 10px;
+  if (prompt.length > 5000) {
+    showMessage(
+      "Your prompt is too long. Please shorten it.",
+      "error"
+    );
+
+    return;
   }
 
-  .top-actions {
-    gap: 8px;
-  }
+  isGenerating = true;
 
-  .status {
-    display: none;
-  }
+  hideMessage();
+  setLoading(true, "AURIX AI is designing your game...");
+  setPreviewStatus("● GENERATING");
 
-  .brand {
-    font-size: 13px;
-  }
+  try {
+    const reply = await askAurix(prompt, mode);
 
-  .brand-icon {
-    width: 34px;
-    height: 34px;
-  }
+    elements.loadingText.textContent =
+      "Preparing your game preview...";
 
-  .workspace {
-    padding: 28px 0;
-    gap: 25px;
-  }
+    const html = extractGameHTML(reply);
 
-  h1 {
-    font-size: 48px;
-  }
+    currentPrompt = prompt;
+    currentGameTitle = "AURIX " + mode + " Game";
 
-  .preview-frame,
-  .empty-state,
-  .loading-state {
-    min-height: 340px;
-  }
+    displayGame(html);
 
-  #gameFrame {
-    height: 420px;
-  }
+    showMessage(
+      "Your game has been generated! Try the Play button.",
+      "success"
+    );
 
-  .edit-row {
-    flex-direction: column;
-  }
+  } catch (error) {
+    console.error("AURIX GAME MAKER ERROR:", error);
 
-  .edit-row button {
-    min-height: 40px;
+    setPreviewStatus("● GENERATION FAILED");
+
+    showMessage(
+      error.message || "Something went wrong while generating your game.",
+      "error"
+    );
+
+  } finally {
+    isGenerating = false;
+    setLoading(false);
   }
 }
+
+elements.generateBtn.addEventListener("click", () => {
+  generateGame(
+    elements.gamePrompt.value.trim(),
+    selectedMode
+  );
+});
+
+/* =========================================
+   PLAY
+   ========================================= */
+
+elements.playBtn.addEventListener("click", () => {
+  if (!currentGameHTML) return;
+
+  elements.gameFrame.focus();
+
+  showMessage(
+    "Game preview is active. Click inside the game to use its controls.",
+    "info"
+  );
+});
+
+/* =========================================
+   RESTART
+   ========================================= */
+
+elements.restartBtn.addEventListener("click", () => {
+  if (!currentGameHTML) return;
+
+  // Reload the complete generated document.
+  elements.gameFrame.srcdoc = currentGameHTML;
+
+  showMessage("Game restarted.", "success");
+});
+
+/* =========================================
+   FULLSCREEN
+   ========================================= */
+
+elements.fullscreenBtn.addEventListener("click", async () => {
+  if (!currentGameHTML) return;
+
+  try {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+    } else {
+      await elements.gameFrame.requestFullscreen();
+    }
+  } catch (error) {
+    showMessage(
+      "Fullscreen could not be opened in this browser.",
+      "error"
+    );
+  }
+});
+
+/* =========================================
+   DOWNLOAD GAME
+   ========================================= */
+
+elements.downloadBtn.addEventListener("click", () => {
+  if (!currentGameHTML) return;
+
+  const blob = new Blob(
+    [currentGameHTML],
+    { type: "text/html;charset=utf-8" }
+  );
+
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "aurix-game.html";
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+  showMessage(
+    "Your game HTML file has been downloaded.",
+    "success"
+  );
+});
+
+/* =========================================
+   SAVE GAMES
+   ========================================= */
+
+function readSavedGames() {
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem(STORAGE_KEY) || "[]"
+    );
+
+    return Array.isArray(saved) ? saved : [];
+
+  } catch {
+    return [];
+  }
+}
+
+function writeSavedGames(games) {
+  try {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(games)
+    );
+
+    return true;
+
+  } catch (error) {
+    showMessage(
+      "Could not save this game. Browser storage may be full.",
+      "error"
+    );
+
+    return false;
+  }
+}
+
+function saveCurrentGame() {
+  if (!currentGameHTML) return;
+
+  const games = readSavedGames();
+
+  const game = {
+    id: Date.now(),
+    title: currentGameTitle,
+    mode: selectedMode,
+    prompt: currentPrompt,
+    html: currentGameHTML,
+    date: new Date().toLocaleDateString()
+  };
+
+  games.unshift(game);
+
+  if (!writeSavedGames(games)) return;
+
+  renderSavedGames();
+
+  showMessage(
+    "Game saved successfully in your browser.",
+    "success"
+  );
+}
+
+elements.saveBtn.addEventListener("click", saveCurrentGame);
+
+/* =========================================
+   RENDER SAVED GAMES
+   ========================================= */
+
+function renderSavedGames() {
+  const games = readSavedGames();
+
+  elements.savedGames.innerHTML = "";
+
+  if (games.length === 0) {
+    const empty = document.createElement("div");
+
+    empty.className = "empty-saved";
+    empty.textContent =
+      "Your saved games will appear here.";
+
+    elements.savedGames.appendChild(empty);
+    return;
+  }
+
+  games.forEach(game => {
+    const card = document.createElement("div");
+    card.className = "saved-game";
+
+    const info = document.createElement("div");
+
+    const title = document.createElement("strong");
+    title.textContent = game.title || "Untitled Game";
+
+    const date = document.createElement("small");
+    date.textContent =
+      (game.mode || "Game") + " · " + (game.date || "");
+
+    info.appendChild(title);
+    info.appendChild(date);
+
+    const actions = document.createElement("div");
+    actions.className = "saved-actions";
+
+    const loadButton = document.createElement("button");
+    loadButton.type = "button";
+    loadButton.textContent = "Open";
+
+    loadButton.addEventListener("click", () => {
+      currentGameHTML = game.html;
+      currentGameTitle = game.title;
+      currentPrompt = game.prompt || "";
+      selectedMode = game.mode || "2D";
+
+      selectMode(selectedMode);
+
+      elements.gamePrompt.value = currentPrompt;
+      elements.characterCount.textContent =
+        currentPrompt.length + " / 5000";
+
+      displayGame(currentGameHTML);
+
+      showMessage(
+        "Saved game opened successfully.",
+        "success"
+      );
+    });
+
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.textContent = "Delete";
+
+    deleteButton.addEventListener("click", () => {
+      const updated = readSavedGames().filter(
+        item => item.id !== game.id
+      );
+
+      if (writeSavedGames(updated)) {
+        renderSavedGames();
+      }
+    });
+
+    actions.appendChild(loadButton);
+    actions.appendChild(deleteButton);
+
+    card.appendChild(info);
+    card.appendChild(actions);
+
+    elements.savedGames.appendChild(card);
+  });
+}
+
+/* =========================================
+   CLEAR SAVED GAMES
+   ========================================= */
+
+elements.clearSavedBtn.addEventListener("click", () => {
+  const games = readSavedGames();
+
+  if (games.length === 0) {
+    showMessage("There are no saved games to clear.", "info");
+    return;
+  }
+
+  const confirmed = window.confirm(
+    "Delete all your saved games?"
+  );
+
+  if (!confirmed) return;
+
+  if (writeSavedGames([])) {
+    renderSavedGames();
+
+    showMessage(
+      "All saved games have been cleared.",
+      "success"
+    );
+  }
+});
+
+/* =========================================
+   IMPROVE GAME
+   ========================================= */
+
+elements.editBtn.addEventListener("click", async () => {
+  const improvement = elements.editPrompt.value.trim();
+
+  if (!currentGameHTML) return;
+
+  if (!improvement) {
+    showMessage(
+      "Describe what you want to improve.",
+      "error"
+    );
+
+    return;
+  }
+
+  const improvedPrompt = `
+Create a complete updated version of my existing browser game.
+
+Original game request:
+${currentPrompt}
+
+Requested improvements:
+${improvement}
+
+Keep the original game's main concept and existing working features.
+Implement the requested improvements.
+Return a complete standalone HTML document with all CSS and JavaScript included.
+Return only the HTML document.
+`;
+
+  elements.editPrompt.value = "";
+
+  await generateGame(improvedPrompt, selectedMode);
+});
+
+/* =========================================
+   KEYBOARD SHORTCUT
+   ========================================= */
+
+elements.gamePrompt.addEventListener("keydown", event => {
+  if (
+    event.key === "Enter" &&
+    (event.ctrlKey || event.metaKey)
+  ) {
+    event.preventDefault();
+
+    if (!isGenerating) {
+      generateGame(
+        elements.gamePrompt.value.trim(),
+        selectedMode
+      );
+    }
+  }
+});
+
+/* =========================================
+   INITIALIZE
+   ========================================= */
+
+function initializeGameMaker() {
+  setGameButtons(false);
+  renderSavedGames();
+
+  elements.characterCount.textContent =
+    "0 / 5000";
+
+  setPreviewStatus("● READY");
+
+  console.log("AURIX GAME MAKER initialized.");
+}
+
+initializeGameMaker();
