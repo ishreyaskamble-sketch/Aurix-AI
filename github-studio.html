@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7f8fc">
+  <title>GitHub Studio — AURIX AI</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="github-studio.css">
+</head>
+<body>
+
+<div class="gh-app">
+  <header class="gh-topbar">
+    <a href="index.html" class="gh-brand">
+      <span class="gh-logo">A</span>
+      AURIX <span>GITHUB STUDIO</span>
+    </a>
+    <a class="gh-back" href="index.html">← Back to AURIX</a>
+  </header>
+
+  <main class="gh-main">
+    <section class="gh-hero">
+      <div class="gh-kicker">✦ DEVELOPER WORKSPACE</div>
+      <h1>Explore <span>GitHub.</span></h1>
+      <p>Discover repositories, browse source code and ask AURIX AI to explain it.</p>
+    </section>
+
+    <section class="gh-search-panel">
+      <label for="repoSearch">Find a public repository</label>
+      <div class="gh-search-row">
+        <input id="repoSearch" placeholder="Search repositories, e.g. javascript games">
+        <button id="searchButton">Search</button>
+      </div>
+      <div id="searchStatus" class="gh-status">Search public GitHub repositories.</div>
+    </section>
+
+    <section>
+      <div class="gh-section-heading">
+        <h2>Repository results</h2>
+        <span id="resultCount">0 repositories</span>
+      </div>
+      <div id="repoResults" class="gh-results"></div>
+    </section>
+
+    <section class="gh-browser" id="browser">
+      <div class="gh-section-heading">
+        <h2>Repository explorer</h2>
+        <button id="closeRepo" class="gh-close">Close</button>
+      </div>
+      <div id="repoInfo" class="gh-repo-info">
+        Select a repository to explore its files.
+      </div>
+      <div id="filePath" class="gh-file-path"></div>
+      <div id="fileList" class="gh-file-list"></div>
+      <div id="codePanel" class="gh-code-panel" hidden>
+        <div class="gh-code-header">
+          <strong id="codeFilename">Source code</strong>
+          <button id="copyCode">Copy code</button>
+        </div>
+        <pre><code id="codeContent"></code></pre>
+        <div class="gh-ai-panel">
+          <h3>✦ Ask AURIX AI</h3>
+          <p>Get an explanation of the currently opened source file.</p>
+          <button id="explainCode">Explain this code</button>
+          <div id="aiExplanation" class="gh-explanation"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="gh-footer">
+      Powered by GitHub's public API · AURIX AI
+    </footer>
+  </main>
+</div>
+
+<script src="github-studio.js"></script>
+</body>
+</html>
