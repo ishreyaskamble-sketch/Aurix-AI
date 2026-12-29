@@ -1,78 +1,133 @@
- 
-<div align="center">
+ <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0900FF,40:7000FF,100:00D4FF&height=200&section=header&text=AURIX%20AI&fontSize=75&fontColor=FFFFFF&animation=twinkling&fontAlignY=38&desc=THE%20NEXT%20GENERATION%20OF%20INTELLIGENCE&descSize=13&descAlignY=60"/>
+<img src="https://capsule-render.vercel.app/api?type=venom&height=230&text=AURIX%20AI&fontSize=85&color=0:00E5FF,50:6A00FF,100:FF00C8&stroke=00D4FF&strokeWidth=2&fontColor=FFFFFF&animation=twinkling"/>
 
-<img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=600&size=18&pause=900&color=00D4FF&center=true&vCenter=true&width=600&lines=Initializing+AURIX+AI...;Loading+Intelligence...;Welcome+to+the+Future.;Think.+Create.+Explore." />
+<img src="https://readme-typing-svg.demolab.com?font=Share+Tech+Mono&size=20&duration=1800&pause=500&color=00F7FF&center=true&vCenter=true&width=650&lines=%3E+SYSTEM+INITIALIZED...;%3E+NEURAL+ENGINE+CONNECTED...;%3E+HUMAN+INTELLIGENCE+%2B+ARTIFICIAL+INTELLIGENCE;%3E+WELCOME+TO+AURIX." />
 
 <br/>
 
-<img src="https://img.shields.io/badge/SYSTEM-ONLINE-00D4FF?style=for-the-badge&logo=probot&logoColor=white"/>
-<img src="https://img.shields.io/badge/POWERED-BY_AI-8A2BE2?style=for-the-badge"/>
-<img src="https://img.shields.io/badge/STATUS-EVOLVING-7B61FF?style=for-the-badge"/>
+`[ CORE ONLINE ]` &nbsp; ` [ NEURAL LINK ACTIVE ]` &nbsp; `[ FUTURE LOADED ]`
 
-<br/><br/>
+<br/>
 
 <a href="https://ishreyaskamble-sketch.github.io/Aurix-AI/">
-<img src="https://img.shields.io/badge/⚡_ENTER_AURIX_AI-7000FF?style=for-the-badge&logoColor=white"/>
+<img src="https://img.shields.io/badge/▶_ENTER_THE_SYSTEM-00D4FF?style=for-the-badge&logoColor=black"/>
 </a>
 
----
-
-### ◈ THE FUTURE IS HERE ◈
-
-*Not just another chatbot. An experience.*
-
-<img src="https://media.giphy.com/media/3o7btZ3T6y3JTmjg4w/giphy.gif" width="250"/>
-
-### 🧬 SYSTEM CAPABILITIES
-
-💬 Intelligent Conversations
-
-⚡ AI-Powered Responses
-
-🎨 Futuristic Interface
-
-🚀 Modern Web Experience
-
-🧠 Gemini + Cloudflare AI Infrastructure
+</div>
 
 ---
 
-### ◈ A LITTLE INTERACTION ◈
+```text
+╔══════════════════════════════════════╗
+║           A U R I X   A I            ║
+╠══════════════════════════════════════╣
+║  SYSTEM    : OPERATIONAL             ║
+║  ENGINE    : ARTIFICIAL INTELLIGENCE ║
+║  MODE      : INFINITY                ║
+║  CREATOR   : SHREYAS KAMBLE          ║
+╚══════════════════════════════════════╝
+```
 
-**SYSTEM MESSAGE:**
+<div align="center">
 
-`Hello, Human. Welcome to AURIX.`
+## ◢ BEYOND ORDINARY INTELLIGENCE ◣
 
-`Your curiosity is our favourite input.`
+**What happens when curiosity meets technology?**
 
-`Ready to explore something new?`
+You get AURIX.
+
+</div>
 
 ---
 
-### ◈ POWERED BY ◈
+## ⌘ THE ABILITIES
+
+<details>
+<summary>🧠 NEURAL ENGINE — Click to explore</summary>
+
+Intelligent AI conversations powered by connected AI infrastructure.
+
+</details>
+
+<details>
+<summary>⚡ CONVERSATION CORE — Click to explore</summary>
+
+A modern interface for asking questions and exploring ideas.
+
+</details>
+
+<details>
+<summary>🗂️ MEMORY INTERFACE — Click to explore</summary>
+
+Chat history and conversation management.
+
+</details>
+
+<details>
+<summary>🌌 THE INTERFACE — Click to explore</summary>
+
+A futuristic web experience built with modern frontend technologies.
+
+</details>
+
+---
+
+## 🎮 HUMAN VS MACHINE
+
+```text
+Human: Can you think?
+
+AURIX: Let's explore that question.
+
+Human: Can you learn?
+
+AURIX: I can process information
+       within my configured AI system.
+
+Human: Are you the future?
+
+AURIX: The future is being built.
+```
+
+---
+
+## 🧪 TECH DNA
+
+<div align="center">
 
 <img src="https://skillicons.dev/icons?i=html,css,js,cloudflare,github&theme=dark"/>
 
+</div>
+
 ---
 
-### 👨‍🚀 THE HUMAN BEHIND THE MACHINE
+## 📡 TRANSMISSION PORTAL
 
-**SHREYAS KAMBLE**
+<div align="center">
 
-Creator • Developer • Dreamer
-
-<a href="https://github.com/ishreyaskamble-sketch">
-<img src="https://img.shields.io/badge/FIND_ME_ON_GITHUB-181717?style=for-the-badge&logo=github"/>
+<a href="https://ishreyaskamble-sketch.github.io/Aurix-AI/">
+<img src="https://img.shields.io/badge/LAUNCH_AURIX-7000FF?style=for-the-badge&logo=rocket&logoColor=white"/>
 </a>
 
+<a href="https://github.com/ishreyaskamble-sketch/Aurix-AI">
+<img src="https://img.shields.io/badge/SOURCE_CODE-111111?style=for-the-badge&logo=github&logoColor=white"/>
+</a>
+
+</div>
+
 ---
 
-<img src="https://readme-typing-svg.demolab.com?font=Orbitron&size=15&duration=2500&pause=800&color=8A2BE2&center=true&vCenter=true&width=500&lines=Keep+Exploring...;Keep+Building...;Keep+Thinking...;AURIX+NEVER+STOPS." />
+<div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0900FF,40:7000FF,100:00D4FF&height=120&section=footer"/>
+<img src="https://readme-typing-svg.demolab.com?font=Share+Tech+Mono&size=17&pause=700&color=9D4EDD&center=true&vCenter=true&width=550&lines=SYSTEM+AWAITING+YOUR+NEXT+MOVE...;CURIOSITY+IS+UNLIMITED.;END+OF+TRANSMISSION."/>
 
-<sub>© 2026 AURIX AI · BUILT WITH CURIOSITY ⚡</sub>
+### 👨‍💻 SHREYAS KAMBLE
+
+*The human who started the experiment.*
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:00D4FF,50:7000FF,100:0900FF&height=110&section=footer"/>
+
+`AURIX AI © 2026` · `THINK DIFFERENT. BUILD DIFFERENT.`
 
 </div>
