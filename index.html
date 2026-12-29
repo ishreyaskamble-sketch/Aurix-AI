@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="AURIX AI — Your intelligent AI assistant. Chat, create images and build games with Game Maker.">
+  <meta name="description" content="AURIX AI — Chat, create images, build games and explore GitHub repositories with AI.">
   <title>AURIX AI — Your AI Assistant</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -41,6 +41,13 @@
         <span class="new-label">NEW</span>
       </a>
 
+      <!-- GITHUB STUDIO -->
+      <button class="github-studio-link" id="githubStudioButton" type="button">
+        <span class="github-studio-icon">⌘</span>
+        <span>GITHUB STUDIO</span>
+        <span class="github-new-label">NEW</span>
+      </button>
+
       <div class="sidebar-section-title">
         YOUR CONVERSATIONS
       </div>
@@ -74,7 +81,9 @@
     <header class="topbar">
 
       <div class="topbar-left">
-        <button class="icon-button mobile-menu" id="mobileMenu">
+
+        <button class="icon-button mobile-menu" id="mobileMenu"
+          aria-label="Open mobile menu">
           ☰
         </button>
 
@@ -82,6 +91,7 @@
           <strong>AURIX AI</strong>
           <span>Intelligent assistant</span>
         </div>
+
       </div>
 
       <div class="topbar-right">
@@ -91,7 +101,8 @@
           <span id="connectionStatus">Connecting...</span>
         </div>
 
-        <button class="icon-button" id="clearButton" title="New conversation">
+        <button class="icon-button" id="clearButton"
+          title="New conversation">
           ↻
         </button>
 
@@ -123,7 +134,6 @@
           and build something amazing.
         </p>
 
-
         <!-- SUGGESTIONS -->
         <div class="suggestions">
 
@@ -140,7 +150,6 @@
             <span class="suggestion-arrow">→</span>
           </button>
 
-
           <button class="suggestion"
             data-prompt="Give me five creative and original app ideas that I can build.">
 
@@ -154,7 +163,6 @@
             <span class="suggestion-arrow">→</span>
           </button>
 
-
           <button class="suggestion"
             data-prompt="Create a beginner-friendly JavaScript project and explain how it works.">
 
@@ -167,7 +175,6 @@
 
             <span class="suggestion-arrow">→</span>
           </button>
-
 
           <button class="suggestion"
             data-prompt="Help me create an exciting story with an interesting plot and characters.">
@@ -184,14 +191,13 @@
 
         </div>
 
-
         <!-- GAME MAKER PROMOTION -->
         <a href="game-maker.html" class="welcome-game-maker">
 
           <div class="welcome-game-icon">🎮</div>
 
           <div>
-            <strong>Try AURIX GAME MAKER</strong>
+            <strong>TRY AURIX GAME MAKER</strong>
             <small>Describe a game and let AI build it for you.</small>
           </div>
 
@@ -200,6 +206,248 @@
         </a>
 
       </div>
+
+
+      <!-- =====================================
+           GITHUB STUDIO
+      ====================================== -->
+
+      <section class="github-studio" id="githubStudio" hidden>
+
+        <div class="github-studio-header">
+
+          <div class="github-studio-heading">
+
+            <div class="github-main-icon">⌘</div>
+
+            <div>
+              <div class="github-eyebrow">
+                AURIX DEVELOPER TOOLS
+              </div>
+
+              <h1>GitHub Studio</h1>
+
+              <p>
+                Discover repositories, explore source code
+                and understand projects with AURIX AI.
+              </p>
+            </div>
+
+          </div>
+
+          <button class="github-back-button"
+            id="githubBackButton" type="button">
+            ← Back to Chat
+          </button>
+
+        </div>
+
+
+        <!-- SEARCH -->
+        <div class="github-search-card">
+
+          <div class="github-section-label">
+            <span>01</span>
+            EXPLORE REPOSITORIES
+          </div>
+
+          <h2>Find something amazing.</h2>
+
+          <p>
+            Search public GitHub repositories by name,
+            programming language or topic.
+          </p>
+
+          <form class="github-search-form" id="githubSearchForm">
+
+            <span class="github-search-icon">⌕</span>
+
+            <input
+              type="search"
+              id="githubSearchInput"
+              placeholder="Search repositories... e.g. javascript games"
+              autocomplete="off"
+              maxlength="150"
+              required
+            >
+
+            <button type="submit" id="githubSearchButton">
+              Search GitHub →
+            </button>
+
+          </form>
+
+          <div class="github-search-status" id="githubSearchStatus"
+            aria-live="polite">
+            Search public repositories without signing in.
+          </div>
+
+        </div>
+
+
+        <!-- SEARCH RESULTS -->
+        <div class="github-results-section">
+
+          <div class="github-results-heading">
+            <div>
+              <div class="github-section-label">
+                <span>02</span>
+                DISCOVER
+              </div>
+
+              <h2>Repository results</h2>
+            </div>
+
+            <span class="github-results-count"
+              id="githubResultsCount">
+              0 repositories
+            </span>
+          </div>
+
+          <div class="github-results" id="githubResults">
+
+            <div class="github-empty-state">
+              <div class="github-empty-icon">⌘</div>
+              <h3>Your next project starts here.</h3>
+              <p>
+                Search GitHub to discover public projects
+                and explore their source code.
+              </p>
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- REPOSITORY DETAILS -->
+        <div class="github-repository-panel"
+          id="githubRepositoryPanel" hidden>
+
+          <div class="github-repository-top">
+
+            <div>
+              <div class="github-section-label">
+                <span>03</span>
+                REPOSITORY EXPLORER
+              </div>
+
+              <h2 id="githubRepositoryName">
+                Repository
+              </h2>
+
+              <p id="githubRepositoryDescription">
+                Repository description
+              </p>
+            </div>
+
+            <a
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              id="githubOpenRepository"
+              class="github-open-link">
+              Open on GitHub ↗
+            </a>
+
+          </div>
+
+
+          <!-- REPOSITORY INFORMATION -->
+          <div class="github-repository-stats"
+            id="githubRepositoryStats">
+
+            <div>
+              <span>⭐</span>
+              <strong id="githubStars">0</strong>
+              <small>Stars</small>
+            </div>
+
+            <div>
+              <span>⑂</span>
+              <strong id="githubForks">0</strong>
+              <small>Forks</small>
+            </div>
+
+            <div>
+              <span>◉</span>
+              <strong id="githubLanguage">Unknown</strong>
+              <small>Language</small>
+            </div>
+
+          </div>
+
+
+          <!-- FILE EXPLORER -->
+          <div class="github-file-explorer">
+
+            <div class="github-file-header">
+              <h3>Repository files</h3>
+              <span id="githubCurrentPath">/</span>
+            </div>
+
+            <div class="github-file-list" id="githubFileList">
+              <p class="github-loading-text">
+                Select a repository to explore its files.
+              </p>
+            </div>
+
+          </div>
+
+
+          <!-- CODE VIEWER -->
+          <div class="github-code-section">
+
+            <div class="github-code-header">
+
+              <div>
+                <h3>Source code viewer</h3>
+                <p id="githubSelectedFile">
+                  Select a file to view its source code.
+                </p>
+              </div>
+
+              <button type="button" id="githubCopyCode"
+                class="github-copy-button">
+                Copy code
+              </button>
+
+            </div>
+
+            <pre class="github-code-viewer"><code
+              id="githubCodeContent">Your selected file's source code will appear here.</code></pre>
+
+          </div>
+
+
+          <!-- ASK AURIX -->
+          <div class="github-ai-card">
+
+            <div class="github-ai-icon">✦</div>
+
+            <div class="github-ai-content">
+              <div class="github-section-label">
+                AURIX AI INTEGRATION
+              </div>
+
+              <h3>Understand this code with AI.</h3>
+
+              <p>
+                Ask AURIX to explain the selected source code,
+                identify its purpose or help you understand it.
+              </p>
+
+              <button type="button" id="githubAskAI">
+                ✦ Explain with AURIX AI →
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
 
 
       <!-- CHAT MESSAGES -->
@@ -216,15 +464,18 @@
 
         <div class="composer-tools">
 
-          <button class="tool-button" id="imageButton" title="Generate an image">
+          <button class="tool-button" id="imageButton"
+            title="Generate an image">
             ◈ Image
           </button>
 
-          <button class="tool-button" id="voiceButton" title="Voice input">
+          <button class="tool-button" id="voiceButton"
+            title="Voice input">
             🎙 Voice
           </button>
 
-          <button class="tool-button" id="documentButton" title="Upload a text document">
+          <button class="tool-button" id="documentButton"
+            title="Upload a text document">
             ▤ Document
           </button>
 
@@ -276,7 +527,7 @@
 </div>
 
 
-<!-- EXISTING CHAT JAVASCRIPT -->
+<!-- EXISTING AURIX JAVASCRIPT -->
 <script src="script.js"></script>
 
 </body>
