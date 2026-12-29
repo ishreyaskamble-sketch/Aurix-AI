@@ -1296,3 +1296,46 @@ body::before {
     opacity: 1;
   }
 }
+
+.history-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.history-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.history-delete {
+  border: none;
+  background: transparent;
+  color: #999;
+  font-size: 22px;
+  cursor: pointer;
+  padding: 2px 8px;
+  border-radius: 7px;
+  opacity: 0;
+  transition: 0.2s ease;
+}
+
+.history-item:hover .history-delete,
+.history-item:focus-within .history-delete {
+  opacity: 1;
+}
+
+.history-delete:hover {
+  color: #ff4545;
+  background: #ff454520;
+}
+
+@media (hover: none) {
+  .history-delete {
+    opacity: 1;
+  }
+}
