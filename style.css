@@ -1382,3 +1382,503 @@ textarea:focus-visible {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ==========================================
+   AURIX AI — ORIGINAL HTML STYLE REPAIR
+   Restores selectors missing from the CSS
+========================================== */
+
+/* SIDEBAR HEADER */
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 25px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  text-decoration: none;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.brand-logo {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #8a72ff, #5940e8);
+  color: white;
+  font-size: 23px;
+  box-shadow: 0 6px 18px #6955f533;
+}
+
+.sidebar-content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-section-title {
+  margin: 25px 5px 12px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+}
+
+.game-maker-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 11px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  color: #6552d5;
+  background: #faf9ff;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.game-maker-link:hover {
+  background: var(--primary-light);
+  border-color: #c9bfff;
+}
+
+.game-maker-icon {
+  font-size: 18px;
+}
+
+.new-label {
+  margin-left: auto;
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: var(--primary-light);
+  color: var(--primary);
+  font-size: 9px;
+}
+
+/* SIDEBAR FOOTER */
+
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 15px;
+  border-top: 1px solid var(--border);
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.profile-avatar {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--primary-light);
+  color: var(--primary);
+  font-weight: 800;
+}
+
+.profile-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.profile-info strong {
+  font-size: 12px;
+}
+
+.profile-info small {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.profile-menu {
+  margin-left: auto;
+  color: var(--muted);
+}
+
+/* CONNECTION STATUS */
+
+.connection {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--success);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.online-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 10px #20b98566;
+}
+
+/* WELCOME SCREEN */
+
+.welcome-label {
+  margin-bottom: 10px;
+  color: #77748e;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.welcome h1 span {
+  background: linear-gradient(90deg, #6955f5, #b16af8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.welcome-description {
+  max-width: 600px;
+  margin: 0 auto;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* SUGGESTION CARDS */
+
+.suggestion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 76px;
+  width: 100%;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.suggestion-icon {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--primary-light);
+  color: var(--primary);
+  font-size: 17px;
+}
+
+.suggestion > span:nth-child(2) {
+  flex: 1;
+}
+
+.suggestion small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.suggestion-arrow {
+  color: var(--muted);
+  font-size: 17px;
+}
+
+/* GAME MAKER WELCOME CARD */
+
+.welcome-game-maker {
+  max-width: 690px;
+  margin: 16px auto 0;
+  padding: 15px 18px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  border: 1px solid #ded7ff;
+  border-radius: 15px;
+  background: linear-gradient(110deg, #f0edff, #faf7ff);
+  color: var(--text);
+  text-decoration: none;
+  text-align: left;
+  transition: 0.2s;
+}
+
+.welcome-game-maker:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+
+.welcome-game-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: white;
+  font-size: 20px;
+}
+
+.welcome-game-maker div:nth-child(2) {
+  flex: 1;
+}
+
+.welcome-game-maker strong,
+.welcome-game-maker small {
+  display: block;
+}
+
+.welcome-game-maker strong {
+  font-size: 11px;
+}
+
+.welcome-game-maker small {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.welcome-game-maker > span {
+  color: var(--primary);
+  font-size: 19px;
+}
+
+/* CHAT COMPOSER — IMPORTANT FIX */
+
+.composer-area {
+  flex-shrink: 0;
+  width: 100%;
+  padding: 15px 25px 18px;
+  background: linear-gradient(
+    transparent,
+    var(--background) 20%
+  );
+}
+
+.composer {
+  width: 100%;
+  max-width: 850px;
+  margin: 0 auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 1px solid #e1deee;
+  border-radius: 19px;
+  background: white;
+  box-shadow: 0 8px 30px #32286412;
+}
+
+.composer-tools {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.composer .tool-button {
+  width: auto;
+  min-width: 0;
+  height: 34px;
+  padding: 0 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+  font-size: 11px;
+}
+
+.composer .mode-label {
+  margin-left: auto;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.composer-input-row {
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.composer-input-row textarea {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  max-height: 150px;
+  resize: none;
+  padding: 10px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.composer-input-row textarea:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.composer-disclaimer {
+  max-width: 850px;
+  margin: 8px auto 0;
+  color: #aaa8b8;
+  text-align: center;
+  font-size: 10px;
+}
+
+/* GITHUB STUDIO HTML SELECTOR FIXES */
+
+.github-search-card h2 {
+  margin-bottom: 7px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 19px;
+}
+
+.github-search-card > p {
+  margin-bottom: 17px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.github-section-label span {
+  margin-right: 7px;
+  color: var(--primary);
+}
+
+.github-empty-state {
+  grid-column: 1 / -1;
+  padding: 30px 20px;
+  text-align: center;
+  border: 1px dashed #ddd7f0;
+  border-radius: 15px;
+  background: #fbfaff;
+}
+
+.github-empty-icon {
+  margin-bottom: 10px;
+  color: var(--primary);
+  font-size: 28px;
+}
+
+.github-empty-state h3 {
+  margin-bottom: 7px;
+  font-size: 14px;
+}
+
+.github-empty-state p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.github-repository-panel[hidden] {
+  display: none !important;
+}
+
+.github-repository-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 25px;
+}
+
+.github-repository-stats > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+}
+
+.github-repository-stats small {
+  color: var(--muted);
+}
+
+.github-file-header h3,
+.github-code-header h3 {
+  font-size: 12px;
+}
+
+.github-code-header p {
+  margin-top: 4px;
+  color: #aaa6c2;
+  font-size: 10px;
+}
+
+.github-ai-content button {
+  margin-top: 12px;
+  padding: 10px 13px;
+  border: none;
+  border-radius: 9px;
+  background: var(--primary);
+  color: white;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.github-ai-content button:hover {
+  background: var(--primary-dark);
+}
+
+.github-ai-content button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* MOBILE REPAIR */
+
+@media (max-width: 600px) {
+  .sidebar {
+    padding: 18px 14px;
+  }
+
+  .sidebar-header {
+    margin-bottom: 18px;
+  }
+
+  .welcome {
+    margin-top: 4vh;
+  }
+
+  .composer-area {
+    padding: 10px 10px 13px;
+  }
+
+  .composer {
+    padding: 10px;
+  }
+
+  .composer .tool-button {
+    padding: 0 8px;
+    font-size: 10px;
+  }
+
+  .composer-disclaimer {
+    font-size: 9px;
+  }
+
+  .welcome-game-maker {
+    padding: 12px;
+  }
+}
