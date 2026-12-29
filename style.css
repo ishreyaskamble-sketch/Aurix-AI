@@ -1254,3 +1254,45 @@ body::before {
     animation: none !important;
   }
 }
+.history-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.history-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  flex: 1;
+}
+
+.history-delete {
+  flex-shrink: 0;
+  border: 0;
+  background: transparent;
+  color: #999;
+  font-size: 21px;
+  cursor: pointer;
+  padding: 2px 7px;
+  border-radius: 7px;
+  opacity: 0;
+  transition: 0.2s ease;
+}
+
+.history-item:hover .history-delete,
+.history-item:focus-within .history-delete {
+  opacity: 1;
+}
+
+.history-delete:hover {
+  color: #ff5252;
+  background: #ff525220;
+}
+
+@media (hover: none) {
+  .history-delete {
+    opacity: 1;
+  }
+}
