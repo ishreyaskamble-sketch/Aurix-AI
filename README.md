@@ -1,133 +1,122 @@
  <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=venom&height=230&text=AURIX%20AI&fontSize=85&color=0:00E5FF,50:6A00FF,100:FF00C8&stroke=00D4FF&strokeWidth=2&fontColor=FFFFFF&animation=twinkling"/>
+<img src="https://capsule-render.vercel.app/api?type=venom&height=250&text=AURIX%20AI&fontSize=90&fontColor=FFFFFF&color=0:00E5FF,40:7B2CFF,100:FF00C8&stroke=00E5FF&strokeWidth=2&animation=twinkling"/>
 
-<img src="https://readme-typing-svg.demolab.com?font=Share+Tech+Mono&size=20&duration=1800&pause=500&color=00F7FF&center=true&vCenter=true&width=650&lines=%3E+SYSTEM+INITIALIZED...;%3E+NEURAL+ENGINE+CONNECTED...;%3E+HUMAN+INTELLIGENCE+%2B+ARTIFICIAL+INTELLIGENCE;%3E+WELCOME+TO+AURIX." />
-
-<br/>
-
-`[ CORE ONLINE ]` &nbsp; ` [ NEURAL LINK ACTIVE ]` &nbsp; `[ FUTURE LOADED ]`
+<img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=800&size=17&duration=1600&pause=400&color=00E5FF&center=true&vCenter=true&width=650&lines=INSERT+COIN.+ENTER+THE+FUTURE.;AI+CORE+UNLOCKED.;REALITY+IS+JUST+THE+BEGINNING.;WELCOME+TO+THE+AURIX+UNIVERSE."/>
 
 <br/>
 
 <a href="https://ishreyaskamble-sketch.github.io/Aurix-AI/">
-<img src="https://img.shields.io/badge/▶_ENTER_THE_SYSTEM-00D4FF?style=for-the-badge&logoColor=black"/>
+<img src="https://img.shields.io/badge/▶_PLAY_NOW-7B2CFF?style=for-the-badge&logoColor=white"/>
 </a>
 
-</div>
-
----
-
-```text
-╔══════════════════════════════════════╗
-║           A U R I X   A I            ║
-╠══════════════════════════════════════╣
-║  SYSTEM    : OPERATIONAL             ║
-║  ENGINE    : ARTIFICIAL INTELLIGENCE ║
-║  MODE      : INFINITY                ║
-║  CREATOR   : SHREYAS KAMBLE          ║
-╚══════════════════════════════════════╝
-```
-
-<div align="center">
-
-## ◢ BEYOND ORDINARY INTELLIGENCE ◣
-
-**What happens when curiosity meets technology?**
-
-You get AURIX.
+<img src="https://img.shields.io/badge/LEVEL-∞-00E5FF?style=for-the-badge"/>
+<img src="https://img.shields.io/badge/DIFFICULTY-IMPOSSIBLE-FF00C8?style=for-the-badge"/>
 
 </div>
 
 ---
 
-## ⌘ THE ABILITIES
+<div align="center">
 
-<details>
-<summary>🧠 NEURAL ENGINE — Click to explore</summary>
+# 🎮 WELCOME, PLAYER 001
 
-Intelligent AI conversations powered by connected AI infrastructure.
+**YOU HAVE ENTERED THE AURIX ZONE.**
 
-</details>
+<sub>Warning: Excessive curiosity detected.</sub>
 
-<details>
-<summary>⚡ CONVERSATION CORE — Click to explore</summary>
-
-A modern interface for asking questions and exploring ideas.
-
-</details>
-
-<details>
-<summary>🗂️ MEMORY INTERFACE — Click to explore</summary>
-
-Chat history and conversation management.
-
-</details>
-
-<details>
-<summary>🌌 THE INTERFACE — Click to explore</summary>
-
-A futuristic web experience built with modern frontend technologies.
-
-</details>
-
----
-
-## 🎮 HUMAN VS MACHINE
+</div>
 
 ```text
-Human: Can you think?
+   ___  _   _ ____  ___ __  __
+  / _ \| | | |  _ \|_ _|  \/  |
+ | | | | | | | |_) || || |\/| |
+ | |_| | |_| |  _ < | || |  | |
+  \__\_\\___/|_| \_\___|_|  |_|
 
-AURIX: Let's explore that question.
-
-Human: Can you learn?
-
-AURIX: I can process information
-       within my configured AI system.
-
-Human: Are you the future?
-
-AURIX: The future is being built.
+  >>> ARCADE MODE ACTIVATED <<<
 ```
+
+## 🕹️ CHOOSE YOUR MISSION
+
+| LEVEL | MISSION | STATUS |
+|---|---|---|
+| 01 | Talk to AI | UNLOCKED |
+| 02 | Explore ideas | UNLOCKED |
+| 03 | Start a new chat | UNLOCKED |
+| 04 | Discover the future | UNLOCKED |
+| 05 | Become a legend | LOADING... |
+
+## 👾 MEET THE MACHINE
+
+<details>
+<summary>🔮 WHO IS AURIX?</summary>
+
+Not a human. Not a game. Just an AI-powered experiment built to make conversations interesting.
+
+</details>
+
+<details>
+<summary>⚡ WHAT POWERS THIS UNIVERSE?</summary>
+
+- JavaScript
+- HTML5
+- CSS3
+- Google Gemini
+- Cloudflare Workers AI
+
+</details>
+
+<details>
+<summary>🧨 SECRET ROOM — DO NOT OPEN</summary>
+
+YOU FOUND THE SECRET!
+
+Achievement unlocked:
+
+🏆 **CURIOUS HUMAN**
+
+Your reward: Unlimited questions. Zero boring conversations.
+
+</details>
+
+<details>
+<summary>👀 CLICK HERE IF YOU ARE BORED</summary>
+
+Congratulations.
+
+You are now officially less bored than five seconds ago.
+
+</details>
 
 ---
 
-## 🧪 TECH DNA
-
 <div align="center">
+
+## 🧪 ARCADE POWER-UPS
 
 <img src="https://skillicons.dev/icons?i=html,css,js,cloudflare,github&theme=dark"/>
 
-</div>
+<br/><br/>
 
----
-
-## 📡 TRANSMISSION PORTAL
-
-<div align="center">
+## 🚀 READY PLAYER ONE?
 
 <a href="https://ishreyaskamble-sketch.github.io/Aurix-AI/">
-<img src="https://img.shields.io/badge/LAUNCH_AURIX-7000FF?style=for-the-badge&logo=rocket&logoColor=white"/>
+<img src="https://img.shields.io/badge/ENTER_THE_AURIX_UNIVERSE-00D4FF?style=for-the-badge&logo=rocket&logoColor=black"/>
 </a>
 
-<a href="https://github.com/ishreyaskamble-sketch/Aurix-AI">
-<img src="https://img.shields.io/badge/SOURCE_CODE-111111?style=for-the-badge&logo=github&logoColor=white"/>
-</a>
+<br/><br/>
 
-</div>
+## 👑 THE PLAYER BEHIND THE GAME
 
----
+**SHREYAS KAMBLE**
 
-<div align="center">
+Creator of AURIX AI.
 
-<img src="https://readme-typing-svg.demolab.com?font=Share+Tech+Mono&size=17&pause=700&color=9D4EDD&center=true&vCenter=true&width=550&lines=SYSTEM+AWAITING+YOUR+NEXT+MOVE...;CURIOSITY+IS+UNLIMITED.;END+OF+TRANSMISSION."/>
+<img src="https://readme-typing-svg.demolab.com?font=Orbitron&size=15&duration=1800&pause=500&color=FF00C8&center=true&vCenter=true&width=500&lines=GAME+OVER%3F+NEVER.;KEEP+EXPLORING.;SEE+YOU+IN+THE+NEXT+LEVEL."/>
 
-### 👨‍💻 SHREYAS KAMBLE
+<img src="https://capsule-render.vercel.app/api?type=waving&height=120&section=footer&color=0:00E5FF,50:7B2CFF,100:FF00C8"/>
 
-*The human who started the experiment.*
-
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:00D4FF,50:7000FF,100:0900FF&height=110&section=footer"/>
-
-`AURIX AI © 2026` · `THINK DIFFERENT. BUILD DIFFERENT.`
+<sub>© 2026 AURIX AI · GAME ON.</sub>
 
 </div>
