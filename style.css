@@ -1044,3 +1044,213 @@ button:disabled {
     transition-duration: .01ms !important;
   }
 }
+
+/* =========================================
+   AURIX AI — PREMIUM ANIMATION PACK V3
+========================================= */
+
+/* 1. Animated background */
+body {
+  background: #f5f4ff;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: -50%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 25% 30%, #a99aff30, transparent 30%),
+    radial-gradient(circle at 75% 70%, #6d8bff25, transparent 32%),
+    radial-gradient(circle at 50% 50%, #e5ddff40, transparent 45%);
+  animation: aurixBackground 18s ease-in-out infinite alternate;
+}
+
+@keyframes aurixBackground {
+  0% { transform: translate(-3%, -2%) rotate(0deg) scale(1); }
+  50% { transform: translate(3%, 2%) rotate(8deg) scale(1.08); }
+  100% { transform: translate(-2%, 3%) rotate(-5deg) scale(1.03); }
+}
+
+/* 2. Premium logo glow */
+.brand-logo,
+.welcome-logo {
+  position: relative;
+  isolation: isolate;
+  transition: box-shadow .4s ease;
+}
+
+.brand-logo:hover,
+.welcome-logo:hover {
+  box-shadow:
+    0 0 20px #7969ff80,
+    0 0 45px #7969ff40;
+}
+
+/* 3. Animated gradient heading */
+.welcome h1 span {
+  background: linear-gradient(
+    90deg,
+    #5039df,
+    #9a79ff,
+    #438bff,
+    #5039df
+  );
+  background-size: 250% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: aurixGradient 5s linear infinite;
+}
+
+@keyframes aurixGradient {
+  to { background-position: 250% center; }
+}
+
+/* 4. 3D card hover */
+.suggestion,
+.welcome-game-maker {
+  transform-style: preserve-3d;
+  transition:
+    transform .35s cubic-bezier(.2,.8,.2,1),
+    box-shadow .35s ease,
+    border-color .35s ease;
+}
+
+.suggestion:hover,
+.welcome-game-maker:hover {
+  transform: translateY(-6px) scale(1.015);
+  box-shadow: 0 15px 32px #6655f52b;
+  border-color: #a99aff;
+}
+
+/* 5. Premium buttons */
+.new-chat,
+.send-button,
+.tool-button,
+.icon-button {
+  transition:
+    transform .25s ease,
+    box-shadow .25s ease,
+    background .25s ease;
+}
+
+.new-chat:hover,
+.send-button:hover {
+  transform: translateY(-3px) scale(1.025);
+  box-shadow: 0 10px 25px #6655f555;
+}
+
+.new-chat:active,
+.send-button:active {
+  transform: scale(.96);
+}
+
+/* 6. Chat message entrance */
+.message {
+  animation: aurixMessageIn .4s cubic-bezier(.2,.8,.2,1) both;
+}
+
+@keyframes aurixMessageIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 7. Glowing input */
+.composer {
+  transition: all .35s ease;
+}
+
+.composer:focus-within {
+  border-color: #8979ff;
+  box-shadow:
+    0 0 0 4px #7969ff12,
+    0 12px 35px #6655f52c;
+  transform: translateY(-2px);
+}
+
+/* 8. Sidebar entrance */
+.sidebar {
+  transition:
+    transform .35s cubic-bezier(.2,.8,.2,1),
+    box-shadow .35s ease;
+}
+
+.history-item {
+  transition:
+    background .25s ease,
+    color .25s ease,
+    transform .25s ease;
+}
+
+.history-item:hover {
+  transform: translateX(4px);
+}
+
+/* 9. Smooth topbar */
+.topbar {
+  transition: box-shadow .3s ease;
+}
+
+/* 10. Animated online indicator */
+.online-dot {
+  animation: aurixPulse 2s ease-in-out infinite;
+}
+
+@keyframes aurixPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 3px #20c98220;
+  }
+  50% {
+    box-shadow:
+      0 0 0 7px #20c98215,
+      0 0 15px #20c98270;
+  }
+}
+
+/* 11. Animated game maker badge */
+.new-label {
+  animation: aurixBadge 2.5s ease-in-out infinite;
+}
+
+@keyframes aurixBadge {
+  0%, 100% { box-shadow: 0 0 0 #6655f500; }
+  50% { box-shadow: 0 0 13px #6655f580; }
+}
+
+/* 12. Smooth image reveal */
+.message-image {
+  animation: aurixImageIn .6s ease both;
+}
+
+@keyframes aurixImageIn {
+  from {
+    opacity: 0;
+    transform: scale(.94);
+    filter: blur(5px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  .brand-logo,
+  .welcome-logo,
+  .welcome h1 span,
+  .online-dot,
+  .new-label {
+    animation: none !important;
+  }
+}
