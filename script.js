@@ -798,3 +798,72 @@ renderHistory();
 checkBackend();
 
 console.log("AURIX AI frontend loaded successfully.");
+
+/* ==========================================
+   AURIX AI — DELETE CHAT FEATURE
+   ========================================== */
+
+function deleteChat(chatId) {
+  const confirmed = confirm(
+    "Are you sure you want to delete this chat? This cannot be undone."
+  );
+
+  if (!confirmed) return;
+
+  // Load saved conversations
+  let chats = [];
+
+  try {
+    chats = JSON.parse(
+      localStorage.getItem("aurix_chats") || "[]"
+    );
+  } catch (error) {
+    console.error("Could not load chat history:", error);
+    alert("Unable to load chat history.");
+    return;
+  }
+
+  // Remove selected conversation
+  chats = chats.filter(chat => String(chat.id) !== String(chatId));
+
+  // Save updated history
+  localStorage.setItem("aurix_chats", JSON.stringify(chats));
+
+  // Clear active chat if it was deleted
+  const activeChatId = localStorage.getItem("aurix_active_chat");
+
+  if (String(activeChatId) === String(chatId)) {
+    localStorage.removeItem("aurix_active_chat");
+
+    const messages = document.querySelector("#messages");
+
+    if (messages) {
+      messages.innerHTML = "";
+    }
+  }
+
+  // Refresh history if your app has this function
+  if (typeof renderChatHistory === "function") {
+    renderChatHistory();
+  }
+
+  alert("Chat deleted successfully!");
+}
+
+/* Add a delete button to a chat history item */
+function createDeleteButton(chatId) {
+  const button = document.createElement("button");
+
+  button.className = "history-delete";
+  button.type = "button";
+  button.textContent = "×";
+  button.title = "Delete chat";
+  button.setAttribute("aria-label", "Delete chat");
+
+  button.addEventListener("click", event => {
+    event.stopPropagation();
+    deleteChat(chatId);
+  });
+
+  return button;
+}
