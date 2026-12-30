@@ -1028,3 +1028,712 @@ textarea:focus-visible {
 }
 
 /* END PART 2 */
+/* =========================================
+   AURIX AI — PART 3
+   GAME MAKER & DEVELOPER STUDIO
+========================================= */
+
+/* GAME MAKER PAGE */
+
+.game-maker,
+#gameMakerPage {
+  width: 100%;
+  min-height: 100%;
+  padding: 35px;
+  overflow-y: auto;
+  animation: fadeUp 0.4s ease both;
+}
+
+.game-maker-container {
+  width: 100%;
+  max-width: 1050px;
+  margin: 0 auto;
+}
+
+.game-maker-header {
+  margin-bottom: 30px;
+}
+
+.game-maker-header h1 {
+  margin: 0 0 10px;
+  color: var(--text, #202033);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.game-maker-header p {
+  color: var(--muted, #77778b);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.game-maker-card {
+  padding: 25px;
+  background: white;
+  border: 1px solid var(--border, #e9e8f1);
+  border-radius: 20px;
+  box-shadow: 0 8px 30px rgba(40, 30, 90, 0.04);
+}
+
+.game-maker-card h2 {
+  margin: 0 0 18px;
+  color: var(--text, #202033);
+  font-size: 18px;
+}
+
+.game-prompt,
+#gamePrompt {
+  width: 100%;
+  min-height: 130px;
+  padding: 16px;
+  resize: vertical;
+  color: var(--text, #202033);
+  background: #faf9ff;
+  border: 1px solid #e8e5f3;
+  border-radius: 13px;
+  outline: none;
+  font-family: "DM Sans", sans-serif;
+  font-size: 14px;
+  line-height: 1.7;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.game-prompt:focus,
+#gamePrompt:focus {
+  border-color: var(--primary, #6955f5);
+  box-shadow: 0 0 0 3px rgba(105, 85, 245, 0.1);
+}
+
+.generate-game-button,
+#generateGameButton {
+  margin-top: 18px;
+  padding: 13px 22px;
+  color: white;
+  background: linear-gradient(135deg, #6955f5, #8b75ff);
+  border: 0;
+  border-radius: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.generate-game-button:hover,
+#generateGameButton:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(105, 85, 245, 0.2);
+}
+
+.generate-game-button:disabled,
+#generateGameButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.game-preview {
+  width: 100%;
+  min-height: 350px;
+  margin-top: 25px;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--border, #e9e8f1);
+  border-radius: 17px;
+}
+
+.game-preview iframe {
+  width: 100%;
+  min-height: 350px;
+  border: 0;
+  background: white;
+}
+
+.game-status {
+  margin-top: 15px;
+  color: var(--muted, #77778b);
+  font-size: 13px;
+}
+
+/* =========================================
+   GITHUB STUDIO
+========================================= */
+
+.github-studio,
+#githubStudio {
+  width: 100%;
+  min-height: 100%;
+  padding: 30px;
+  overflow-y: auto;
+  animation: fadeUp 0.4s ease both;
+}
+
+.github-container {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.github-header {
+  margin-bottom: 25px;
+}
+
+.github-header h1 {
+  margin: 0 0 8px;
+  color: var(--text, #202033);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+}
+
+.github-header p {
+  color: var(--muted, #77778b);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.github-search-box {
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+  background: white;
+  border: 1px solid var(--border, #e9e8f1);
+  border-radius: 15px;
+}
+
+.github-search-box input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px;
+  color: var(--text, #202033);
+  background: transparent;
+  border: 0;
+  outline: none;
+  font-size: 14px;
+}
+
+.github-search-box button {
+  padding: 11px 18px;
+  color: white;
+  background: var(--primary, #6955f5);
+  border: 0;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.github-search-box button:hover {
+  background: var(--primary-dark, #5140d8);
+  transform: translateY(-2px);
+}
+
+.github-results {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+  margin-top: 22px;
+}
+
+.repository-card {
+  padding: 20px;
+  background: white;
+  border: 1px solid var(--border, #e9e8f1);
+  border-radius: 16px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.repository-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px rgba(40, 30, 90, 0.07);
+}
+
+.repository-card h3 {
+  margin: 0 0 9px;
+  color: var(--primary, #6955f5);
+  font-size: 15px;
+}
+
+.repository-card p {
+  color: var(--muted, #77778b);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.repository-card a {
+  color: var(--primary, #6955f5);
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.repository-card a:hover {
+  text-decoration: underline;
+}
+
+.repository-details {
+  margin-top: 20px;
+  padding: 22px;
+  background: white;
+  border: 1px solid var(--border, #e9e8f1);
+  border-radius: 17px;
+}
+
+.repository-files {
+  margin-top: 18px;
+}
+
+.repository-file {
+  width: 100%;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text, #202033);
+  background: white;
+  border: 1px solid var(--border, #e9e8f1);
+  border-radius: 9px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.repository-file:hover {
+  background: #f5f3ff;
+}
+
+.source-code-viewer {
+  margin-top: 20px;
+  padding: 18px;
+  overflow-x: auto;
+  color: #f3f0ff;
+  background: #242238;
+  border-radius: 14px;
+  font-family: Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.source-code-viewer pre {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================
+   IMAGE GENERATOR
+========================================= */
+
+.image-generator,
+#imageGenerator {
+  width: 100%;
+  padding: 25px;
+}
+
+.image-generator-card {
+  max-width: 850px;
+  margin: 0 auto;
+  padding: 25px;
+  background: white;
+  border: 1px solid var(--border, #e9e8f1);
+  border-radius: 20px;
+}
+
+.image-generator-card h2 {
+  color: var(--text, #202033);
+  font-family: "Space Grotesk", sans-serif;
+}
+
+.image-prompt,
+#imagePrompt {
+  width: 100%;
+  min-height: 110px;
+  padding: 15px;
+  resize: vertical;
+  color: var(--text, #202033);
+  background: #faf9ff;
+  border: 1px solid #e8e5f3;
+  border-radius: 13px;
+  outline: none;
+  font-family: "DM Sans", sans-serif;
+  font-size: 14px;
+}
+
+.image-prompt:focus,
+#imagePrompt:focus {
+  border-color: var(--primary, #6955f5);
+  box-shadow: 0 0 0 3px rgba(105, 85, 245, 0.1);
+}
+
+.image-generate-button,
+#generateImageButton {
+  margin-top: 15px;
+  padding: 13px 20px;
+  color: white;
+  background: var(--primary, #6955f5);
+  border: 0;
+  border-radius: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.image-generate-button:hover,
+#generateImageButton:hover {
+  background: var(--primary-dark, #5140d8);
+}
+
+.generated-image-container {
+  margin-top: 25px;
+  text-align: center;
+}
+
+.generated-image-container img {
+  display: block;
+  width: 100%;
+  max-width: 650px;
+  height: auto;
+  margin: 0 auto;
+  border: 1px solid var(--border, #e9e8f1);
+  border-radius: 15px;
+  animation: fadeUp 0.4s ease both;
+}
+
+/* =========================================
+   DOCUMENT UPLOAD
+========================================= */
+
+.upload-area,
+.document-upload {
+  padding: 20px;
+  text-align: center;
+  background: #faf9ff;
+  border: 1.5px dashed #cfc8f3;
+  border-radius: 14px;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.upload-area:hover,
+.document-upload:hover {
+  background: #f3f0ff;
+  border-color: var(--primary, #6955f5);
+}
+
+.upload-area input[type="file"],
+.document-upload input[type="file"] {
+  max-width: 100%;
+  margin-top: 12px;
+  font-size: 12px;
+}
+
+.upload-area p,
+.document-upload p {
+  color: var(--muted, #77778b);
+  font-size: 13px;
+}
+
+/* =========================================
+   SHARED BUTTONS & STATUS
+========================================= */
+
+.back-button {
+  padding: 9px 14px;
+  color: var(--primary, #6955f5);
+  background: #f0edff;
+  border: 0;
+  border-radius: 9px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.back-button:hover {
+  background: #e6e1ff;
+}
+
+.loading-spinner {
+  width: 22px;
+  height: 22px;
+  display: inline-block;
+  border: 3px solid #e8e4ff;
+  border-top-color: var(--primary, #6955f5);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.error-message {
+  padding: 12px 15px;
+  color: #b42336;
+  background: #fff1f2;
+  border: 1px solid #ffd5da;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.success-message {
+  padding: 12px 15px;
+  color: #18794e;
+  background: #edfff5;
+  border: 1px solid #c5f1d9;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+/* =========================================
+   PART 3 — RESPONSIVE LAYOUT
+========================================= */
+
+@media (max-width: 750px) {
+  .game-maker,
+  #gameMakerPage,
+  .github-studio,
+  #githubStudio {
+    padding: 18px 14px;
+  }
+
+  .game-maker-header h1,
+  .github-header h1 {
+    font-size: 27px;
+  }
+
+  .github-results {
+    grid-template-columns: 1fr;
+  }
+
+  .game-maker-card,
+  .image-generator-card {
+    padding: 17px;
+  }
+}
+
+@media (max-width: 450px) {
+  .github-search-box {
+    flex-direction: column;
+  }
+
+  .github-search-box button {
+    width: 100%;
+  }
+
+  .game-preview,
+  .game-preview iframe {
+    min-height: 250px;
+  }
+}
+
+/* END PART 3 */
+/* =========================================
+   AURIX AI — PART 4
+   FINAL POLISH & RESPONSIVENESS
+========================================= */
+
+/* SMOOTH PAGE TRANSITIONS */
+
+.page,
+.page-section {
+  animation: fadeUp 0.35s ease both;
+}
+
+button,
+a,
+input,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid rgba(105, 85, 245, 0.3);
+  outline-offset: 3px;
+}
+
+/* SIDEBAR TRANSITION */
+
+.sidebar,
+#sidebar {
+  transition:
+    width 0.3s ease,
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+/* BUTTON POLISH */
+
+button {
+  font-family: inherit;
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+/* IMAGE POLISH */
+
+img {
+  max-width: 100%;
+}
+
+.generated-image-container img:hover {
+  box-shadow: 0 12px 35px rgba(40, 30, 90, 0.1);
+}
+
+/* LINKS */
+
+a {
+  transition: color 0.2s ease;
+}
+
+/* EMPTY STATES */
+
+.empty-state {
+  width: 100%;
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--muted, #77778b);
+}
+
+.empty-state h3 {
+  margin-bottom: 8px;
+  color: var(--text, #202033);
+  font-size: 17px;
+}
+
+.empty-state p {
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* LOADING EFFECT */
+
+.loading {
+  pointer-events: none;
+  opacity: 0.65;
+}
+
+/* SCROLLBAR */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #d9d6eb transparent;
+}
+
+/* MOBILE LAYOUT */
+
+@media (max-width: 900px) {
+  .sidebar,
+  #sidebar {
+    position: fixed;
+    z-index: 1000;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    height: 100dvh;
+    box-shadow: 10px 0 35px rgba(30, 20, 70, 0.08);
+  }
+
+  .main-content {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .topbar {
+    height: 62px;
+    padding: 0 14px;
+  }
+
+  .topbar h1 {
+    font-size: 16px;
+  }
+
+  .chat-area {
+    padding: 16px 12px;
+  }
+
+  .welcome-screen,
+  #welcome {
+    padding: 25px 12px;
+  }
+
+  .welcome-logo {
+    width: 55px;
+    height: 55px;
+    font-size: 25px;
+  }
+
+  .suggestion-grid,
+  .suggestions {
+    grid-template-columns: 1fr;
+  }
+
+  .message {
+    gap: 8px;
+  }
+
+  .message-avatar {
+    width: 31px;
+    height: 31px;
+    border-radius: 10px;
+  }
+
+  .message-bubble {
+    padding: 12px 14px;
+    font-size: 13px;
+  }
+
+  .composer-wrapper {
+    padding: 8px 9px 12px;
+  }
+
+  .composer,
+  .input-container {
+    gap: 4px;
+    padding: 7px;
+  }
+
+  .composer button,
+  .input-container button {
+    width: 34px;
+    height: 34px;
+  }
+
+  .composer-footer {
+    font-size: 10px;
+  }
+}
+
+/* SMALL PHONE */
+
+@media (max-width: 380px) {
+  .welcome-screen h1,
+  #welcome h1 {
+    font-size: 25px;
+  }
+
+  .message-content {
+    max-width: 94%;
+  }
+
+  .composer button,
+  .input-container button {
+    width: 31px;
+    height: 31px;
+  }
+}
+
+/* REDUCED MOTION ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* =========================================
+   END OF AURIX AI CSS REDESIGN
+========================================= */
