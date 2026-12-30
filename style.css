@@ -1,7 +1,7 @@
 /* =========================================
-   AURIX AI — FRESH PREMIUM UI
+   AURIX AI — PREMIUM COMPLETE STYLESHEET
    Theme: White / Lavender
-   Style: Minimal, Modern, Smooth
+   Style: Modern, Minimal, Smooth
 ========================================= */
 
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
@@ -61,19 +61,14 @@ textarea:focus-visible {
   display: none !important;
 }
 
-/* =========================================
-   APP LAYOUT
-========================================= */
+/* APP LAYOUT */
 
-#app,
-.app,
-.app-container {
+#app {
   width: 100%;
   min-height: 100vh;
 }
 
-#sidebar,
-.sidebar {
+#sidebar {
   position: fixed;
   inset: 0 auto 0 0;
   z-index: 50;
@@ -87,20 +82,16 @@ textarea:focus-visible {
   transition: transform .3s ease, box-shadow .3s ease;
 }
 
-/* Brand */
+/* BRAND */
 
-.brand,
-.logo-container,
-.brand-area {
+.brand {
   display: flex;
   align-items: center;
   gap: 11px;
   padding: 5px 7px 25px;
 }
 
-.brand-logo,
-.logo-icon,
-.logo-mark {
+.brand-logo {
   width: 42px;
   height: 42px;
   display: grid;
@@ -114,18 +105,16 @@ textarea:focus-visible {
   box-shadow: 0 6px 16px rgba(112, 87, 245, .25);
 }
 
-.brand-name,
-.logo-text {
+.brand-name {
   font-family: 'Space Grotesk', sans-serif;
   font-size: 21px;
   font-weight: 700;
   letter-spacing: -.8px;
 }
 
-/* Sidebar buttons */
+/* SIDEBAR BUTTONS */
 
-#newChat,
-.new-chat-btn {
+#newChat {
   width: 100%;
   min-height: 45px;
   display: flex;
@@ -140,17 +129,10 @@ textarea:focus-visible {
   transition: .2s ease;
 }
 
-#newChat:hover,
-.new-chat-btn:hover {
+#newChat:hover {
   background: var(--primary-dark);
   transform: translateY(-2px);
   box-shadow: 0 7px 18px rgba(112, 87, 245, .2);
-}
-
-#githubStudioButton,
-#sidebar a,
-.sidebar button:not(#newChat) {
-  transition: background .2s ease, color .2s ease;
 }
 
 #githubStudioButton {
@@ -165,6 +147,7 @@ textarea:focus-visible {
   border: 0;
   border-radius: 11px;
   text-align: left;
+  transition: .2s ease;
 }
 
 #githubStudioButton:hover {
@@ -172,10 +155,9 @@ textarea:focus-visible {
   background: var(--primary-light);
 }
 
-/* History */
+/* CHAT HISTORY */
 
-.history-title,
-.sidebar-heading {
+.history-title {
   margin: 27px 8px 12px;
   color: var(--muted);
   font-size: 11px;
@@ -214,9 +196,13 @@ textarea:focus-visible {
   background: var(--primary-light);
 }
 
-/* =========================================
-   MAIN CHAT AREA
-========================================= */
+.sidebar-footer {
+  padding: 15px 7px 3px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* MAIN CHAT AREA */
 
 #chatArea {
   position: relative;
@@ -228,10 +214,9 @@ textarea:focus-visible {
   background: white;
 }
 
-/* Topbar */
+/* TOPBAR */
 
-.topbar,
-.chat-header {
+.topbar {
   min-height: 70px;
   padding: 0 30px;
   display: flex;
@@ -246,6 +231,10 @@ textarea:focus-visible {
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+.topbar-left strong {
+  font-family: 'Space Grotesk', sans-serif;
 }
 
 #connectionStatus {
@@ -277,9 +266,7 @@ textarea:focus-visible {
   border-color: #ddd5ff;
 }
 
-/* =========================================
-   WELCOME SCREEN
-========================================= */
+/* WELCOME SCREEN */
 
 #welcome {
   width: 100%;
@@ -301,6 +288,7 @@ textarea:focus-visible {
   border-radius: 23px;
   box-shadow: 0 12px 30px rgba(112,87,245,.2);
   font-size: 30px;
+  font-weight: 700;
 }
 
 #welcome h1 {
@@ -318,6 +306,8 @@ textarea:focus-visible {
   font-size: 15px;
   line-height: 1.7;
 }
+
+/* SUGGESTIONS */
 
 .suggestion-grid {
   width: 100%;
@@ -349,9 +339,7 @@ textarea:focus-visible {
   background: #fdfcff;
 }
 
-/* =========================================
-   MESSAGES
-========================================= */
+/* MESSAGES */
 
 #messages {
   flex: 1;
@@ -439,7 +427,7 @@ textarea:focus-visible {
   background: var(--primary-light);
 }
 
-/* Typing indicator */
+/* TYPING INDICATOR */
 
 .typing-indicator {
   display: flex;
@@ -463,9 +451,7 @@ textarea:focus-visible {
   animation-delay: .3s;
 }
 
-/* =========================================
-   COMPOSER
-========================================= */
+/* COMPOSER */
 
 .composer-area {
   width: 100%;
@@ -474,8 +460,7 @@ textarea:focus-visible {
   padding: 12px 28px 22px;
 }
 
-.composer,
-.input-container {
+.composer {
   width: 100%;
   min-height: 65px;
   padding: 10px 12px 10px 17px;
@@ -489,8 +474,7 @@ textarea:focus-visible {
   transition: border-color .2s ease, box-shadow .2s ease;
 }
 
-.composer:focus-within,
-.input-container:focus-within {
+.composer:focus-within {
   border-color: #bdb0ff;
   box-shadow: 0 7px 30px rgba(112,87,245,.1);
 }
@@ -567,9 +551,7 @@ textarea:focus-visible {
   text-align: center;
 }
 
-/* =========================================
-   IMAGE OUTPUT
-========================================= */
+/* GENERATED IMAGES */
 
 .generated-image,
 .message-content img {
@@ -580,9 +562,7 @@ textarea:focus-visible {
   border: 1px solid var(--border);
 }
 
-/* =========================================
-   GITHUB STUDIO
-========================================= */
+/* GITHUB STUDIO */
 
 #githubStudio {
   position: fixed;
@@ -620,7 +600,7 @@ textarea:focus-visible {
   max-width: 750px;
   display: flex;
   gap: 10px;
-  margin-bottom: 20px;
+  margin: 20px 0;
 }
 
 #githubSearchInput {
@@ -750,9 +730,7 @@ textarea:focus-visible {
   background: var(--primary);
 }
 
-/* =========================================
-   SCROLLBARS
-========================================= */
+/* SCROLLBARS */
 
 * {
   scrollbar-width: thin;
@@ -769,9 +747,7 @@ textarea:focus-visible {
   border-radius: 20px;
 }
 
-/* =========================================
-   ANIMATIONS
-========================================= */
+/* ANIMATIONS */
 
 @keyframes welcomeIn {
   from {
@@ -806,9 +782,7 @@ textarea:focus-visible {
   }
 }
 
-/* =========================================
-   RESPONSIVE DESIGN
-========================================= */
+/* RESPONSIVE DESIGN */
 
 @media (max-width: 900px) {
   :root {
@@ -833,19 +807,13 @@ textarea:focus-visible {
 }
 
 @media (max-width: 650px) {
-  body {
-    overflow: hidden;
-  }
-
-  #sidebar,
-  .sidebar {
+  #sidebar {
     width: 280px;
     transform: translateX(-100%);
     box-shadow: none;
   }
 
-  #sidebar.open,
-  .sidebar.open {
+  #sidebar.open {
     transform: translateX(0);
     box-shadow: 15px 0 45px rgba(20,20,50,.12);
   }
@@ -891,8 +859,7 @@ textarea:focus-visible {
     padding: 8px 10px 13px;
   }
 
-  .composer,
-  .input-container {
+  .composer {
     gap: 4px;
     padding: 8px;
     border-radius: 15px;
