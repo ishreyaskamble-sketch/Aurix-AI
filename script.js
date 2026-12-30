@@ -1,27 +1,32 @@
-/* ==========================================
-   AURIX AI — FRONTEND JAVASCRIPT
-   V3 + DELETE CHAT + GITHUB STUDIO
-========================================== */
+/* =========================================
+   AURIX AI — COMPLETE FRONTEND JAVASCRIPT
+   Version: Premium V3
+   Features:
+   - AI Chat
+   - Chat History
+   - Delete Chats
+   - Image Generation
+   - Voice Input
+   - Document Text Upload
+   - GitHub Studio
+========================================= */
 
 const API_URL = "https://nova-ai-backend.ishreyaskamble.workers.dev";
-const GITHUB_API = "https://api.github.com";
 
-// ==========================================
-// HTML ELEMENTS
-// ==========================================
+// =========================================
+// ELEMENTS
+// =========================================
 
 const sidebar = document.getElementById("sidebar");
 const newChatButton = document.getElementById("newChat");
 const historyElement = document.getElementById("history");
 const menuButton = document.getElementById("menuButton");
-const mobileMenu = document.getElementById("mobileMenu");
 const clearButton = document.getElementById("clearButton");
 const connectionStatus = document.getElementById("connectionStatus");
 
 const chatArea = document.getElementById("chatArea");
 const welcome = document.getElementById("welcome");
 const messagesElement = document.getElementById("messages");
-
 const messageInput = document.getElementById("messageInput");
 const sendButton = document.getElementById("sendButton");
 
@@ -29,421 +34,334 @@ const imageButton = document.getElementById("imageButton");
 const voiceButton = document.getElementById("voiceButton");
 const documentButton = document.getElementById("documentButton");
 const documentInput = document.getElementById("documentInput");
-const modeLabel = document.getElementById("modeLabel");
-
-const composerWrap = document.querySelector(".composer-wrap");
-
-// ==========================================
-// GITHUB STUDIO ELEMENTS
-// ==========================================
 
 const githubStudioButton = document.getElementById("githubStudioButton");
 const githubStudio = document.getElementById("githubStudio");
 const githubBackButton = document.getElementById("githubBackButton");
-
 const githubSearchForm = document.getElementById("githubSearchForm");
 const githubSearchInput = document.getElementById("githubSearchInput");
-const githubSearchButton = document.getElementById("githubSearchButton");
-const githubSearchStatus = document.getElementById("githubSearchStatus");
-const githubResultsCount = document.getElementById("githubResultsCount");
 const githubResults = document.getElementById("githubResults");
-
 const githubRepositoryPanel = document.getElementById("githubRepositoryPanel");
 const githubRepositoryName = document.getElementById("githubRepositoryName");
 const githubRepositoryDescription = document.getElementById("githubRepositoryDescription");
-const githubOpenRepository = document.getElementById("githubOpenRepository");
-
-const githubStars = document.getElementById("githubStars");
-const githubForks = document.getElementById("githubForks");
-const githubLanguage = document.getElementById("githubLanguage");
-
-const githubCurrentPath = document.getElementById("githubCurrentPath");
 const githubFileList = document.getElementById("githubFileList");
-
-const githubSelectedFile = document.getElementById("githubSelectedFile");
-const githubCopyCode = document.getElementById("githubCopyCode");
 const githubCodeContent = document.getElementById("githubCodeContent");
+const githubCopyCode = document.getElementById("githubCopyCode");
 const githubAskAI = document.getElementById("githubAskAI");
 
-// ==========================================
+// =========================================
 // APP STATE
-// ==========================================
+// =========================================
 
-let messages = [];
-let currentChatId = createId();
-
+let chats = [];
+let currentChatId = null;
+let isGenerating = false;
 let imageMode = false;
-let isLoading = false;
-let recognition = null;
+let lastUserPrompt = "";
 
-const STORAGE_KEY = "aurix_ai_chats_v2";
+const STORAGE_KEY = "aurix_ai_chats_v3";
 
-// GitHub state
-let selectedRepository = null;
-let selectedFileContent = "";
-let selectedFileName = "";
-let currentGitHubPath = "";
-let githubRequestLoading = false;
-
-// ==========================================
+// =========================================
 // UTILITIES
-// ==========================================
+// =========================================
 
 function createId() {
-  return Date.now().toString() +
+  return Date.now().toString(36) +
     Math.random().toString(36).slice(2, 8);
 }
 
-function scrollToBottom() {
-  if (!chatArea) return;
-  chatArea.scrollTop = chatArea.scrollHeight;
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[character]);
 }
 
-function setConnectionStatus(text, online = false) {
+function setStatus(message, type = "ready") {
   if (!connectionStatus) return;
 
-  connectionStatus.textContent = text;
+  connectionStatus.textContent = message;
 
-  const dot = document.querySelector(".connection .online-dot");
-
-  if (dot) {
-    dot.style.background = online ? "#20c982" : "#f0a33a";
-
-    dot.style.boxShadow = online
-      ? "0 0 0 4px #20c98220"
-      : "0 0 0 4px #f0a33a20";
-  }
-}
-
-function setLoading(loading) {
-  isLoading = loading;
-
-  if (sendButton) {
-    sendButton.disabled = loading;
-    sendButton.textContent = loading ? "…" : "↑";
-  }
-}
-
-// ==========================================
-// BACKEND CONNECTION CHECK
-// ==========================================
-
-async function checkBackend() {
-  setConnectionStatus("Connecting...");
-
-  try {
-    const response = await fetch(API_URL, {
-      method: "GET",
-      cache: "no-store"
-    });
-
-    if (!response.ok) {
-      throw new Error("Backend returned HTTP " + response.status);
-    }
-
-    const data = await response.json();
-
-    if (data.success && data.status === "online") {
-      setConnectionStatus("Connected", true);
-    } else {
-      setConnectionStatus("Backend unavailable");
-    }
-
-  } catch (error) {
-    console.error("AURIX connection error:", error);
-    setConnectionStatus("Connection failed");
-  }
-}
-
-// ==========================================
-// LOCAL CHAT STORAGE
-// ==========================================
-
-function getSavedChats() {
-  try {
-    const chats = JSON.parse(
-      localStorage.getItem(STORAGE_KEY) || "[]"
-    );
-
-    return Array.isArray(chats) ? chats : [];
-
-  } catch (error) {
-    console.error("Could not read saved chats:", error);
-    return [];
-  }
-}
-
-function saveChat() {
-  if (messages.length === 0) return;
-
-  const chats = getSavedChats();
-
-  const firstUserMessage = messages.find(
-    item => item.role === "user"
-  );
-
-  const title = firstUserMessage
-    ? firstUserMessage.content.slice(0, 42)
-    : "New conversation";
-
-  const chat = {
-    id: currentChatId,
-    title,
-    messages,
-    updatedAt: Date.now()
+  const colors = {
+    ready: ["#20a779", "#eafaf3"],
+    loading: ["#7057f5", "#eeeaff"],
+    error: ["#e65b69", "#fff0f1"]
   };
 
-  const index = chats.findIndex(
-    item => item.id === currentChatId
-  );
+  const selected = colors[type] || colors.ready;
 
-  if (index >= 0) {
-    chats[index] = chat;
-  } else {
-    chats.unshift(chat);
-  }
-
-  chats.sort((a, b) => b.updatedAt - a.updatedAt);
-
-  try {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(chats.slice(0, 40))
-    );
-
-  } catch (error) {
-    console.error("Could not save chat:", error);
-  }
-
-  renderHistory();
+  connectionStatus.style.color = selected[0];
+  connectionStatus.style.background = selected[1];
 }
 
-// ==========================================
-// RENDER CHAT HISTORY
-// ==========================================
+function saveChats() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(chats));
+}
+
+function getCurrentChat() {
+  return chats.find(chat => chat.id === currentChatId);
+}
+
+function scrollToBottom() {
+  messagesElement.scrollTop = messagesElement.scrollHeight;
+}
+
+function showChatArea() {
+  welcome.hidden = true;
+  messagesElement.hidden = false;
+}
+
+function showWelcome() {
+  welcome.hidden = false;
+  messagesElement.hidden = true;
+}
+
+// =========================================
+// LOAD AND SAVE HISTORY
+// =========================================
+
+function loadChats() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    chats = Array.isArray(saved) ? saved : [];
+  } catch {
+    chats = [];
+  }
+
+  if (chats.length > 0) {
+    currentChatId = chats[0].id;
+    renderHistory();
+    loadChat(currentChatId);
+  } else {
+    startNewChat();
+  }
+}
 
 function renderHistory() {
-  if (!historyElement) return;
-
   historyElement.innerHTML = "";
-
-  const chats = getSavedChats();
 
   chats.forEach(chat => {
     const item = document.createElement("div");
-    item.className = "history-item";
 
-    if (chat.id === currentChatId) {
-      item.classList.add("active");
-    }
+    item.style.display = "flex";
+    item.style.alignItems = "center";
+    item.style.gap = "4px";
 
-    const title = document.createElement("span");
-    title.className = "history-title";
-    title.textContent = chat.title || "New conversation";
+    const openButton = document.createElement("button");
+    openButton.type = "button";
+    openButton.textContent = "▤ " + (chat.title || "New chat");
+    openButton.className = chat.id === currentChatId ? "active" : "";
+    openButton.style.flex = "1";
+    openButton.style.minWidth = "0";
+    openButton.style.overflow = "hidden";
+    openButton.style.textOverflow = "ellipsis";
+    openButton.style.whiteSpace = "nowrap";
+
+    openButton.addEventListener("click", () => {
+      loadChat(chat.id);
+      sidebar.classList.remove("open");
+    });
 
     const deleteButton = document.createElement("button");
-
-    deleteButton.className = "history-delete";
     deleteButton.type = "button";
     deleteButton.textContent = "×";
-    deleteButton.title = "Delete conversation";
-    deleteButton.setAttribute(
-      "aria-label",
-      "Delete conversation"
-    );
+    deleteButton.title = "Delete chat";
+    deleteButton.style.width = "32px";
+    deleteButton.style.flexShrink = "0";
+    deleteButton.style.justifyContent = "center";
+    deleteButton.style.padding = "7px";
 
     deleteButton.addEventListener("click", event => {
       event.stopPropagation();
       deleteChat(chat.id);
     });
 
-    item.addEventListener("click", () => {
-      loadChat(chat.id);
-    });
-
-    item.append(title, deleteButton);
+    item.append(openButton, deleteButton);
     historyElement.appendChild(item);
   });
 }
 
-// ==========================================
-// DELETE CHAT
-// ==========================================
+function createChat() {
+  const chat = {
+    id: createId(),
+    title: "New chat",
+    messages: [],
+    createdAt: Date.now()
+  };
 
-function deleteChat(chatId) {
-  const chats = getSavedChats();
+  chats.unshift(chat);
+  currentChatId = chat.id;
 
-  const chat = chats.find(
-    item => item.id === chatId
-  );
+  saveChats();
+  renderHistory();
 
-  if (!chat) return;
-
-  const confirmed = confirm(
-    'Are you sure you want to delete "' +
-    (chat.title || "New conversation") +
-    '"?\n\nThis action cannot be undone.'
-  );
-
-  if (!confirmed) return;
-
-  const updatedChats = chats.filter(
-    item => item.id !== chatId
-  );
-
-  try {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(updatedChats)
-    );
-
-  } catch (error) {
-    console.error("Could not delete chat:", error);
-    alert("Unable to delete this conversation.");
-    return;
-  }
-
-  if (currentChatId === chatId) {
-    startNewChat();
-  } else {
-    renderHistory();
-  }
-
-  console.log("AURIX: Conversation deleted.");
+  return chat;
 }
 
-// ==========================================
-// LOAD CHAT
-// ==========================================
+function startNewChat() {
+  createChat();
+  messagesElement.innerHTML = "";
+  showWelcome();
+  renderHistory();
+  messageInput.value = "";
+  imageMode = false;
+  setStatus("● Ready", "ready");
+}
 
 function loadChat(id) {
-  const chat = getSavedChats().find(
-    item => item.id === id
-  );
-
+  const chat = chats.find(item => item.id === id);
   if (!chat) return;
 
-  closeGitHubStudio();
-
-  currentChatId = chat.id;
-  messages = chat.messages || [];
-
+  currentChatId = id;
   messagesElement.innerHTML = "";
-  welcome.style.display = "none";
 
-  messages.forEach(message => {
-    addMessage(message.role, message.content, false);
-  });
+  if (chat.messages.length === 0) {
+    showWelcome();
+  } else {
+    showChatArea();
+
+    chat.messages.forEach(message => {
+      addMessage(message.role, message.content, false);
+    });
+  }
 
   renderHistory();
-  closeMobileSidebar();
   scrollToBottom();
 }
 
-// ==========================================
-// NEW CHAT
-// ==========================================
+function deleteChat(id) {
+  const chat = chats.find(item => item.id === id);
+  if (!chat) return;
 
-function startNewChat() {
-  closeGitHubStudio();
+  const confirmed = confirm("Delete this conversation?");
+  if (!confirmed) return;
 
-  messages = [];
-  currentChatId = createId();
+  chats = chats.filter(item => item.id !== id);
 
-  messagesElement.innerHTML = "";
-  welcome.style.display = "flex";
+  if (currentChatId === id) {
+    currentChatId = null;
+    messagesElement.innerHTML = "";
 
-  messageInput.value = "";
-  messageInput.placeholder = "Ask AURIX anything...";
+    if (chats.length > 0) {
+      currentChatId = chats[0].id;
+      loadChat(currentChatId);
+    } else {
+      startNewChat();
+    }
+  }
 
-  setImageMode(false);
+  saveChats();
   renderHistory();
-
-  closeMobileSidebar();
-  messageInput.focus();
 }
 
-// ==========================================
-// DISPLAY MESSAGES
-// ==========================================
+function clearCurrentChat() {
+  const chat = getCurrentChat();
+  if (!chat || chat.messages.length === 0) return;
+
+  if (!confirm("Clear messages in this conversation?")) return;
+
+  chat.messages = [];
+  chat.title = "New chat";
+
+  saveChats();
+  renderHistory();
+
+  messagesElement.innerHTML = "";
+  showWelcome();
+}
+
+// =========================================
+// MESSAGE DISPLAY
+// =========================================
+
+function formatMessage(content) {
+  let safe = escapeHTML(content);
+
+  safe = safe.replace(
+    /```([\s\S]*?)```/g,
+    (_, code) => `<pre><code>${code.trim()}</code></pre>`
+  );
+
+  safe = safe.replace(
+    /`([^`]+)`/g,
+    "<code>$1</code>"
+  );
+
+  safe = safe.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+  safe = safe.replace(/\*(.*?)\*/g, "<em>$1</em>");
+  safe = safe.replace(/\n/g, "<br>");
+
+  return safe;
+}
 
 function addMessage(role, content, save = true) {
-  welcome.style.display = "none";
+  showChatArea();
 
   const message = document.createElement("div");
-  message.className = "message " + role;
+  message.className = `message ${role}`;
 
-  const contentBox = document.createElement("div");
-  contentBox.className = "message-content";
+  const messageContent = document.createElement("div");
+  messageContent.className = "message-content";
+  messageContent.innerHTML = formatMessage(content);
 
-  const bubble = document.createElement("div");
-  bubble.className = "message-bubble";
-  bubble.textContent = content;
-
-  contentBox.appendChild(bubble);
+  message.appendChild(messageContent);
 
   if (role === "assistant") {
     const actions = document.createElement("div");
     actions.className = "message-actions";
 
-    const copy = document.createElement("button");
-    copy.textContent = "Copy";
-    copy.type = "button";
-
-    copy.addEventListener("click", () => {
-      copyText(content, copy);
+    const copyButton = document.createElement("button");
+    copyButton.textContent = "Copy";
+    copyButton.addEventListener("click", () => {
+      navigator.clipboard.writeText(content).then(() => {
+        copyButton.textContent = "Copied!";
+        setTimeout(() => copyButton.textContent = "Copy", 1500);
+      }).catch(() => alert("Unable to copy this message."));
     });
 
-    const speak = document.createElement("button");
-    speak.textContent = "Read aloud";
-    speak.type = "button";
-
-    speak.addEventListener("click", () => {
-      speakText(content);
-    });
-
-    const regenerate = document.createElement("button");
-    regenerate.textContent = "Regenerate";
-    regenerate.type = "button";
-
-    regenerate.addEventListener("click", regenerateResponse);
-
-    actions.append(copy, speak, regenerate);
-    contentBox.appendChild(actions);
+    actions.appendChild(copyButton);
+    message.appendChild(actions);
   }
 
-  message.appendChild(contentBox);
   messagesElement.appendChild(message);
 
+  if (save) {
+    const chat = getCurrentChat();
+
+    if (chat) {
+      chat.messages.push({ role, content });
+
+      if (role === "user" && chat.title === "New chat") {
+        chat.title = content.slice(0, 35) +
+          (content.length > 35 ? "..." : "");
+      }
+
+      saveChats();
+      renderHistory();
+    }
+  }
+
   scrollToBottom();
-
-  if (save) saveChat();
-
   return message;
 }
 
-// ==========================================
+// =========================================
 // TYPING INDICATOR
-// ==========================================
+// =========================================
 
 function showTyping() {
   const typing = document.createElement("div");
-
   typing.className = "message assistant";
   typing.id = "aurixTyping";
 
-  const content = document.createElement("div");
-  content.className = "message-content";
-
-  const dots = document.createElement("div");
-  dots.className = "typing-indicator";
-
-  for (let i = 0; i < 3; i++) {
-    dots.appendChild(document.createElement("span"));
-  }
-
-  content.appendChild(dots);
-  typing.appendChild(content);
+  typing.innerHTML = `
+    <div class="message-content typing-indicator">
+      <span></span><span></span><span></span>
+    </div>
+  `;
 
   messagesElement.appendChild(typing);
   scrollToBottom();
@@ -453,185 +371,107 @@ function removeTyping() {
   document.getElementById("aurixTyping")?.remove();
 }
 
-// ==========================================
+// =========================================
 // CHAT API
-// ==========================================
+// =========================================
 
-async function requestChat(history) {
-  const response = await fetch(API_URL + "/chat", {
+async function requestChat() {
+  const chat = getCurrentChat();
+
+  if (!chat) throw new Error("Chat not found.");
+
+  const response = await fetch(`${API_URL}/chat`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
     },
     body: JSON.stringify({
-      messages: history.map(item => ({
-        role: item.role,
-        content: item.content
+      messages: chat.messages.map(message => ({
+        role: message.role,
+        content: message.content
       }))
     })
   });
 
-  let data;
-
-  try {
-    data = await response.json();
-  } catch {
-    throw new Error("The server returned an invalid response.");
+  if (!response.ok) {
+    throw new Error(`Server error (${response.status}).`);
   }
 
-  if (!response.ok || !data.reply) {
-    const details = data.failures
-      ?.map(item => item.provider + ": " + item.error)
-      .join("\n");
+  const data = await response.json();
 
-    throw new Error(
-      details || data.error || "The AI request failed."
-    );
+  if (!data.reply) {
+    throw new Error(data.error || "No response received from AI.");
   }
 
   return data.reply;
 }
 
-// ==========================================
-// SEND MESSAGE
-// ==========================================
-
 async function sendMessage() {
-  if (isLoading) return;
-
   const text = messageInput.value.trim();
 
-  if (!text) return;
+  if (!text || isGenerating) return;
+
+  if (!currentChatId) createChat();
+
+  lastUserPrompt = text;
+  messageInput.value = "";
+  messageInput.style.height = "40px";
 
   if (imageMode) {
-    messageInput.value = "";
-    setImageMode(false);
+    imageMode = false;
     await generateImage(text);
     return;
   }
 
-  messageInput.value = "";
-  messageInput.style.height = "auto";
+  addMessage("user", text);
 
-  messages.push({
-    role: "user",
-    content: text
-  });
-
-  addMessage("user", text, false);
-
-  setLoading(true);
+  isGenerating = true;
+  sendButton.disabled = true;
+  setStatus("● Thinking...", "loading");
   showTyping();
 
   try {
-    const reply = await requestChat(messages);
+    const reply = await requestChat();
 
     removeTyping();
+    addMessage("assistant", reply);
 
-    messages.push({
-      role: "assistant",
-      content: reply
-    });
-
-    addMessage("assistant", reply, false);
-    saveChat();
-
+    setStatus("● Ready", "ready");
   } catch (error) {
     removeTyping();
 
-    const errorMessage =
-      "AURIX couldn't complete your request.\n\n" +
-      error.message;
+    addMessage(
+      "assistant",
+      `Sorry, something went wrong: ${error.message}\n\nPlease check your connection and try again.`
+    );
 
-    messages.push({
-      role: "assistant",
-      content: errorMessage
-    });
-
-    addMessage("assistant", errorMessage, false);
-    saveChat();
-
+    setStatus("● Error", "error");
   } finally {
-    setLoading(false);
+    isGenerating = false;
+    sendButton.disabled = false;
     messageInput.focus();
   }
 }
 
-// ==========================================
-// REGENERATE RESPONSE
-// ==========================================
-
-async function regenerateResponse() {
-  if (isLoading || messages.length < 2) return;
-
-  const lastAssistant = messages[messages.length - 1];
-
-  if (lastAssistant.role !== "assistant") return;
-
-  messages.pop();
-  messagesElement.innerHTML = "";
-
-  welcome.style.display = "none";
-
-  messages.forEach(item => {
-    addMessage(item.role, item.content, false);
-  });
-
-  setLoading(true);
-  showTyping();
-
-  try {
-    const reply = await requestChat(messages);
-
-    removeTyping();
-
-    messages.push({
-      role: "assistant",
-      content: reply
-    });
-
-    addMessage("assistant", reply, false);
-    saveChat();
-
-  } catch (error) {
-    removeTyping();
-
-    const errorMessage =
-      "Regeneration failed: " + error.message;
-
-    messages.push({
-      role: "assistant",
-      content: errorMessage
-    });
-
-    addMessage("assistant", errorMessage, false);
-    saveChat();
-
-  } finally {
-    setLoading(false);
-  }
-}
-
-// ==========================================
+// =========================================
 // IMAGE GENERATION
-// ==========================================
+// =========================================
 
 async function generateImage(prompt) {
-  if (isLoading) return;
+  if (isGenerating) return;
 
-  setLoading(true);
+  if (!currentChatId) createChat();
 
-  messages.push({
-    role: "user",
-    content: "Create an image: " + prompt
-  });
+  addMessage("user", "🎨 Generate image: " + prompt);
 
-  addMessage("user", "Create an image: " + prompt, false);
+  isGenerating = true;
+  sendButton.disabled = true;
 
+  setStatus("● Creating image...", "loading");
   showTyping();
 
   try {
-    const response = await fetch(API_URL + "/image", {
+    const response = await fetch(`${API_URL}/image`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
@@ -639,323 +479,223 @@ async function generateImage(prompt) {
       body: JSON.stringify({ prompt })
     });
 
-    const data = await response.json();
-
-    if (!response.ok || !data.image) {
-      throw new Error(
-        data.error || "Image generation failed."
-      );
+    if (!response.ok) {
+      throw new Error(`Image server error (${response.status}).`);
     }
+
+    const data = await response.json();
 
     removeTyping();
 
-    const message = document.createElement("div");
-    message.className = "message assistant";
+    if (!data.image) {
+      throw new Error(data.error || "Image was not returned.");
+    }
+
+    const chat = getCurrentChat();
+
+    let imageURL = data.image;
+
+    if (!imageURL.startsWith("data:") &&
+        !imageURL.startsWith("http://") &&
+        !imageURL.startsWith("https://")) {
+      const mimeType = data.mimeType || "image/png";
+      imageURL = `data:${mimeType};base64,${imageURL}`;
+    }
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "message assistant";
 
     const content = document.createElement("div");
     content.className = "message-content";
 
-    const caption = document.createElement("p");
-    caption.textContent = "Your generated image:";
+    const heading = document.createElement("p");
+    heading.textContent = "Your generated image:";
 
     const image = document.createElement("img");
-    image.className = "message-image";
-    image.alt = prompt;
+    image.src = imageURL;
+    image.alt = "AI generated image";
+    image.className = "generated-image";
 
-    image.src = data.image.startsWith("data:")
-      ? data.image
-      : "data:" + (data.mimeType || "image/png") +
-        ";base64," + data.image;
+    content.append(heading, image);
+    wrapper.appendChild(content);
+    messagesElement.appendChild(wrapper);
 
-    content.append(caption, image);
-    message.appendChild(content);
+    if (chat) {
+      chat.messages.push({
+        role: "assistant",
+        content: "Generated image: " + prompt
+      });
 
-    messagesElement.appendChild(message);
+      saveChats();
+    }
+
     scrollToBottom();
-
-    messages.push({
-      role: "assistant",
-      content: "[Image generated: " + prompt + "]"
-    });
-
-    saveChat();
+    setStatus("● Image ready", "ready");
 
   } catch (error) {
     removeTyping();
 
-    const errorMessage =
-      "Image generation failed: " + error.message;
+    addMessage(
+      "assistant",
+      "Image generation failed: " + error.message
+    );
 
-    messages.push({
-      role: "assistant",
-      content: errorMessage
-    });
-
-    addMessage("assistant", errorMessage, false);
-    saveChat();
-
+    setStatus("● Error", "error");
   } finally {
-    setLoading(false);
+    isGenerating = false;
+    sendButton.disabled = false;
   }
 }
 
-// ==========================================
-// IMAGE MODE
-// ==========================================
-
-function setImageMode(enabled) {
-  imageMode = enabled;
-
-  imageButton.classList.toggle("active", enabled);
-
-  imageButton.innerHTML = enabled
-    ? "◈ <span>Image ON</span>"
-    : "◈ <span>Image</span>";
-
-  messageInput.placeholder = enabled
-    ? "Describe the image you want AURIX to create..."
-    : "Ask AURIX anything...";
-
-  modeLabel.textContent = enabled
-    ? "IMAGE GENERATION"
-    : "AI CHAT";
-}
-
-imageButton.addEventListener("click", () => {
-  setImageMode(!imageMode);
-  messageInput.focus();
-});
-
-// ==========================================
+// =========================================
 // VOICE INPUT
-// ==========================================
+// =========================================
 
-voiceButton.addEventListener("click", () => {
+let recognition = null;
+
+function startVoiceInput() {
   const SpeechRecognition =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
+    window.SpeechRecognition || window.webkitSpeechRecognition;
 
   if (!SpeechRecognition) {
-    alert("Voice input is not supported here. Try Chrome.");
+    alert("Voice input is not supported in this browser. Try Chrome.");
     return;
   }
 
   if (recognition) {
     recognition.stop();
+    recognition = null;
+    voiceButton.textContent = "🎙";
     return;
   }
 
   recognition = new SpeechRecognition();
   recognition.lang = "en-IN";
-  recognition.interimResults = false;
   recognition.continuous = false;
+  recognition.interimResults = false;
 
-  voiceButton.classList.add("active");
-  voiceButton.innerHTML = "🎙 <span>Listening...</span>";
+  voiceButton.textContent = "⏹";
 
   recognition.onresult = event => {
     const transcript = event.results[0][0].transcript;
-
-    messageInput.value = (
-      messageInput.value + " " + transcript
-    ).trim();
-
+    messageInput.value +=
+      (messageInput.value ? " " : "") + transcript;
     messageInput.focus();
   };
 
-  recognition.onerror = event => {
-    console.error("Voice input error:", event.error);
+  recognition.onerror = () => {
+    setStatus("● Voice unavailable", "error");
   };
 
   recognition.onend = () => {
     recognition = null;
-    voiceButton.classList.remove("active");
-    voiceButton.innerHTML = "🎙 <span>Voice</span>";
+    voiceButton.textContent = "🎙";
   };
 
-  try {
-    recognition.start();
-  } catch (error) {
-    recognition = null;
-    voiceButton.classList.remove("active");
-    voiceButton.innerHTML = "🎙 <span>Voice</span>";
-  }
-});
+  recognition.start();
+}
 
-// ==========================================
-// DOCUMENT UPLOAD
-// ==========================================
+// =========================================
+// DOCUMENT TEXT UPLOAD
+// =========================================
 
-documentButton.addEventListener("click", () => {
-  documentInput.click();
-});
-
-documentInput.addEventListener("change", async () => {
-  const file = documentInput.files?.[0];
-
+function handleDocumentUpload(file) {
   if (!file) return;
 
-  if (!/\.(txt|md|csv)$/i.test(file.name)) {
-    alert("Supported files: TXT, MD and CSV.");
-    documentInput.value = "";
+  if (file.size > 2 * 1024 * 1024) {
+    alert("Please choose a file smaller than 2 MB.");
     return;
   }
 
-  if (file.size > 1024 * 1024) {
-    alert("Please select a file smaller than 1 MB.");
-    documentInput.value = "";
+  const supported = [
+    "text/plain",
+    "text/markdown"
+  ];
+
+  if (!supported.includes(file.type) &&
+      !/\.(txt|md)$/i.test(file.name)) {
+    alert("This version can read TXT and Markdown files. PDF and Word extraction are not enabled yet.");
     return;
   }
 
-  try {
-    const content = await file.text();
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    const content = String(reader.result || "");
 
     messageInput.value =
-      "Please read and analyse this document: " +
-      file.name + "\n\n" + content;
+      `Please read and help me with this document: ${file.name}\n\n${content}`;
 
     messageInput.focus();
+    messageInput.dispatchEvent(new Event("input"));
+  };
 
-  } catch {
-    alert("Could not read the selected document.");
-  }
+  reader.onerror = () => {
+    alert("Could not read this file.");
+  };
 
-  documentInput.value = "";
-});
-/* ==========================================
-   AURIX AI — PART 3
-   GITHUB STUDIO + EVENTS + STARTUP
-========================================== */
-
-// GITHUB STUDIO ELEMENTS
-const githubStudio = document.getElementById("githubStudio");
-const githubBackButton = document.getElementById("githubBackButton");
-const githubSearchForm = document.getElementById("githubSearchForm");
-const githubSearchInput = document.getElementById("githubSearchInput");
-const githubSearchStatus = document.getElementById("githubSearchStatus");
-const githubResultsCount = document.getElementById("githubResultsCount");
-const githubResults = document.getElementById("githubResults");
-
-const githubRepositoryPanel = document.getElementById("githubRepositoryPanel");
-const githubRepositoryName = document.getElementById("githubRepositoryName");
-const githubRepositoryDescription = document.getElementById("githubRepositoryDescription");
-const githubOpenRepository = document.getElementById("githubOpenRepository");
-const githubStars = document.getElementById("githubStars");
-const githubForks = document.getElementById("githubForks");
-const githubLanguage = document.getElementById("githubLanguage");
-const githubCurrentPath = document.getElementById("githubCurrentPath");
-const githubFileList = document.getElementById("githubFileList");
-const githubSelectedFile = document.getElementById("githubSelectedFile");
-const githubCopyCode = document.getElementById("githubCopyCode");
-const githubCodeContent = document.getElementById("githubCodeContent");
-const githubAskAI = document.getElementById("githubAskAI");
-
-let selectedGitHubRepository = null;
-let selectedGitHubFile = null;
-let githubRepositoryFiles = [];
-
-// MOBILE MENU
-const mobileMenuButton = document.getElementById("mobileMenu");
-
-// Show GitHub status
-function setGitHubStatus(message) {
-  if (githubSearchStatus) {
-    githubSearchStatus.textContent = message;
-  }
+  reader.readAsText(file);
 }
 
-// Open GitHub Studio
-function openGitHubStudio() {
-  if (!githubStudio) return;
+// =========================================
+// GITHUB STUDIO
+// =========================================
 
-  githubStudio.hidden = false;
-  if (chatArea) chatArea.hidden = true;
+let selectedRepository = null;
+let selectedCode = "";
 
-  document.body.classList.add("github-studio-open");
-  closeMobileSidebar();
-}
-
-// Close GitHub Studio
-function closeGitHubStudio() {
-  if (!githubStudio) return;
-
-  githubStudio.hidden = true;
-  if (chatArea) chatArea.hidden = false;
-
-  document.body.classList.remove("github-studio-open");
-}
-
-// Fetch public GitHub API data
-async function githubFetch(endpoint) {
-  const response = await fetch(
-    `https://api.github.com${endpoint}`,
-    {
-      headers: {
-        Accept: "application/vnd.github+json"
-      }
+async function githubFetch(url) {
+  const response = await fetch(url, {
+    headers: {
+      "Accept": "application/vnd.github+json"
     }
-  );
+  });
 
   if (!response.ok) {
-    if (response.status === 403 || response.status === 429) {
-      throw new Error("GitHub rate limit reached. Please try again later.");
-    }
-
-    if (response.status === 404) {
-      throw new Error("GitHub repository or file not found.");
-    }
-
-    throw new Error("GitHub request failed.");
+    throw new Error(`GitHub request failed (${response.status}).`);
   }
 
   return response.json();
 }
 
-// Search GitHub repositories
-async function searchGitHubRepositories(query) {
-  if (!githubResults || !query.trim()) return;
+async function searchGitHub(event) {
+  event.preventDefault();
 
-  githubResults.innerHTML = "";
-  if (githubRepositoryPanel) githubRepositoryPanel.hidden = true;
+  const query = githubSearchInput.value.trim();
+  if (!query) return;
 
-  setGitHubStatus("Searching GitHub...");
-  if (githubResultsCount) githubResultsCount.textContent = "";
+  githubResults.innerHTML = "<p>Searching GitHub...</p>";
+  githubRepositoryPanel.hidden = true;
 
   try {
     const data = await githubFetch(
-      `/search/repositories?q=${encodeURIComponent(query)}&sort=stars&order=desc&per_page=12`
+      `https://api.github.com/search/repositories?q=${encodeURIComponent(query)}&sort=stars&per_page=12`
     );
 
-    const repositories = data.items || [];
+    githubResults.innerHTML = "";
 
-    setGitHubStatus(
-      repositories.length
-        ? "Search completed."
-        : "No repositories found."
-    );
-
-    if (githubResultsCount) {
-      githubResultsCount.textContent =
-        `${repositories.length} repositories found`;
+    if (!data.items || data.items.length === 0) {
+      githubResults.textContent = "No repositories found.";
+      return;
     }
 
-    repositories.forEach(repository => {
+    data.items.forEach(repository => {
       const card = document.createElement("button");
       card.type = "button";
       card.className = "github-result-card";
 
-      const name = document.createElement("strong");
-      name.textContent = repository.full_name;
+      const title = document.createElement("strong");
+      title.textContent = repository.full_name;
 
       const description = document.createElement("p");
       description.textContent =
         repository.description || "No description available.";
 
-      const details = document.createElement("span");
-      details.textContent =
-        `★ ${repository.stargazers_count} · ${repository.language || "Unknown language"}`;
+      const stats = document.createElement("span");
+      stats.textContent =
+        `★ ${repository.stargazers_count}  ·  ${repository.language || "Unknown language"}`;
 
-      card.append(name, description, details);
+      card.append(title, description, stats);
 
       card.addEventListener("click", () => {
         openGitHubRepository(repository);
@@ -963,300 +703,209 @@ async function searchGitHubRepositories(query) {
 
       githubResults.appendChild(card);
     });
+
   } catch (error) {
-    setGitHubStatus(error.message);
+    githubResults.textContent = error.message;
   }
 }
 
-// Open repository details
 async function openGitHubRepository(repository) {
-  selectedGitHubRepository = repository;
-  selectedGitHubFile = null;
-  githubRepositoryFiles = [];
+  selectedRepository = repository;
 
-  if (githubRepositoryPanel) {
-    githubRepositoryPanel.hidden = false;
-  }
+  githubRepositoryPanel.hidden = false;
+  githubRepositoryName.textContent = repository.full_name;
+  githubRepositoryDescription.textContent =
+    repository.description || "No description available.";
 
-  if (githubRepositoryName) {
-    githubRepositoryName.textContent = repository.full_name;
-  }
-
-  if (githubRepositoryDescription) {
-    githubRepositoryDescription.textContent =
-      repository.description || "No description available.";
-  }
-
-  if (githubOpenRepository) {
-    githubOpenRepository.href = repository.html_url;
-  }
-
-  if (githubStars) {
-    githubStars.textContent = `★ ${repository.stargazers_count}`;
-  }
-
-  if (githubForks) {
-    githubForks.textContent = `⑂ ${repository.forks_count}`;
-  }
-
-  if (githubLanguage) {
-    githubLanguage.textContent = repository.language || "Unknown";
-  }
-
-  if (githubCurrentPath) githubCurrentPath.textContent = "/";
-  if (githubFileList) githubFileList.innerHTML = "";
-  if (githubCodeContent) {
-    githubCodeContent.textContent = "Select a file to view its contents.";
-  }
-
-  await loadGitHubFiles("");
-}
-
-// Load repository files
-async function loadGitHubFiles(path) {
-  if (!selectedGitHubRepository || !githubFileList) return;
-
-  githubFileList.innerHTML = "";
-  setGitHubStatus("Loading repository files...");
+  githubFileList.innerHTML = "<p>Loading repository files...</p>";
+  githubCodeContent.textContent = "";
 
   try {
-    const { owner, name } = selectedGitHubRepository;
+    const files = await githubFetch(
+      `https://api.github.com/repos/${repository.owner.login}/${repository.name}/contents`
+    );
 
-    const endpoint =
-      `/repos/${owner.login}/${name}/contents/${path}`;
-
-    const files = await githubFetch(endpoint);
-
-    if (!Array.isArray(files)) {
-      throw new Error("This path is not a folder.");
-    }
-
-    githubRepositoryFiles = files;
-
-    if (githubCurrentPath) {
-      githubCurrentPath.textContent = `/${path}`;
-    }
+    githubFileList.innerHTML = "";
 
     files.forEach(file => {
-      const item = document.createElement("button");
-      item.type = "button";
-      item.className = "github-file-item";
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "github-file-item";
+      button.textContent =
+        (file.type === "dir" ? "📁 " : "📄 ") + file.name;
 
-      const icon = file.type === "dir" ? "📁" : "📄";
-      item.textContent = `${icon} ${file.name}`;
-
-      item.addEventListener("click", () => {
-        if (file.type === "dir") {
-          loadGitHubFiles(file.path);
-        } else {
+      if (file.type === "file") {
+        button.addEventListener("click", () => {
           openGitHubFile(file);
-        }
-      });
+        });
+      } else {
+        button.disabled = true;
+        button.title = "Folder browsing is not included in this version.";
+      }
 
-      githubFileList.appendChild(item);
+      githubFileList.appendChild(button);
     });
 
-    setGitHubStatus("Repository files loaded.");
+    githubRepositoryPanel.scrollIntoView({
+      behavior: "smooth"
+    });
+
   } catch (error) {
-    setGitHubStatus(error.message);
+    githubFileList.textContent = error.message;
   }
 }
 
-// Open a file from the repository
 async function openGitHubFile(file) {
-  if (!selectedGitHubRepository) return;
+  githubCodeContent.textContent = "Loading file...";
 
-  selectedGitHubFile = file;
+  try {
+    const data = await githubFetch(file.url);
 
-  if (githubSelectedFile) {
-    githubSelectedFile.textContent = file.name;
+    if (!data.content) {
+      throw new Error("This file has no readable content.");
+    }
+
+    const binary = atob(data.content.replace(/\s/g, ""));
+    const bytes = Uint8Array.from(binary, character =>
+      character.charCodeAt(0)
+    );
+
+    selectedCode = new TextDecoder().decode(bytes);
+    githubCodeContent.textContent = selectedCode;
+
+  } catch (error) {
+    githubCodeContent.textContent = error.message;
+    selectedCode = "";
   }
+}
 
-  if (githubCodeContent) {
-    githubCodeContent.textContent = "Loading file...";
+async function copyGitHubCode() {
+  if (!selectedCode) {
+    alert("Open a code file first.");
+    return;
   }
 
   try {
-    const { owner, name } = selectedGitHubRepository;
+    await navigator.clipboard.writeText(selectedCode);
+    githubCopyCode.textContent = "Copied!";
 
-    const data = await githubFetch(
-      `/repos/${owner.login}/${name}/contents/${encodeURIComponent(file.path)
-        .split("%2F").join("/")}`
-    );
-
-    if (data.encoding !== "base64" || !data.content) {
-      throw new Error("This file format cannot be displayed.");
-    }
-
-    const decoded = decodeURIComponent(
-      Array.from(
-        Uint8Array.from(
-          atob(data.content.replace(/\s/g, "")),
-          character => character.charCodeAt(0)
-        )
-      )
-        .map(byte => "%" + byte.charCodeAt(0).toString(16).padStart(2, "0"))
-        .join("")
-    );
-
-    if (githubCodeContent) {
-      githubCodeContent.textContent = decoded;
-    }
-
-    setGitHubStatus("File opened.");
-  } catch (error) {
-    if (githubCodeContent) {
-      githubCodeContent.textContent = error.message;
-    }
+    setTimeout(() => {
+      githubCopyCode.textContent = "Copy code";
+    }, 1500);
+  } catch {
+    alert("Could not copy code.");
   }
 }
 
-// Copy displayed source code
-if (githubCopyCode) {
-  githubCopyCode.addEventListener("click", async () => {
-    const code = githubCodeContent?.textContent || "";
+function askAIAboutCode() {
+  if (!selectedCode) {
+    alert("Open a code file first.");
+    return;
+  }
 
-    if (!code) return;
+  const prompt =
+    "Explain this GitHub code in simple terms:\n\n" +
+    selectedCode.slice(0, 12000);
 
-    try {
-      await navigator.clipboard.writeText(code);
-      githubCopyCode.textContent = "Copied!";
-
-      setTimeout(() => {
-        githubCopyCode.textContent = "Copy code";
-      }, 1500);
-    } catch {
-      setGitHubStatus("Could not copy code. Select and copy it manually.");
-    }
-  });
+  closeGitHubStudio();
+  messageInput.value = prompt;
+  messageInput.focus();
 }
 
-// Ask AURIX about the selected GitHub file
-if (githubAskAI) {
-  githubAskAI.addEventListener("click", () => {
-    const code = githubCodeContent?.textContent || "";
+// =========================================
+// GITHUB STUDIO NAVIGATION
+// =========================================
 
-    if (!selectedGitHubFile || !code ||
-        code === "Select a file to view its contents.") {
-      setGitHubStatus("Open a code file first.");
-      return;
-    }
-
-    closeGitHubStudio();
-
-    if (messageInput) {
-      messageInput.value =
-        `Explain this GitHub file in simple terms:\n\nFile: ${selectedGitHubFile.name}\n\n${code.slice(0, 12000)}`;
-      messageInput.focus();
-    }
-  });
+function openGitHubStudio() {
+  chatArea.hidden = true;
+  githubStudio.hidden = false;
+  sidebar.classList.remove("open");
 }
 
-// MOBILE SIDEBAR HELPERS
-function closeMobileSidebar() {
-  if (sidebar) sidebar.classList.remove("open");
-  document.body.classList.remove("sidebar-open");
+function closeGitHubStudio() {
+  githubStudio.hidden = true;
+  chatArea.hidden = false;
 }
 
-function toggleMobileSidebar() {
-  if (!sidebar) return;
+// =========================================
+// EVENT LISTENERS
+// =========================================
 
-  sidebar.classList.toggle("open");
-  document.body.classList.toggle(
-    "sidebar-open",
-    sidebar.classList.contains("open")
-  );
-}
+newChatButton.addEventListener("click", startNewChat);
 
-// MAIN EVENT LISTENERS
+sendButton.addEventListener("click", sendMessage);
 
-if (newChatButton) {
-  newChatButton.addEventListener("click", startNewChat);
-}
-
-if (sendButton) {
-  sendButton.addEventListener("click", sendMessage);
-}
-
-if (messageInput) {
-  messageInput.addEventListener("keydown", event => {
-    if (event.key === "Enter" && !event.shiftKey) {
-      event.preventDefault();
-      sendMessage();
-    }
-  });
-
-  messageInput.addEventListener("input", () => {
-    messageInput.style.height = "auto";
-    messageInput.style.height =
-      Math.min(messageInput.scrollHeight, 180) + "px";
-  });
-}
-
-if (clearButton) {
-  clearButton.addEventListener("click", startNewChat);
-}
-
-if (menuButton) {
-  menuButton.addEventListener("click", toggleMobileSidebar);
-}
-
-if (mobileMenuButton) {
-  mobileMenuButton.addEventListener("click", toggleMobileSidebar);
-}
-
-if (githubStudioButton) {
-  githubStudioButton.addEventListener("click", openGitHubStudio);
-}
-
-if (githubBackButton) {
-  githubBackButton.addEventListener("click", closeGitHubStudio);
-}
-
-if (githubSearchForm) {
-  githubSearchForm.addEventListener("submit", event => {
+messageInput.addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey) {
     event.preventDefault();
-
-    searchGitHubRepositories(
-      githubSearchInput?.value.trim() || ""
-    );
-  });
-}
-
-// Prompt suggestion cards
-document.querySelectorAll("[data-prompt]").forEach(button => {
-  button.addEventListener("click", () => {
-    const prompt = button.dataset.prompt || "";
-
-    if (messageInput) {
-      messageInput.value = prompt;
-      messageInput.focus();
-    }
-  });
+    sendMessage();
+  }
 });
 
-// Close mobile sidebar when selecting a chat
-if (historyElement) {
-  historyElement.addEventListener("click", event => {
-    if (event.target.closest("button")) {
-      closeMobileSidebar();
-    }
-  });
-}
+messageInput.addEventListener("input", () => {
+  messageInput.style.height = "40px";
+  messageInput.style.height =
+    Math.min(messageInput.scrollHeight, 180) + "px";
+});
 
-// STARTUP
-async function initializeAurix() {
-  renderHistory();
-  await checkBackendStatus();
+clearButton.addEventListener("click", clearCurrentChat);
 
-  if (chats.length > 0) {
-    const latestChat = chats[0];
-    loadChat(latestChat.id);
-  } else {
-    startNewChat();
-  }
+menuButton.addEventListener("click", () => {
+  sidebar.classList.toggle("open");
+});
 
-  console.log("AURIX AI initialized.");
+imageButton.addEventListener("click", () => {
+  imageMode = !imageMode;
+
+  imageButton.style.color = imageMode
+    ? "var(--primary)"
+    : "";
+
+  imageButton.style.background = imageMode
+    ? "var(--primary-light)"
+    : "";
+
+  messageInput.placeholder = imageMode
+    ? "Describe the image you want to create..."
+    : "Message AURIX AI...";
+});
+
+voiceButton.addEventListener("click", startVoiceInput);
+
+documentButton.addEventListener("click", () => {
+  documentInput.click();
+});
+
+documentInput.addEventListener("change", event => {
+  handleDocumentUpload(event.target.files[0]);
+  documentInput.value = "";
+});
+
+document.getElementById("welcome").addEventListener("click", event => {
+  const button = event.target.closest(".suggestion-card");
+  if (!button) return;
+
+  messageInput.value = button.dataset.prompt || "";
+  sendMessage();
+});
+
+githubStudioButton.addEventListener("click", openGitHubStudio);
+
+githubBackButton.addEventListener("click", closeGitHubStudio);
+
+githubSearchForm.addEventListener("submit", searchGitHub);
+
+githubCopyCode.addEventListener("click", copyGitHubCode);
+
+githubAskAI.addEventListener("click", askAIAboutCode);
+
+// =========================================
+// INITIALIZE
+// =========================================
+
+function initializeAurix() {
+  loadChats();
+  setStatus("● Ready", "ready");
 }
 
 initializeAurix();
