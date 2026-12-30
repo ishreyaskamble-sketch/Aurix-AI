@@ -3,56 +3,70 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#dceeff">
   <meta name="description" content="AURIX AI — Chat, create images and build games with AI.">
   <title>AURIX AI — Create Without Limits</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 <div class="app">
 
   <div class="sidebar-overlay" id="mobileMenu"></div>
 
+  <!-- SIDEBAR -->
   <aside class="sidebar" id="sidebar">
+
     <div class="sidebar-header">
       <a class="brand" href="#">
-        <div class="brand-symbol">A</div>
-        <span class="brand-name">AURIX<span> AI</span></span>
+        <div class="brand-symbol">✦</div>
+        <span class="brand-name">AURIX AI</span>
       </a>
-      <button class="icon-button mobile-close" id="closeMenu" aria-label="Close menu">×</button>
+      <button class="icon-button mobile-close" id="closeMenu">×</button>
     </div>
 
     <button class="new-chat" id="newChat">
-      <span>＋</span> New conversation
+      <span>＋</span> New Chat
     </button>
 
     <div class="sidebar-content">
+
       <div class="navigation">
         <p class="nav-heading">WORKSPACE</p>
+
         <button class="nav-item active" data-page="chat">
           <span class="nav-icon">✳</span> AI Chat
         </button>
+
         <button class="nav-item" data-page="image">
           <span class="nav-icon">▧</span> Image Generator
         </button>
+
         <button class="nav-item" data-page="game">
-          <span class="nav-icon">⌘</span> Game Maker
+          <span class="nav-icon">🎮</span> Game Maker
         </button>
       </div>
 
       <div class="history">
-        <p class="history-heading">RECENT CHATS</p>
+        <p class="history-heading">CHAT HISTORY</p>
         <div id="history" class="history-list"></div>
       </div>
+
     </div>
 
     <div class="sidebar-bottom">
-      <a class="github-direct-link" href="https://ishreyaskamble-sketch.github.io/Aurix-AI/" target="_blank" rel="noopener">
-        <span>↗</span> Open AURIX Website
+
+      <a class="github-direct-link"
+         href="https://ishreyaskamble-sketch.github.io/Aurix-AI/"
+         target="_blank" rel="noopener">
+        ◉ &nbsp; Open AURIX Website ↗
       </a>
+
       <div class="profile">
         <div class="profile-avatar">A</div>
         <div>
@@ -60,152 +74,257 @@
           <div class="profile-label">Free workspace</div>
         </div>
       </div>
+
     </div>
   </aside>
 
+  <!-- MAIN -->
   <main class="main">
+
     <header class="topbar">
+
       <div class="topbar-left">
-        <button class="icon-button menu-button" id="menuButton" aria-label="Open menu">☰</button>
-        <span class="topbar-title" id="pageTitle">AI Chat</span>
+        <button class="icon-button menu-button" id="menuButton">☰</button>
+        <span class="topbar-title" id="pageTitle">✦ AURIX AI</span>
       </div>
+
       <div class="topbar-right">
         <div class="connection-status">
           <span class="status-dot"></span>
           <span id="connectionStatus">Ready</span>
         </div>
+
         <button class="icon-button" id="clearButton" title="Delete current conversation">⌫</button>
       </div>
+
     </header>
 
     <!-- CHAT PAGE -->
     <section class="page active" id="chatPage">
+
       <div class="chat-area" id="chatArea">
 
+        <!-- WELCOME -->
         <section class="welcome" id="welcome">
+
+          <!-- FLOATING FANTASY MASCOT -->
           <div class="mascot-wrap">
+
             <div class="mascot-glow"></div>
+
             <div class="mascot">
+
               <div class="mascot-antenna"></div>
+
               <div class="mascot-head">
+
                 <div class="mascot-ear left"></div>
                 <div class="mascot-ear right"></div>
+
                 <div class="mascot-face">
                   <div class="mascot-eyes">
-                    <span></span><span></span>
+                    <span></span>
+                    <span></span>
                   </div>
                   <div class="mascot-smile"></div>
                 </div>
+
                 <div class="mascot-cheek left"></div>
                 <div class="mascot-cheek right"></div>
+
               </div>
+
               <div class="mascot-body">
-                <div class="mascot-core">A</div>
+                <div class="mascot-core"></div>
               </div>
+
               <div class="mascot-arm left"></div>
               <div class="mascot-arm right"></div>
+
             </div>
+
             <span class="mascot-spark spark-one">✦</span>
             <span class="mascot-spark spark-two">✧</span>
             <span class="mascot-spark spark-three">✦</span>
+
           </div>
 
-          <div class="welcome-eyebrow">YOUR CREATIVE AI ASSISTANT</div>
-          <h1>Imagine it.<br><span>AURIX it.</span></h1>
+          <div class="welcome-eyebrow">
+            ✨ YOUR CREATIVE AI ASSISTANT
+          </div>
+
+          <h1>
+            How can I help you<br>
+            <span>today?</span>
+          </h1>
+
           <p class="welcome-description">
             Your space to think, create, explore and build something amazing.
           </p>
 
-          <p class="suggestions-heading">WHAT WOULD YOU LIKE TO DO?</p>
+          <p class="suggestions-heading">
+            ✦ &nbsp; WHAT WOULD YOU LIKE TO DO?
+          </p>
+
           <div class="suggestions">
-            <button class="suggestion" data-prompt="Explain artificial intelligence in simple words.">
+
+            <button class="suggestion"
+              data-prompt="Teach me something interesting in simple words.">
               <strong>✳ Learn something</strong>
-              <span>Explore ideas and understand new topics.</span>
+              <span>Explore ideas and discover new topics.</span>
             </button>
-            <button class="suggestion" data-prompt="Help me brainstorm a creative project idea.">
-              <strong>✧ Brainstorm ideas</strong>
-              <span>Turn your thoughts into exciting ideas.</span>
+
+            <button class="suggestion"
+              data-prompt="Give me a creative project idea.">
+              <strong>✧ Get creative</strong>
+              <span>Turn your imagination into ideas.</span>
             </button>
+
             <button class="suggestion" data-page="image">
               <strong>▧ Create an image</strong>
               <span>Turn a description into artwork.</span>
             </button>
+
             <button class="suggestion" data-page="game">
-              <strong>⌘ Make a game</strong>
-              <span>Explore your next game idea.</span>
+              <strong>🎮 Make a game</strong>
+              <span>Bring your game ideas to life.</span>
             </button>
+
           </div>
+
         </section>
 
+        <!-- CHAT MESSAGES -->
         <div class="messages" id="messages"></div>
+
       </div>
 
+      <!-- CHAT COMPOSER -->
       <div class="composer-area">
         <div class="composer-wrap">
+
           <div class="composer">
+
             <div class="composer-tools">
+
               <div class="composer-tools-left">
-                <button class="tool-button" id="documentButton">＋ Attach file</button>
-                <button class="tool-button" id="voiceButton">♩ Voice</button>
+                <button class="tool-button" id="documentButton">
+                  ＋ Attach file
+                </button>
+
+                <button class="tool-button" id="voiceButton">
+                  ♩ Voice
+                </button>
               </div>
-              <span class="mode-label">AURIX CHAT</span>
+
+              <span class="mode-label">✨ AURIX CHAT</span>
+
             </div>
+
             <div class="composer-input-row">
-              <textarea id="messageInput" rows="1" placeholder="Ask AURIX anything..."></textarea>
-              <button class="send-button" id="sendButton" aria-label="Send message">↑</button>
+
+              <textarea
+                id="messageInput"
+                rows="1"
+                placeholder="Chat here..."></textarea>
+
+              <button class="send-button" id="sendButton"
+                aria-label="Send message">➤</button>
+
             </div>
+
           </div>
-          <input type="file" id="documentInput" accept=".txt,.md,.csv" hidden>
-          <p class="composer-disclaimer">AURIX AI can make mistakes. Check important information.</p>
+
+          <input type="file" id="documentInput"
+            accept=".txt,.md,.csv" hidden>
+
+          <p class="composer-disclaimer">
+            ⓘ AURIX AI can make mistakes. Check important information.
+          </p>
+
         </div>
       </div>
+
     </section>
 
-    <!-- IMAGE PAGE -->
+    <!-- IMAGE GENERATOR -->
     <section class="page secondary-page" id="imagePage">
+
       <div class="page-container">
+
         <div class="studio-heading">
           <div class="studio-icon">▧</div>
           <div class="welcome-eyebrow">AURIX CREATIVE STUDIO</div>
           <h1 class="page-heading">Image Generator</h1>
-          <p class="page-description">Describe your imagination. Let AI bring it to life.</p>
+          <p class="page-description">
+            Describe your imagination. Let AI bring it to life.
+          </p>
         </div>
+
         <div class="studio-card">
+
           <label for="imagePrompt">Describe your image</label>
-          <textarea class="studio-input" id="imagePrompt" rows="4" placeholder="A magical floating city above the clouds..."></textarea>
-          <button class="primary-button" id="generateImage">✦ Generate image</button>
+
+          <textarea class="studio-input" id="imagePrompt"
+            rows="4"
+            placeholder="A magical floating city above the clouds..."></textarea>
+
+          <button class="primary-button" id="generateImage">
+            ✦ Generate image
+          </button>
+
           <div class="image-preview" id="imagePreview">
             <div class="preview-placeholder">
               <span>✧</span>
               <p>Your creation will appear here.</p>
             </div>
           </div>
+
         </div>
       </div>
+
     </section>
 
-    <!-- GAME PAGE -->
+    <!-- GAME MAKER -->
     <section class="page secondary-page" id="gamePage">
+
       <div class="page-container">
+
         <div class="studio-heading">
-          <div class="studio-icon">⌘</div>
+          <div class="studio-icon">🎮</div>
           <div class="welcome-eyebrow">AURIX GAME STUDIO</div>
           <h1 class="page-heading">Game Maker</h1>
-          <p class="page-description">Describe the game you imagine and develop your idea.</p>
+          <p class="page-description">
+            Imagine a game. Describe it. Bring it to life.
+          </p>
         </div>
+
         <div class="studio-card">
+
           <label for="gamePrompt">Describe your game</label>
-          <textarea class="studio-input" id="gamePrompt" rows="5" placeholder="Create a 2D platform game where a little robot jumps over obstacles..."></textarea>
-          <button class="primary-button" id="generateGame">⌘ Create game</button>
-          <p class="game-note" id="gameStatus">Your generated game will appear below when game generation is connected.</p>
+
+          <textarea class="studio-input" id="gamePrompt"
+            rows="5"
+            placeholder="Create a 2D platform game where a little creature jumps over obstacles..."></textarea>
+
+          <button class="primary-button" id="generateGame">
+            🎮 Create game
+          </button>
+
+          <p class="game-note" id="gameStatus">
+            Your generated game will appear below.
+          </p>
+
           <div class="game-preview" id="gamePreview">
             <div class="preview-placeholder">
               <span>🎮</span>
               <p>Your game preview will appear here.</p>
             </div>
           </div>
+
         </div>
       </div>
+
     </section>
 
   </main>
