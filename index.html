@@ -4,69 +4,85 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="AURIX AI — Chat, create images, build games and explore GitHub repositories with AI.">
-  <title>AURIX AI — Your AI Assistant</title>
+
+  <meta name="description"
+    content="AURIX AI — Your intelligent AI assistant. Chat, create and explore.">
+
+  <title>AURIX AI — Think Beyond</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+
   <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-<div class="app">
+<div class="app" id="app">
 
   <!-- SIDEBAR -->
   <aside class="sidebar" id="sidebar">
 
-    <div class="sidebar-header">
+    <div class="sidebar-top">
+
       <a href="index.html" class="brand">
-        <span class="brand-logo">A</span>
-        <span>AURIX</span>
+        <span class="brand-symbol">A</span>
+        <span class="brand-name">AURIX<span>.</span></span>
       </a>
 
-      <button class="icon-button" id="menuButton" aria-label="Toggle sidebar">
-        ☰
-      </button>
+      <button class="icon-button" id="menuButton"
+        aria-label="Toggle sidebar">☰</button>
+
     </div>
 
-    <div class="sidebar-content">
+    <div class="sidebar-actions">
 
       <button class="new-chat" id="newChat">
-        <span>＋</span>
-        New conversation
+        <span class="plus-icon">＋</span>
+        <span>New chat</span>
+        <span class="shortcut">N</span>
       </button>
 
-      <!-- GAME MAKER -->
-      <a href="game-maker.html" class="game-maker-link">
-        <span class="game-maker-icon">🎮</span>
-        <span>GAME MAKER</span>
-        <span class="new-label">NEW</span>
+      <a href="game-maker.html" class="side-link">
+        <span class="side-icon">🎮</span>
+        <span>Game Maker</span>
+        <span class="side-tag">NEW</span>
       </a>
 
-      <!-- GITHUB STUDIO -->
-      <button class="github-studio-link" id="githubStudioButton" type="button">
-        <span class="github-studio-icon">⌘</span>
-        <span>GITHUB STUDIO</span>
-        <span class="github-new-label">NEW</span>
+      <button class="side-link" id="githubStudioButton" type="button">
+        <span class="side-icon">⌘</span>
+        <span>GitHub Studio</span>
+        <span class="side-tag">NEW</span>
       </button>
-
-      <div class="sidebar-section-title">
-        YOUR CONVERSATIONS
-      </div>
-
-      <div class="history" id="history">
-        <!-- Saved conversations appear here -->
-      </div>
 
     </div>
 
-    <div class="sidebar-footer">
+    <div class="history-area">
 
-      <div class="profile">
-        <div class="profile-avatar">A</div>
-        <div class="profile-info">
+      <div class="history-heading">
+        <span>YOUR CHATS</span>
+      </div>
+
+      <div class="history" id="history"></div>
+
+    </div>
+
+    <div class="sidebar-bottom">
+
+      <div class="account-card">
+
+        <div class="account-avatar">A</div>
+
+        <div class="account-details">
           <strong>AURIX AI</strong>
-          <small>Personal AI assistant</small>
+          <span>Personal assistant</span>
         </div>
-        <span class="profile-menu">⋯</span>
+
+        <span class="account-menu">···</span>
+
       </div>
 
     </div>
@@ -74,309 +90,264 @@
   </aside>
 
 
-  <!-- MAIN AREA -->
+  <!-- MAIN CONTENT -->
   <main class="main">
 
-    <!-- TOPBAR -->
+    <!-- HEADER -->
     <header class="topbar">
 
       <div class="topbar-left">
 
-        <button class="icon-button mobile-menu" id="mobileMenu"
-          aria-label="Open mobile menu">
-          ☰
-        </button>
+        <button class="icon-button mobile-menu"
+          id="mobileMenu" aria-label="Open menu">☰</button>
 
-        <div class="topbar-title">
+        <div class="page-heading">
           <strong>AURIX AI</strong>
-          <span>Intelligent assistant</span>
+          <span>Your intelligent workspace</span>
         </div>
 
       </div>
 
       <div class="topbar-right">
 
-        <div class="connection">
-          <span class="online-dot"></span>
+        <div class="status-pill">
+          <span class="status-dot"></span>
           <span id="connectionStatus">Connecting...</span>
         </div>
 
-        <button class="icon-button" id="clearButton"
-          title="New conversation">
-          ↻
-        </button>
+        <button class="icon-button refresh-button"
+          id="clearButton" title="New conversation">↻</button>
 
       </div>
 
     </header>
 
 
-    <!-- CHAT AREA -->
-    <section class="chat-area" id="chatArea">
+    <!-- CHAT WORKSPACE -->
+    <section class="workspace" id="chatArea">
 
       <!-- WELCOME SCREEN -->
-      <div class="welcome" id="welcome">
+      <section class="welcome" id="welcome">
 
-        <div class="welcome-logo">
-          <span>A</span>
+        <div class="welcome-orbit">
+
+          <div class="orbit orbit-one"></div>
+          <div class="orbit orbit-two"></div>
+
+          <div class="hero-logo">
+            <span>A</span>
+          </div>
+
+          <span class="floating-spark spark-one">✦</span>
+          <span class="floating-spark spark-two">✧</span>
+          <span class="floating-spark spark-three">✦</span>
+
         </div>
 
-        <div class="welcome-label">
-          YOUR INTELLIGENT AI ASSISTANT
+        <div class="hero-eyebrow">
+          <span class="eyebrow-line"></span>
+          YOUR AI. YOUR IDEAS. YOUR WORLD.
+          <span class="eyebrow-line"></span>
         </div>
 
         <h1>
-          Welcome to <span>AURIX</span>
+          Think beyond.<br>
+          <span>Create without limits.</span>
         </h1>
 
-        <p class="welcome-description">
-          Ask questions, explore ideas, create images,
-          and build something amazing.
+        <p class="hero-description">
+          Meet AURIX — your intelligent assistant for
+          exploring ideas, learning, coding and creating.
         </p>
 
-        <!-- SUGGESTIONS -->
-        <div class="suggestions">
 
-          <button class="suggestion"
-            data-prompt="Explain artificial intelligence in simple words with examples.">
+        <!-- PROMPT SUGGESTIONS -->
+        <div class="suggestion-grid">
 
-            <span class="suggestion-icon">✦</span>
+          <button class="suggestion-card"
+            data-prompt="Explain an interesting topic in simple words.">
 
-            <span>
+            <span class="card-icon purple">✦</span>
+
+            <span class="card-content">
               <strong>Learn something</strong>
-              <small>Explain a difficult topic simply</small>
+              <small>Discover something new today</small>
             </span>
 
-            <span class="suggestion-arrow">→</span>
+            <span class="card-arrow">↗</span>
+
           </button>
 
-          <button class="suggestion"
-            data-prompt="Give me five creative and original app ideas that I can build.">
 
-            <span class="suggestion-icon">◈</span>
+          <button class="suggestion-card"
+            data-prompt="Give me five creative and original project ideas.">
 
-            <span>
+            <span class="card-icon orange">◈</span>
+
+            <span class="card-content">
               <strong>Explore ideas</strong>
-              <small>Discover creative possibilities</small>
+              <small>Turn imagination into ideas</small>
             </span>
 
-            <span class="suggestion-arrow">→</span>
+            <span class="card-arrow">↗</span>
+
           </button>
 
-          <button class="suggestion"
-            data-prompt="Create a beginner-friendly JavaScript project and explain how it works.">
 
-            <span class="suggestion-icon">⌘</span>
+          <button class="suggestion-card"
+            data-prompt="Create a beginner-friendly JavaScript project and explain it.">
 
-            <span>
-              <strong>Write code</strong>
-              <small>Build a coding project</small>
+            <span class="card-icon blue">⌘</span>
+
+            <span class="card-content">
+              <strong>Build with code</strong>
+              <small>Make your next project</small>
             </span>
 
-            <span class="suggestion-arrow">→</span>
+            <span class="card-arrow">↗</span>
+
           </button>
 
-          <button class="suggestion"
-            data-prompt="Help me create an exciting story with an interesting plot and characters.">
 
-            <span class="suggestion-icon">✎</span>
+          <button class="suggestion-card"
+            data-prompt="Help me write a creative and exciting story.">
 
-            <span>
+            <span class="card-icon pink">✎</span>
+
+            <span class="card-content">
               <strong>Create something</strong>
-              <small>Write a story or creative project</small>
+              <small>Bring your imagination alive</small>
             </span>
 
-            <span class="suggestion-arrow">→</span>
+            <span class="card-arrow">↗</span>
+
           </button>
 
         </div>
 
-        <!-- GAME MAKER PROMOTION -->
-        <a href="game-maker.html" class="welcome-game-maker">
 
-          <div class="welcome-game-icon">🎮</div>
+        <!-- GAME MAKER BANNER -->
+        <a href="game-maker.html" class="feature-banner">
 
-          <div>
-            <strong>TRY AURIX GAME MAKER</strong>
-            <small>Describe a game and let AI build it for you.</small>
+          <div class="feature-art">🎮</div>
+
+          <div class="feature-info">
+            <span>EXPLORE AURIX</span>
+            <strong>Have a game idea?</strong>
+            <small>Turn your imagination into a playable creation.</small>
           </div>
 
-          <span>→</span>
+          <span class="feature-arrow">↗</span>
 
         </a>
 
-      </div>
+      </section>
 
 
-      <!-- =====================================
-           GITHUB STUDIO
-      ====================================== -->
-
+      <!-- GITHUB STUDIO -->
       <section class="github-studio" id="githubStudio" hidden>
 
         <div class="github-studio-header">
 
-          <div class="github-studio-heading">
-
-            <div class="github-main-icon">⌘</div>
-
-            <div>
-              <div class="github-eyebrow">
-                AURIX DEVELOPER TOOLS
-              </div>
-
-              <h1>GitHub Studio</h1>
-
-              <p>
-                Discover repositories, explore source code
-                and understand projects with AURIX AI.
-              </p>
-            </div>
-
+          <div>
+            <span class="section-eyebrow">AURIX DEVELOPER TOOLS</span>
+            <h1>GitHub Studio</h1>
+            <p>Explore repositories and understand code with AI.</p>
           </div>
 
           <button class="github-back-button"
-            id="githubBackButton" type="button">
-            ← Back to Chat
-          </button>
+            id="githubBackButton">← Back to chat</button>
 
         </div>
 
-
-        <!-- SEARCH -->
         <div class="github-search-card">
 
-          <div class="github-section-label">
-            <span>01</span>
-            EXPLORE REPOSITORIES
-          </div>
+          <span class="section-eyebrow">REPOSITORY DISCOVERY</span>
 
-          <h2>Find something amazing.</h2>
+          <h2>What are you looking for?</h2>
 
-          <p>
-            Search public GitHub repositories by name,
-            programming language or topic.
-          </p>
+          <p>Explore public GitHub repositories by name or topic.</p>
 
           <form class="github-search-form" id="githubSearchForm">
 
-            <span class="github-search-icon">⌕</span>
+            <span>⌕</span>
 
             <input
               type="search"
               id="githubSearchInput"
-              placeholder="Search repositories... e.g. javascript games"
-              autocomplete="off"
+              placeholder="Search repositories..."
               maxlength="150"
               required
             >
 
             <button type="submit" id="githubSearchButton">
-              Search GitHub →
+              Search →
             </button>
 
           </form>
 
-          <div class="github-search-status" id="githubSearchStatus"
-            aria-live="polite">
+          <div id="githubSearchStatus" class="github-search-status">
             Search public repositories without signing in.
           </div>
 
         </div>
 
-
-        <!-- SEARCH RESULTS -->
         <div class="github-results-section">
 
           <div class="github-results-heading">
-            <div>
-              <div class="github-section-label">
-                <span>02</span>
-                DISCOVER
-              </div>
-
-              <h2>Repository results</h2>
-            </div>
-
-            <span class="github-results-count"
-              id="githubResultsCount">
-              0 repositories
-            </span>
+            <h2>Discover repositories</h2>
+            <span id="githubResultsCount">0 repositories</span>
           </div>
 
           <div class="github-results" id="githubResults">
 
             <div class="github-empty-state">
-              <div class="github-empty-icon">⌘</div>
-              <h3>Your next project starts here.</h3>
-              <p>
-                Search GitHub to discover public projects
-                and explore their source code.
-              </p>
+              <span>⌘</span>
+              <h3>Your next discovery starts here.</h3>
+              <p>Search GitHub to explore public projects.</p>
             </div>
 
           </div>
 
         </div>
-                <!-- REPOSITORY DETAILS -->
+
         <div class="github-repository-panel"
           id="githubRepositoryPanel" hidden>
 
           <div class="github-repository-top">
 
             <div>
-              <div class="github-section-label">
-                <span>03</span>
-                REPOSITORY EXPLORER
-              </div>
-
-              <h2 id="githubRepositoryName">
-                Repository
-              </h2>
-
-              <p id="githubRepositoryDescription">
-                Repository description
-              </p>
+              <span class="section-eyebrow">REPOSITORY EXPLORER</span>
+              <h2 id="githubRepositoryName">Repository</h2>
+              <p id="githubRepositoryDescription"></p>
             </div>
 
-            <a
-              href="#"
-              target="_blank"
+            <a href="#" target="_blank"
               rel="noopener noreferrer"
               id="githubOpenRepository"
-              class="github-open-link">
-              Open on GitHub ↗
-            </a>
+              class="github-open-link">Open on GitHub ↗</a>
 
           </div>
 
-
-          <!-- REPOSITORY INFORMATION -->
-          <div class="github-repository-stats"
-            id="githubRepositoryStats">
+          <div class="github-repository-stats">
 
             <div>
-              <span>⭐</span>
               <strong id="githubStars">0</strong>
-              <small>Stars</small>
+              <span>⭐ Stars</span>
             </div>
 
             <div>
-              <span>⑂</span>
               <strong id="githubForks">0</strong>
-              <small>Forks</small>
+              <span>⑂ Forks</span>
             </div>
 
             <div>
-              <span>◉</span>
               <strong id="githubLanguage">Unknown</strong>
-              <small>Language</small>
+              <span>◉ Language</span>
             </div>
 
           </div>
 
-
-          <!-- FILE EXPLORER -->
           <div class="github-file-explorer">
 
             <div class="github-file-header">
@@ -384,61 +355,40 @@
               <span id="githubCurrentPath">/</span>
             </div>
 
-            <div class="github-file-list" id="githubFileList">
-              <p class="github-loading-text">
-                Select a repository to explore its files.
-              </p>
+            <div id="githubFileList">
+              Select a repository to explore its files.
             </div>
 
           </div>
 
-
-          <!-- CODE VIEWER -->
           <div class="github-code-section">
 
             <div class="github-code-header">
-
               <div>
-                <h3>Source code viewer</h3>
+                <h3>Source code</h3>
                 <p id="githubSelectedFile">
                   Select a file to view its source code.
                 </p>
               </div>
 
-              <button type="button" id="githubCopyCode"
-                class="github-copy-button">
-                Copy code
-              </button>
-
+              <button id="githubCopyCode">Copy code</button>
             </div>
 
-            <pre class="github-code-viewer"><code
-              id="githubCodeContent">Your selected file's source code will appear here.</code></pre>
+            <pre><code id="githubCodeContent">Your source code will appear here.</code></pre>
 
           </div>
 
-
-          <!-- ASK AURIX -->
           <div class="github-ai-card">
 
-            <div class="github-ai-icon">✦</div>
+            <span>✦</span>
 
-            <div class="github-ai-content">
-              <div class="github-section-label">
-                AURIX AI INTEGRATION
-              </div>
+            <div>
+              <h3>Understand code with AURIX</h3>
+              <p>Get help understanding the selected source code.</p>
 
-              <h3>Understand this code with AI.</h3>
-
-              <p>
-                Ask AURIX to explain the selected source code,
-                identify its purpose or help you understand it.
-              </p>
-
-              <button type="button" id="githubAskAI">
-                ✦ Explain with AURIX AI →
+              <button id="githubAskAI">
+                Explain with AURIX →
               </button>
-
             </div>
 
           </div>
@@ -448,48 +398,42 @@
       </section>
 
 
-      <!-- CHAT MESSAGES -->
-      <div class="messages" id="messages">
-      </div>
+      <!-- CONVERSATION MESSAGES -->
+      <div class="messages" id="messages"></div>
 
     </section>
 
 
-    <!-- COMPOSER -->
+    <!-- MESSAGE COMPOSER -->
     <footer class="composer-area">
 
-      <div class="composer">
+      <div class="composer-shell">
 
         <div class="composer-tools">
 
-          <button class="tool-button" id="imageButton"
+          <button class="composer-tool" id="imageButton"
             title="Generate an image">
-            ◈ Image
+            ◈ <span>Image</span>
           </button>
 
-          <button class="tool-button" id="voiceButton"
+          <button class="composer-tool" id="voiceButton"
             title="Voice input">
-            🎙 Voice
+            🎙 <span>Voice</span>
           </button>
 
-          <button class="tool-button" id="documentButton"
-            title="Upload a text document">
-            ▤ Document
+          <button class="composer-tool" id="documentButton"
+            title="Upload document">
+            ▤ <span>Document</span>
           </button>
 
-          <input
-            type="file"
+          <input type="file"
             id="documentInput"
             accept=".txt,.md,.csv,text/plain,text/markdown,text/csv"
-            hidden
-          >
+            hidden>
 
-          <span class="mode-label" id="modeLabel">
-            AI CHAT
-          </span>
+          <span class="mode-label" id="modeLabel">AI CHAT</span>
 
         </div>
-
 
         <div class="composer-input-row">
 
@@ -497,7 +441,7 @@
             id="messageInput"
             rows="1"
             maxlength="12000"
-            placeholder="Message AURIX..."
+            placeholder="Ask AURIX anything..."
             aria-label="Message AURIX"
           ></textarea>
 
@@ -505,18 +449,18 @@
             class="send-button"
             id="sendButton"
             aria-label="Send message"
-            title="Send message"
-          >
+            title="Send message">
             ↑
           </button>
 
         </div>
 
-      </div>
+        <div class="composer-bottom">
+          <span>✦ Powered by AURIX AI</span>
+          <span>AI can make mistakes. Check important information.</span>
+        </div>
 
-      <p class="composer-disclaimer">
-        AURIX AI can make mistakes. Check important information.
-      </p>
+      </div>
 
     </footer>
 
@@ -524,8 +468,6 @@
 
 </div>
 
-
-<!-- EXISTING AURIX JAVASCRIPT -->
 <script src="script.js"></script>
 
 </body>
