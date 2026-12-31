@@ -643,4 +643,28 @@
   }
 
   console.log("AURIX retro platform engine loaded.");
-})();
+const fullscreenButton = document.getElementById("fullscreenGame");
+
+if (fullscreenButton) {
+  fullscreenButton.addEventListener("click", async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await document.getElementById("storyScreen").requestFullscreen();
+        fullscreenButton.textContent = "✕ EXIT FULL SCREEN";
+      } else {
+        await document.exitFullscreen();
+        fullscreenButton.textContent = "⛶ FULL SCREEN";
+      }
+    } catch (error) {
+      console.error("Fullscreen unavailable:", error);
+    }
+  });
+}
+
+document.addEventListener("fullscreenchange", () => {
+  if (fullscreenButton) {
+    fullscreenButton.textContent = document.fullscreenElement
+      ? "✕ EXIT FULL SCREEN"
+      : "⛶ FULL SCREEN";
+  }
+});})();
