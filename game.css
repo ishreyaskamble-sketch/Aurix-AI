@@ -619,3 +619,41 @@
     transition-duration: .01ms !important;
   }
 }
+
+/* FULL SCREEN RETRO GAME */
+
+#storyScreen:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  min-height: 100vh;
+  max-width: none;
+  padding: 12px;
+  border: 0;
+  border-radius: 0;
+  background: #080b16;
+  justify-content: center;
+}
+
+#storyScreen:fullscreen #storyScene {
+  width: min(100%, 1200px);
+  height: min(75vh, 675px);
+  margin: auto;
+}
+
+#storyScreen:fullscreen .story-content {
+  width: min(100%, 1200px);
+  margin: 0 auto;
+}
+
+#storyScreen:fullscreen .story-topbar {
+  width: min(100%, 1200px);
+  margin: 0 auto 12px;
+}
+
+#storyScreen:fullscreen #aurixPlatformCanvas {
+  image-rendering: pixelated;
+}
+
+#fullscreenGame {
+  cursor: pointer;
+}
