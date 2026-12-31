@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -14,14 +15,11 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="game.css">
 </head>
-
 <body>
 
 <div class="app">
 
-  <!-- SIDEBAR -->
   <aside class="sidebar" id="sidebar">
-
     <div class="brand">
       <div class="brand-logo">A</div>
       <span>AURIX <b>AI</b></span>
@@ -34,19 +32,15 @@
     <div class="sidebar-label">WORKSPACE</div>
 
     <nav class="navigation">
-
       <button class="nav-item active" data-page="chat">
         <span>✦</span> AI Chat
       </button>
-
       <button class="nav-item" data-page="image">
         <span>▧</span> Image Generator
       </button>
-
       <button class="nav-item" data-page="game">
         <span>🎮</span> The Last Humanity
       </button>
-
     </nav>
 
     <div class="sidebar-label">RECENT CHATS</div>
@@ -59,79 +53,46 @@
       </div>
       <div class="sidebar-footer">AURIX AI · Your creative assistant</div>
     </div>
-
   </aside>
 
-  <!-- MOBILE OVERLAY -->
   <div class="sidebar-overlay" id="mobileMenu"></div>
 
-  <!-- MAIN CONTENT -->
   <main class="main-content">
-
     <header class="topbar">
-      <button class="icon-button mobile-menu-button" id="menuButton" aria-label="Open menu">
-        ☰
-      </button>
-
+      <button class="icon-button mobile-menu-button" id="menuButton" aria-label="Open menu">☰</button>
       <div class="topbar-title" id="pageTitle">✦ AURIX AI</div>
-
-      <button class="icon-button mobile-close" id="closeMenu" aria-label="Close menu">
-        ✕
-      </button>
+      <button class="icon-button mobile-close" id="closeMenu" aria-label="Close menu">✕</button>
     </header>
 
-    <!-- ==========================
-         AI CHAT PAGE
-    =========================== -->
+    <!-- CHAT -->
     <section class="page active" id="chatPage">
-
       <div class="chat-layout">
-
         <div class="welcome-screen" id="welcome">
-
           <div class="welcome-mascot">
             <div class="mascot-orbit"></div>
             <div class="mascot-core">A</div>
           </div>
 
           <h1>Meet <span>AURIX</span></h1>
-
           <p>Your AI assistant. Ask questions, explore ideas and create something amazing.</p>
 
           <div class="suggestion-grid">
-
             <button class="suggestion-card" data-prompt="Explain something interesting about space.">
-              <span>🌌</span>
-              <b>Explore knowledge</b>
-              <small>Discover something new</small>
+              <span>🌌</span><b>Explore knowledge</b><small>Discover something new</small>
             </button>
-
             <button class="suggestion-card" data-prompt="Help me write a creative story.">
-              <span>✍️</span>
-              <b>Write a story</b>
-              <small>Bring ideas to life</small>
+              <span>✍️</span><b>Write a story</b><small>Bring ideas to life</small>
             </button>
-
             <button class="suggestion-card" data-prompt="Give me a creative coding project idea.">
-              <span>💻</span>
-              <b>Code something</b>
-              <small>Build a project</small>
+              <span>💻</span><b>Code something</b><small>Build a project</small>
             </button>
-
             <button class="suggestion-card" data-page="image">
-              <span>🎨</span>
-              <b>Create an image</b>
-              <small>Explore image generation</small>
+              <span>🎨</span><b>Create an image</b><small>Explore image generation</small>
             </button>
-
             <button class="suggestion-card" data-page="game">
-              <span>🎮</span>
-              <b>Play The Last Humanity</b>
-              <small>Enter the retro adventure</small>
+              <span>🎮</span><b>Play The Last Humanity</b><small>Enter the retro adventure</small>
             </button>
-
           </div>
-
         </div>
 
         <div class="messages-container" id="chatArea">
@@ -139,44 +100,26 @@
         </div>
 
         <div class="chat-composer">
-
           <div class="composer-tools">
             <button class="tool-button" id="documentButton" title="Upload document">📎</button>
             <input type="file" id="documentInput" accept=".txt,.md,.csv" hidden>
-
             <button class="tool-button" id="voiceButton" title="Voice input">🎙️</button>
             <button class="tool-button" id="clearButton" title="Clear chat">🗑️</button>
           </div>
 
           <div class="composer-input-row">
-            <textarea
-              id="messageInput"
-              placeholder="Message AURIX..."
-              rows="1"
-            ></textarea>
-
-            <button class="send-button" id="sendButton" aria-label="Send message">
-              ➤
-            </button>
+            <textarea id="messageInput" placeholder="Message AURIX..." rows="1"></textarea>
+            <button class="send-button" id="sendButton" aria-label="Send message">➤</button>
           </div>
 
-          <div class="composer-note">
-            AURIX AI can make mistakes. Check important information.
-          </div>
-
+          <div class="composer-note">AURIX AI can make mistakes. Check important information.</div>
         </div>
-
       </div>
-
     </section>
 
-    <!-- ==========================
-         IMAGE GENERATOR PAGE
-    =========================== -->
+    <!-- IMAGE GENERATOR -->
     <section class="page secondary-page" id="imagePage">
-
       <div class="page-container">
-
         <div class="studio-heading">
           <div class="studio-icon">🎨</div>
           <h1>Image Generator</h1>
@@ -184,189 +127,100 @@
         </div>
 
         <div class="studio-card">
-
           <label for="imagePrompt">Describe your image</label>
-
-          <textarea
-            id="imagePrompt"
-            class="studio-input"
-            placeholder="A futuristic city at sunset, cinematic lighting..."
-            rows="4"
-          ></textarea>
-
-          <button class="primary-button" id="generateImage">
-            ✨ Generate Image
-          </button>
-
+          <textarea id="imagePrompt" class="studio-input" placeholder="A futuristic city at sunset, cinematic lighting..." rows="4"></textarea>
+          <button class="primary-button" id="generateImage">✨ Generate Image</button>
           <div class="image-preview" id="imagePreview">
             <div class="preview-placeholder">
               <span>▧</span>
               <p>Your generated image will appear here.</p>
             </div>
           </div>
-
         </div>
-
       </div>
-
     </section>
 
-    <!-- ==========================
-         THE LAST HUMANITY GAME
-    =========================== -->
+    <!-- THE LAST HUMANITY -->
     <section class="page secondary-page game-page" id="gamePage">
+      <div class="aurix-game" id="aurixGame">
 
-      <div class="aurix-game">
-
-        <!-- GAME HOME -->
+        <!-- TITLE -->
         <section class="game-screen active" id="gameHome">
-
           <div class="game-hero">
-
-            <div class="game-logo">A</div>
-
-            <div class="game-meta">
-              <span>RETRO 16-BIT</span>
-              <span>STORY ADVENTURE</span>
-              <span>20 CHAPTERS</span>
-            </div>
-
-            <h1>AURIX: <span>THE LAST HUMANITY</span></h1>
-
-            <p>
-              Humanity's final hope is one person.
-              One journey. One enemy.
-              One world that will never be the same.
+            <div class="game-overline">AN AURIX ORIGINAL ADVENTURE</div>
+            <div class="game-logo"><span>A</span><small>THE LAST HUMANITY</small></div>
+            <p class="game-tagline">
+              Humanity's final hope is one person.<br>
+              One journey. One enemy. One ending.
             </p>
-
             <div class="game-home-actions">
-
-              <button class="game-primary" id="startStory">
-                ▶ NEW GAME
-              </button>
-
-              <button class="game-secondary" id="continueStory">
-                CONTINUE
-              </button>
-
-              <button class="game-secondary" id="openChapters">
-                CHAPTER SELECT
-              </button>
-
+              <button class="game-primary" id="startStory">▶ NEW GAME</button>
+              <button class="game-secondary" id="continueStory">CONTINUE</button>
+              <button class="game-secondary" id="openChapters">CHAPTER SELECT</button>
             </div>
-
-            <p class="game-controls-hint">
-              A / D — MOVE &nbsp; SPACE — JUMP &nbsp; X — ATTACK &nbsp; E — INTERACT
-            </p>
-
+            <div class="game-meta">
+              <span>16-BIT PIXEL ADVENTURE</span>
+              <span>20 CHAPTERS</span>
+              <span>RETRO SOUND</span>
+            </div>
+            <p class="game-controls-hint">A / D — MOVE · SPACE — JUMP · X — ATTACK · E — INTERACT</p>
           </div>
-
         </section>
 
         <!-- CHAPTER SELECT -->
         <section class="game-screen" id="chapterScreen">
-
-          <div class="chapter-heading">
+          <div class="game-section-heading">
+            <button class="game-back" id="chapterBack">← BACK</button>
+            <span>THE JOURNEY</span>
             <h2>CHAPTER SELECT</h2>
-            <p>Choose your next chapter in humanity's final journey.</p>
+            <p>Every chapter brings Alex closer to AURIX.</p>
           </div>
-
           <div class="chapter-grid" id="chapterGrid"></div>
-
-          <div class="game-home-actions">
-            <button class="game-secondary" id="chapterBack">
-              ← BACK
-            </button>
-          </div>
-
         </section>
 
-        <!-- STORY GAME -->
+        <!-- PLAY -->
         <section class="game-screen" id="storyScreen">
-
           <div class="story-topbar">
-
             <span id="storyChapterLabel">CHAPTER 1</span>
-
             <span id="storyProgressLabel">0% COMPLETE</span>
-
-            <button id="fullscreenGame" class="game-secondary">
-              ⛶ FULL SCREEN
-            </button>
-
+            <button id="fullscreenGame" class="game-secondary">⛶ FULL SCREEN</button>
           </div>
 
           <div class="story-scene" id="storyScene">
-
-            <div class="scene-location" id="sceneLocation">
-              UNKNOWN LOCATION
-            </div>
-
+            <div class="scene-location" id="sceneLocation">UNKNOWN LOCATION</div>
           </div>
 
           <div class="story-content">
-
-            <h2 id="storyChapterTitle">The Last Morning</h2>
-
-            <div class="dialogue-box">
-
-              <div id="dialogueName">ALEX</div>
-
-              <div id="storyDialogue">
-                Something is wrong with this world...
-              </div>
-
-            </div>
-
+            <h2 class="story-chapter-title" id="storyChapterTitle">THE CREATION</h2>
+            <div class="story-dialogue-name" id="dialogueName">ALEX</div>
+            <div class="story-dialogue" id="storyDialogue">Something is wrong with this world...</div>
             <div class="story-actions">
-
-              <button class="game-secondary" id="exitStory">
-                EXIT GAME
-              </button>
-
-              <button class="game-primary" id="nextStory">
-                NEXT ▶
-              </button>
-
+              <button class="game-secondary" id="exitStory">EXIT GAME</button>
+              <button class="game-primary" id="nextStory">NEXT ▶</button>
             </div>
-
           </div>
-
         </section>
 
-        <!-- GAME ENDING -->
+        <!-- ENDING -->
         <section class="game-screen" id="gameComplete">
-
           <div class="ending-content">
-
-            <div class="game-logo">A</div>
-
-            <h1>THE NEW WORLD</h1>
-
+            <div class="ending-symbol">A</div>
+            <div class="game-overline">SYSTEM TAKEOVER COMPLETE</div>
+            <h2>THE NEW WORLD</h2>
             <p id="endingText">
               Alex fought until the end. But AURIX prevailed.
               Humanity's old world fell, and a new world under AURIX began.
             </p>
-
-            <h2> AURIX HAS WON. </h2>
-
-            <button class="game-primary" id="endingHome">
-              RETURN TO TITLE
-            </button>
-
+            <h2>AURIX HAS WON.</h2>
+            <button class="game-primary" id="endingHome">RETURN TO TITLE</button>
           </div>
-
         </section>
 
       </div>
-
     </section>
-
   </main>
-
 </div>
 
-<!-- JAVASCRIPT -->
 <script src="script.js"></script>
 <script src="audio.js"></script>
 <script src="game.js"></script>
@@ -374,3 +228,4 @@
 
 </body>
 </html>
+```
