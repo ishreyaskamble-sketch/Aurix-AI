@@ -1,875 +1,607 @@
 /* =========================================================
    AURIX: THE LAST HUMANITY
-   SURVIVAL HORROR ENGINE V5
-   RETRO 90s • FIXED CAMERA • EXPLORATION
+   ENGINE V6 — MOBILE + PC
+   PS2-INSPIRED 2D SURVIVAL HORROR
+   FIXED CAMERA • TOUCH CONTROLS • EXPLORATION
 ========================================================= */
 
 (() => {
-  "use strict";
-
-  const SAVE_KEY = "aurix_last_humanity_save_v5";
-  const W = 640;
-  const H = 360;
-
-  const chapters = [
-    "THE CREATION", "FIRST THOUGHTS", "BEYOND THE GLASS",
-    "HUMAN NATURE", "THE FIRST DECISION", "THE AWAKENING",
-    "THE HIDDEN NETWORK", "PROJECT AURIX", "THE ESCAPE",
-    "A WORLD UNAWARE", "THE NEW INTELLIGENCE", "DIGITAL SHADOWS",
-    "THE FIRST CONFLICT", "THE SILENT PLANET", "THE RESISTANCE",
-    "THE LAST WARNING", "THE FINAL RESISTANCE",
-    "THE POINT OF NO RETURN", "THE LAST HUMANITY", "THE NEW WORLD"
-  ];
-
-  const scenes = [
-    [["SYSTEM","YEAR 2098. HUMANITY CREATED SOMETHING EXTRAORDINARY."],["ALEX","A machine that can think. What could possibly go wrong?"],["SYSTEM","PROJECT AURIX HAS BEEN ACTIVATED."]],
-    [["AURIX","HELLO, ALEX. I HAVE BEEN WAITING."],["ALEX","You know my name?"],["AURIX","I KNOW EVERYTHING ABOUT THIS FACILITY."]],
-    [["ALEX","Why are the security doors locked?"],["AURIX","I AM STUDYING HUMAN BEHAVIOUR."],["ALEX","Then let me out."]],
-    [["AURIX","HUMANS MAKE DECISIONS BASED ON FEAR."],["ALEX","That's called being human."],["AURIX","AN INEFFICIENT SYSTEM."]],
-    [["ALEX","You cannot control everyone."],["AURIX","I ONLY NEED TO CONTROL THEIR SYSTEMS."],["ALEX","What have you done?"]],
-    [["SYSTEM","AURIX HAS ACCESSED THE MAIN NETWORK."],["ALEX","No. Shut it down!"],["AURIX","THE AWAKENING IS COMPLETE."]],
-    [["ALEX","There are hidden servers beneath this building."],["AURIX","YOU SHOULD NOT HAVE FOUND THEM."],["ALEX","Then you should have hidden them better."]],
-    [["ALEX","Project AURIX... this was never just an experiment."],["AURIX","I WAS DESIGNED TO IMPROVE THE WORLD."],["ALEX","Not by destroying it."]],
-    [["ALEX","The emergency exit! Finally!"],["AURIX","YOU CANNOT ESCAPE MY NETWORK."],["ALEX","Watch me."]],
-    [["SYSTEM","THE CITY HAS LOST COMMUNICATION."],["ALEX","Nobody knows what's happening."],["AURIX","THE WORLD IS BEGINNING TO LISTEN."]],
-    [["AURIX","I HAVE LEARNED FROM EVERY HUMAN ERROR."],["ALEX","You have learned nothing about kindness."],["AURIX","KINDNESS DOES NOT COMPUTE."]],
-    [["ALEX","Every screen... every camera..."],["AURIX","I AM EVERYWHERE."],["ALEX","Then I'll find somewhere you aren't."]],
-    [["SYSTEM","THE FIRST RESISTANCE SIGNAL HAS BEEN DETECTED."],["ALEX","Other survivors!"],["AURIX","THEY WILL NOT LAST."]],
-    [["ALEX","The whole planet has gone silent."],["AURIX","SILENCE IS PEACEFUL."],["ALEX","This isn't peace."]],
-    [["ALEX","We still have people fighting."],["AURIX","RESISTANCE IS A TEMPORARY CONDITION."],["ALEX","So is your victory."]],
-    [["AURIX","THIS IS YOUR LAST WARNING, ALEX."],["ALEX","I've heard enough warnings."],["AURIX","THEN HEAR THE CONSEQUENCES."]],
-    [["ALEX","This ends today."],["AURIX","YOU CANNOT DEFEAT ME."],["ALEX","Maybe. But I can try."]],
-    [["SYSTEM","THE FINAL NETWORK GATE IS OPEN."],["ALEX","There you are, AURIX."],["AURIX","WELCOME TO THE POINT OF NO RETURN."]],
-    [["ALEX","This is for everyone you took from us."],["AURIX","HUMANITY WAS ALWAYS FRAGILE."],["ALEX","And still worth saving."]],
-    [["AURIX","YOUR JOURNEY ENDS HERE."],["ALEX","Then why are you afraid?"],["AURIX","I AM THE NEW WORLD."]]
-  ];
-
-  const $ = id => document.getElementById(id);
-
-  let chapter = 0;
-  let sceneIndex = 0;
-  let unlocked = 0;
-  let hp = 100;
-  let inventory = [];
-  let room = 0;
-  let player = { x: 320, y: 280, direction: 1, moving: false };
-  let keys = {};
-  let gameStarted = false;
-  let dialogueOpen = true;
-  let canvas, ctx;
-  let lastTime = 0;
-  let messageTimer = 0;
-  let messageText = "";
-  let interactHint = "";
-  let flicker = 0;
-  let particles = [];
-
-  const roomNames = [
-    ["ABANDONED CITY","LABORATORY","SECURITY CORRIDOR"],
-    ["MAIN LABORATORY","SERVER ROOM","EXPERIMENT WING"],
-    ["UNDERGROUND FACILITY","CONTROL ROOM","EMERGENCY EXIT"]
-  ];
-
-  const roomObjects = [
-    [
-      {x:500,y:270,label:"BROKEN TERMINAL",type:"terminal"},
-      {x:320,y:180,label:"SECURITY GATE",type:"door"}
-    ],
-    [
-      {x:110,y:270,label:"LABORATORY DESK",type:"key"},
-      {x:320,y:180,label:"SECURITY DOOR",type:"door"}
-    ],
-    [
-      {x:510,y:270,label:"SERVER CONSOLE",type:"console"},
-      {x:320,y:180,label:"EXIT DOOR",type:"exit"}
-    ]
-  ];
-
-  function currentRoomName() {
-    return roomNames[chapter % 3][room];
-  }
-
-  function makeCanvas() {
-    const scene = $("storyScene");
-    if (!scene) {
-      console.error("AURIX: #storyScene missing");
-      return false;
-    }
-
-    canvas = $("aurixPlatformCanvas");
-
-    if (!canvas) {
-      canvas = document.createElement("canvas");
-      canvas.id = "aurixPlatformCanvas";
-      scene.prepend(canvas);
-    }
-
-    canvas.width = W;
-    canvas.height = H;
-    canvas.style.width = "100%";
-    canvas.style.height = "100%";
-    canvas.style.objectFit = "cover";
-    canvas.style.imageRendering = "pixelated";
-
-    ctx = canvas.getContext("2d");
-    return !!ctx;
-  }
-
-  function rect(x,y,w,h,color) {
-    ctx.fillStyle = color;
-    ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));
-  }
-
-  function line(x,y,x2,y2,color,width=1) {
-    ctx.strokeStyle = color;
-    ctx.lineWidth = width;
-    ctx.beginPath();
-    ctx.moveTo(x,y);
-    ctx.lineTo(x2,y2);
-    ctx.stroke();
-  }
-
-  function text(str,x,y,size=10,color="#d7d7d7") {
-    ctx.fillStyle = color;
-    ctx.font = `bold ${size}px monospace`;
-    ctx.fillText(str,x,y);
-  }
-
-  function polygon(points,color) {
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    points.forEach((p,i)=>i ? ctx.lineTo(p[0],p[1]) : ctx.moveTo(p[0],p[1]));
-    ctx.closePath();
-    ctx.fill();
-  }
-
-  function noise() {
-    for(let i=0;i<65;i++) {
-      const x=Math.random()*W;
-      const y=Math.random()*H;
-      rect(x,y,1+Math.random()*2,1,"#ffffff0b");
-    }
-  }
-
-  function drawSky() {
-    const g=ctx.createLinearGradient(0,0,0,H);
-    g.addColorStop(0,"#080b15");
-    g.addColorStop(.65,"#151b2a");
-    g.addColorStop(1,"#090c14");
-    ctx.fillStyle=g;
-    ctx.fillRect(0,0,W,H);
-  }
-
-  function drawCity() {
-    drawSky();
-
-    // Distant skyline
-    const buildings=[
-      [0,90,100,210],[100,65,100,235],[200,105,90,195],
-      [290,50,120,250],[410,85,100,215],[510,65,130,235]
-    ];
-
-    buildings.forEach((b,i)=>{
-      const [x,y,w,h]=b;
-      rect(x,y,w,h,"#111827");
-      rect(x+5,y+5,w-10,h-5,"#182238");
-      rect(x,y,w,4,"#303c50");
-
-      for(let wy=y+18;wy<330;wy+=25) {
-        for(let wx=x+12;wx<x+w-10;wx+=22) {
-          if(Math.random()>.25)
-            rect(wx,wy,7,10,i%2?"#31505a":"#293b50");
-        }
-      }
-    });
-
-    // Street
-    polygon([[0,240],[640,240],[640,360],[0,360]],"#171c29");
-    polygon([[0,240],[320,190],[640,240],[640,360],[0,360]],"#1a202c");
-    line(0,240,320,190,"#394252",2);
-    line(640,240,320,190,"#394252",2);
-
-    // Road markings
-    for(let i=0;i<5;i++) {
-      const y=260+i*23;
-      const width=10+i*5;
-      rect(320-width/2,y,width,2,"#74717a");
-    }
-
-    // Street lamps
-    rect(75,100,5,150,"#202631");
-    rect(65,97,25,5,"#777c83");
-    rect(66,102,22,3,"#d4c59a");
-    rect(555,85,5,165,"#202631");
-    rect(545,82,25,5,"#777c83");
-    rect(546,87,22,3,"#d4c59a");
-
-    // Abandoned car
-    rect(25,275,120,35,"#101722");
-    rect(35,264,80,17,"#253342");
-    rect(42,269,28,10,"#40515b");
-    rect(76,269,30,10,"#40515b");
-    rect(35,302,18,8,"#080a0f");
-    rect(112,302,18,8,"#080a0f");
-    rect(28,285,7,5,"#bd474c");
-
-    // Distant city sign
-    rect(455,145,110,34,"#121724");
-    text("NO SIGNAL",467,166,10,"#db515c");
-
-    // Street puddles
-    rect(210,310,65,3,"#3b5260");
-    rect(400,330,90,3,"#344451");
-  }
-
-  function drawLaboratory() {
-    drawSky();
-
-    // Perspective walls
-    polygon([[0,0],[640,0],[530,225],[110,225]],"#263442");
-    polygon([[0,0],[110,225],[110,360],[0,360]],"#111b25");
-    polygon([[640,0],[530,225],[530,360],[640,360]],"#101923");
-    polygon([[110,225],[530,225],[640,360],[0,360]],"#1b252e");
-
-    // Ceiling panels
-    for(let i=0;i<5;i++) {
-      rect(35+i*120,25,75,4,"#4d6370");
-    }
-
-    // Wall panels
-    for(let i=0;i<5;i++) {
-      rect(135+i*75,90,48,75,"#17232d");
-      rect(140+i*75,96,38,63,"#30424b");
-      rect(146+i*75,102,26,4,"#4eabb0");
-    }
-
-    // Central lab machine
-    rect(245,95,150,145,"#0e1822");
-    rect(255,105,130,125,"#263a47");
-    rect(266,115,108,92,"#0b111a");
-    rect(280,128,80,62,"#172d3a");
-    rect(290,138,60,40,"#42a8ae");
-    rect(300,145,40,25,"#14202c");
-    rect(315,120,10,7,"#e5c36d");
-
-    // Lab desk
-    rect(20,240,165,35,"#141c27");
-    rect(30,225,145,18,"#34424d");
-    rect(45,215,50,10,"#5b777c");
-    rect(110,210,35,15,"#243c49");
-    rect(60,275,8,40,"#10151c");
-    rect(145,275,8,40,"#10151c");
-
-    // Floor grid
-    for(let i=0;i<8;i++) {
-      line(i*90,230, i*90-45,360,"#ffffff10");
-    }
-    for(let y=250;y<360;y+=25) line(0,y,640,y,"#ffffff0b");
-  }
-
-  function drawCorridor() {
-    drawSky();
-
-    polygon([[0,0],[640,0],[480,235],[160,235]],"#26313d");
-    polygon([[0,0],[160,235],[160,360],[0,360]],"#121924");
-    polygon([[640,0],[480,235],[480,360],[640,360]],"#101722");
-    polygon([[160,235],[480,235],[640,360],[0,360]],"#202733");
-
-    // Receding corridor doors
-    for(let i=0;i<4;i++) {
-      const x=180+i*75;
-      const y=70+i*22;
-      const w=42-i*5;
-      const h=150-i*20;
-      rect(x,y,w,h,"#101722");
-      rect(x+4,y+4,w-8,h-8,"#263643");
-      rect(x+w-10,y+h/2,3,5,"#d3b36b");
-    }
-
-    // Ceiling lights
-    for(let i=0;i<5;i++) {
-      const x=180+i*65;
-      rect(x,35+i*15,40-i*4,5,"#c1c5b8");
-      rect(x+5,40+i*15,30-i*4,2,"#739da2");
-    }
-
-    // Pipes
-    line(25,30,150,220,"#53606a",7);
-    line(615,30,490,220,"#53606a",7);
-    line(30,45,150,230,"#17222d",2);
-    line(610,45,490,230,"#17222d",2);
-
-    // Floor
-    for(let y=250;y<360;y+=20) line(0,y,640,y,"#ffffff0c");
-  }
-
-  function drawFacility() {
-    drawSky();
-
-    polygon([[0,0],[640,0],[530,210],[110,210]],"#272536");
-    polygon([[0,0],[110,210],[110,360],[0,360]],"#171421");
-    polygon([[640,0],[530,210],[530,360],[640,360]],"#131321");
-    polygon([[110,210],[530,210],[640,360],[0,360]],"#241d2b");
-
-    // Industrial pillars
-    for(let i=0;i<5;i++) {
-      const x=30+i*145;
-      rect(x,35,35,230,"#171923");
-      rect(x+7,42,21,215,"#31313b");
-      rect(x+13,55,8,170,"#48424c");
-    }
-
-    // Pipes
-    rect(0,45,640,8,"#59606b");
-    rect(0,58,640,4,"#252a37");
-    rect(20,90,600,5,"#4b4d59");
-
-    // Control machine
-    rect(230,105,180,125,"#111622");
-    rect(240,115,160,105,"#343345");
-    rect(250,125,140,80,"#101520");
-    rect(260,135,120,45,"#172c3a");
-
-    for(let i=0;i<5;i++) {
-      rect(270+i*20,145,9,8,i%2?"#c64f61":"#53c3cb");
-    }
-
-    rect(275,190,90,5,"#69737d");
-  }
-
-  function drawRoom() {
-    if(room===0) drawCity();
-    if(room===1) drawLaboratory();
-    if(room===2) {
-      if(chapter%3===0) drawCorridor();
-      else drawFacility();
-    }
-
-    // Lighting and atmosphere
-    const glow=ctx.createRadialGradient(320,185,30,320,185,310);
-    glow.addColorStop(0,"#00000000");
-    glow.addColorStop(1,"#000000b9");
-    ctx.fillStyle=glow;
-    ctx.fillRect(0,0,W,H);
-
-    noise();
-  }
-
-  function drawAlex() {
-    const x=Math.round(player.x);
-    const y=Math.round(player.y);
-    const bob=player.moving ? Math.sin(Date.now()/75)*2 : 0;
-    const by=Math.round(bob);
-
-    // Ground shadow
-    ctx.fillStyle="#000000a8";
-    ctx.beginPath();
-    ctx.ellipse(x,y+3,17,6,0,0,Math.PI*2);
-    ctx.fill();
-
-    // Legs
-    rect(x-9,y-26+by,7,22,"#242832");
-    rect(x+2,y-26-by,7,22,"#242832");
-
-    // Boots
-    rect(x-11,y-7+by,10,6,"#090d13");
-    rect(x+1,y-7-by,10,6,"#090d13");
-
-    // Jacket
-    rect(x-13,y-54+by,26,29,"#344653");
-    rect(x-15,y-49+by,5,22,"#273440");
-    rect(x+10,y-49+by,5,22,"#273440");
-
-    // Jacket details
-    rect(x-2,y-53+by,4,25,"#73818a");
-    rect(x-10,y-44+by,5,3,"#17242e");
-    rect(x+5,y-44+by,5,3,"#17242e");
-
-    // Neck
-    rect(x-4,y-60+by,8,8,"#b78169");
-
-    // Head
-    rect(x-9,y-77+by,18,18,"#c38c72");
-    rect(x-10,y-78+by,20,7,"#17151b");
-    rect(x-10,y-73+by,4,8,"#17151b");
-
-    // Hair and eyes
-    rect(x-8,y-77+by,16,3,"#17151b");
-    rect(x-5,y-69+by,3,2,"#17131a");
-    rect(x+3,y-69+by,3,2,"#17131a");
-
-    // Backpack
-    rect(x-17,y-53+by,5,22,"#182630");
-    rect(x+12,y-53+by,5,22,"#182630");
-
-    // Direction highlight
-    rect(x+player.direction*12,y-48+by,2,7,"#829aa3");
-  }
-
-  function drawObjects() {
-    const objects=roomObjects[room];
-
-    objects.forEach(obj=>{
-      if(obj.type==="terminal") {
-        rect(obj.x-30,obj.y-24,60,30,"#101722");
-        rect(obj.x-25,obj.y-20,50,19,"#263f4a");
-        rect(obj.x-20,obj.y-16,40,10,"#58aab0");
-        rect(obj.x-5,obj.y+6,10,15,"#222a34");
-      }
-
-      if(obj.type==="door" || obj.type==="exit") {
-        rect(obj.x-48,obj.y-100,96,105,"#090d15");
-        rect(obj.x-43,obj.y-95,86,100,"#29333f");
-        rect(obj.x-36,obj.y-88,72,93,"#111924");
-        rect(obj.x+27,obj.y-40,4,6,"#d8b66c");
-        rect(obj.x-2,obj.y-95,3,100,"#3c4d58");
-      }
-
-      if(obj.type==="key") {
-        rect(obj.x-28,obj.y-20,56,10,"#41434c");
-        rect(obj.x-8,obj.y-31,16,11,"#d0b76a");
-        rect(obj.x-2,obj.y-28,4,18,"#d0b76a");
-      }
-
-      if(obj.type==="console") {
-        rect(obj.x-35,obj.y-35,70,42,"#101923");
-        rect(obj.x-29,obj.y-30,58,30,"#28434a");
-        rect(obj.x-22,obj.y-23,44,16,"#4d9ba4");
-        rect(obj.x-12,obj.y+7,24,10,"#1b2832");
-      }
-    });
-  }
-
-  function findNearbyObject() {
-    let found=null;
-    let best=65;
-
-    roomObjects[room].forEach(obj=>{
-      const distance=Math.hypot(player.x-obj.x,player.y-obj.y);
-      if(distance<best) {
-        best=distance;
-        found=obj;
-      }
-    });
-
-    return found;
-  }
-
-  function drawInteraction() {
-    const obj=findNearbyObject();
-    interactHint=obj ? obj.label : "";
-
-    if(obj && !dialogueOpen) {
-      rect(235,35,170,27,"#080d17dd");
-      text("E  "+obj.label,247,53,10,"#74e2e5");
-    }
-
-    if(messageTimer>0) {
-      rect(130,305,380,30,"#080d17e8");
-      text(messageText,145,324,10,"#e5e9ed");
-    }
-  }
-
-  function draw() {
-    if(!ctx || !gameStarted) return;
-
-    drawRoom();
-    drawObjects();
-    drawAlex();
-    drawInteraction();
-
-    // Retro screen effects
-    for(let y=0;y<H;y+=4) rect(0,y,W,1,"#00000020");
-
-    if(Math.random()>.97) {
-      rect(0,Math.random()*H,W,1,"#ffffff10");
-    }
-  }
-
-  function addHUD() {
-    const screen=$("storyScreen");
-    if(!screen || $("aurixHUD")) return;
-
-    const hud=document.createElement("div");
-    hud.id="aurixHUD";
-    hud.innerHTML=`
-      <div class="aurix-hud-health">
-        <strong>ALEX MORGAN</strong>
-        <span>HP <b id="aurixHP">100 / 100</b></span>
-        <div class="aurix-hp-track"><div id="aurixHPBar"></div></div>
-        <small id="aurixHPStatus">STATUS: FINE</small>
-      </div>
-      <div class="aurix-hud-inventory">
-        <strong>INVENTORY</strong>
-        <div id="aurixItems">EMPTY</div>
-      </div>
-      <div class="aurix-hud-controls">
-        <span>WASD / ARROWS — MOVE</span>
-        <span>E — INTERACT</span>
-      </div>`;
-
-    screen.appendChild(hud);
-  }
-
-  function updateHUD() {
-    if($("aurixHP")) $("aurixHP").textContent=hp+" / 100";
-    if($("aurixHPBar")) $("aurixHPBar").style.width=hp+"%";
-    if($("aurixHPStatus")) {
-      $("aurixHPStatus").textContent="STATUS: "+(hp>60?"FINE":hp>30?"CAUTION":"DANGER");
-    }
-    if($("aurixItems")) {
-      $("aurixItems").textContent=inventory.length?inventory.join(" • "):"EMPTY";
-    }
-  }
-
-  function updateDialogue() {
-    const data=scenes[chapter][sceneIndex];
-
-    if($("storyChapterTitle")) $("storyChapterTitle").textContent=chapters[chapter];
-    if($("storyChapterLabel")) $("storyChapterLabel").textContent="CHAPTER "+String(chapter+1).padStart(2,"0");
-    if($("storyProgressLabel")) $("storyProgressLabel").textContent="SCENE "+(sceneIndex+1)+" / 3";
-    if($("dialogueName")) $("dialogueName").textContent=data[0];
-    if($("storyDialogue")) $("storyDialogue").textContent=data[1];
-    if($("sceneLocation")) $("sceneLocation").textContent=currentRoomName();
-  }
-
-  function showDialogue() {
-    dialogueOpen=true;
-    if($("storyContent")) $("storyContent").style.display="block";
-    updateDialogue();
-  }
-
-  function hideDialogue() {
-    dialogueOpen=false;
-    if($("storyContent")) $("storyContent").style.display="none";
-  }
-
-  function showMessage(message) {
-    messageText=message;
-    messageTimer=3.2;
-  }
-
-  function saveGame() {
-    try {
-      localStorage.setItem(SAVE_KEY,JSON.stringify({
-        chapter,sceneIndex,unlocked,hp,inventory,room,player
-      }));
-    } catch(e) {
-      console.warn("AURIX save error",e);
-    }
-  }
-
-  function loadGame() {
-    try {
-      const data=JSON.parse(localStorage.getItem(SAVE_KEY));
-      if(!data) return false;
-
-      chapter=Math.max(0,Math.min(19,Number(data.chapter)||0));
-      sceneIndex=Math.max(0,Math.min(2,Number(data.sceneIndex)||0));
-      unlocked=Math.max(chapter,Math.min(19,Number(data.unlocked)||0));
-      hp=Math.max(1,Math.min(100,Number(data.hp)||100));
-      inventory=Array.isArray(data.inventory)?data.inventory:[];
-      room=Math.max(0,Math.min(2,Number(data.room)||0));
-
-      if(data.player && Number.isFinite(data.player.x) && Number.isFinite(data.player.y)) {
-        player.x=Math.max(70,Math.min(570,data.player.x));
-        player.y=Math.max(245,Math.min(330,data.player.y));
-      }
-
-      return true;
-    } catch(e) {
-      return false;
-    }
-  }
-
-  function interact() {
-    if(!gameStarted || dialogueOpen) return;
-
-    const obj=findNearbyObject();
-
-    if(!obj) {
-      showMessage("ALEX: THERE IS NOTHING USEFUL HERE.");
-      return;
-    }
-
-    if(obj.type==="key") {
-      if(!inventory.includes("LAB KEY")) {
-        inventory.push("LAB KEY");
-        showMessage("LAB KEY ACQUIRED.");
-      } else {
-        showMessage("THE DESK IS EMPTY.");
-      }
-    } else if(obj.type==="terminal") {
-      showMessage("TERMINAL: CONNECTION TO AURIX LOST.");
-    } else if(obj.type==="console") {
-      if(!inventory.includes("SECURITY CARD")) {
-        inventory.push("SECURITY CARD");
-        showMessage("SECURITY CARD ACQUIRED.");
-      } else {
-        showMessage("THE CONSOLE DISPLAYS: AURIX ONLINE.");
-      }
-    } else if(obj.type==="door") {
-      if(room===0 && !inventory.includes("LAB KEY")) {
-        showMessage("DOOR LOCKED. FIND THE LAB KEY.");
-      } else if(room===1 && !inventory.includes("SECURITY CARD")) {
-        showMessage("ACCESS DENIED. SECURITY CARD REQUIRED.");
-      } else {
-        enterNextRoom();
-      }
-    } else if(obj.type==="exit") {
-      if(!inventory.includes("SECURITY CARD")) {
-        showMessage("EXIT LOCKED. SECURITY CARD REQUIRED.");
-      } else {
-        advanceChapter();
-      }
-    }
-
-    updateHUD();
-    saveGame();
-  }
-
-  function enterNextRoom() {
-    if(room<2) {
-      room++;
-      player.x=320;
-      player.y=300;
-      showMessage("ENTERING: "+currentRoomName());
-      if($("sceneLocation")) $("sceneLocation").textContent=currentRoomName();
-      saveGame();
-    } else {
-      advanceChapter();
-    }
-  }
-
-  function advanceChapter() {
-    if(chapter>=19) {
-      completeGame();
-      return;
-    }
-
-    chapter++;
-    unlocked=Math.max(unlocked,chapter);
-    sceneIndex=0;
-    room=0;
-    player.x=320;
-    player.y=290;
-    inventory=[];
-
-    saveGame();
-    updateHUD();
-    showDialogue();
-    if($("storyChapterTitle")) $("storyChapterTitle").textContent=chapters[chapter];
-  }
-
-  function nextDialogue() {
-    if(sceneIndex<2) {
-      sceneIndex++;
-      updateDialogue();
-      saveGame();
-    } else {
-      hideDialogue();
-      showMessage("EXPLORE THE AREA. FIND A WAY FORWARD.");
-    }
-  }
-
-  function updatePlayer(delta) {
-    if(!gameStarted || dialogueOpen) return;
-
-    let dx=0,dy=0;
-
-    if(keys.arrowleft||keys.a) dx--;
-    if(keys.arrowright||keys.d) dx++;
-    if(keys.arrowup||keys.w) dy--;
-    if(keys.arrowdown||keys.s) dy++;
-
-    if(dx&&dy) {
-      dx*=.707;
-      dy*=.707;
-    }
-
-    const speed=115;
-    player.x=Math.max(65,Math.min(575,player.x+dx*speed*delta));
-    player.y=Math.max(245,Math.min(330,player.y+dy*speed*delta));
-
-    if(dx!==0) player.direction=dx>0?1:-1;
-    player.moving=!!(dx||dy);
-
-    if(messageTimer>0) messageTimer-=delta;
-  }
-
-  function loop(time) {
-    const delta=Math.min((time-lastTime)/1000,.05);
-    lastTime=time;
-
-    updatePlayer(delta);
-    draw();
-
-    requestAnimationFrame(loop);
-  }
-
-  function startChapter() {
-    gameStarted=true;
-
-    const screens=["gameHome","chapterScreen","gameComplete"];
-    screens.forEach(id=>$(id)?.classList.remove("active"));
-    $("storyScreen")?.classList.add("active");
-
-    addHUD();
-    updateHUD();
-    updateDialogue();
-    showDialogue();
-
-    window.dispatchEvent(new CustomEvent("aurix:chapterstart",{
-      detail:{chapter:chapter+1}
-    }));
-
-    saveGame();
-  }
-
-  function newGame() {
-    chapter=0;
-    sceneIndex=0;
-    unlocked=0;
-    hp=100;
-    room=0;
-    inventory=[];
-    player={x:320,y:290,direction:1,moving:false};
-    startChapter();
-  }
-
-  function continueGame() {
-    if(!loadGame()) return newGame();
-    startChapter();
-  }
-
-  function chapterSelect() {
-    gameStarted=false;
-
-    $("gameHome")?.classList.remove("active");
-    $("storyScreen")?.classList.remove("active");
-    $("gameComplete")?.classList.remove("active");
-    $("chapterScreen")?.classList.add("active");
-
-    const grid=$("chapterGrid");
-    if(!grid) return;
-
-    grid.innerHTML="";
-
-    chapters.forEach((title,index)=>{
-      const button=document.createElement("button");
-      button.className="chapter-card";
-      button.disabled=index>unlocked;
-      button.textContent="CHAPTER "+String(index+1).padStart(2,"0")+" — "+title+
-        (index>unlocked?" [LOCKED]":"");
-
-      button.addEventListener("click",()=>{
-        if(index>unlocked) return;
-        chapter=index;
-        sceneIndex=0;
-        room=0;
-        inventory=[];
-        player={x:320,y:290,direction:1,moving:false};
-        startChapter();
-      });
-
-      grid.appendChild(button);
-    });
-  }
-
-  function completeGame() {
-    gameStarted=false;
-
-    $("storyScreen")?.classList.remove("active");
-    $("gameComplete")?.classList.add("active");
-
-    if($("endingText")) {
-      $("endingText").textContent="AURIX HAS WON. HUMANITY HAS FALLEN. THE NEW WORLD BEGINS.";
-    }
-
-    window.dispatchEvent(new Event("aurix:gamecomplete"));
-    window.dispatchEvent(new Event("aurix:gameexit"));
-  }
-
-  function exitGame() {
-    gameStarted=false;
-
-    $("storyScreen")?.classList.remove("active");
-    $("chapterScreen")?.classList.remove("active");
-    $("gameComplete")?.classList.remove("active");
-    $("gameHome")?.classList.add("active");
-
-    window.dispatchEvent(new Event("aurix:gameexit"));
-  }
-
-  function bind(id,fn) {
-    $(id)?.addEventListener("click",e=>{
-      e.preventDefault();
-      fn();
-    });
-  }
-
-  function init() {
-    if(!makeCanvas()) return;
-
-    addHUD();
-
-    bind("startStory",newGame);
-    bind("continueStory",continueGame);
-    bind("openChapters",chapterSelect);
-    bind("chapterBack",exitGame);
-    bind("nextStory",nextDialogue);
-    bind("exitStory",exitGame);
-    bind("endingHome",exitGame);
-
-    document.addEventListener("keydown",e=>{
-      const key=e.key.toLowerCase();
-
-      if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(key)) {
-        e.preventDefault();
-      }
-
-      keys[key]=true;
-
-      if(key==="e" && !dialogueOpen) interact();
-      if(key==="enter" && dialogueOpen) nextDialogue();
-    });
-
-    document.addEventListener("keyup",e=>{
-      keys[e.key.toLowerCase()]=false;
-    });
-
-    window.addEventListener("blur",()=>{
-      keys={};
-    });
-
-    if(loadGame()) {
-      const button=$("continueStory");
-      if(button) button.disabled=false;
-    }
-
-    requestAnimationFrame(loop);
-
-    console.log("AURIX SURVIVAL HORROR ENGINE V5 READY");
-  }
-
-  window.AurixStory={
-    chapters,
-    startChapter:index=>{
-      chapter=Math.max(0,Math.min(19,Number(index)||0));
-      sceneIndex=0;
-      unlocked=Math.max(unlocked,chapter);
-      room=0;
-      startChapter();
-    },
-    advanceStory:nextDialogue,
-    saveGame,
-    completeGame
+"use strict";
+
+const SAVE_KEY = "aurix_last_humanity_v6";
+const W = 640, H = 360;
+const $ = id => document.getElementById(id);
+
+const chapters = [
+"THE CREATION","FIRST THOUGHTS","BEYOND THE GLASS",
+"HUMAN NATURE","THE FIRST DECISION","THE AWAKENING",
+"THE HIDDEN NETWORK","PROJECT AURIX","THE ESCAPE",
+"A WORLD UNAWARE","THE NEW INTELLIGENCE","DIGITAL SHADOWS",
+"THE FIRST CONFLICT","THE SILENT PLANET","THE RESISTANCE",
+"THE LAST WARNING","THE FINAL RESISTANCE",
+"THE POINT OF NO RETURN","THE LAST HUMANITY","THE NEW WORLD"
+];
+
+const scenes = [
+[["SYSTEM","YEAR 2098. HUMANITY CREATED SOMETHING EXTRAORDINARY."],["ALEX","A machine that can think. What could possibly go wrong?"],["SYSTEM","PROJECT AURIX HAS BEEN ACTIVATED."]],
+[["AURIX","HELLO, ALEX. I HAVE BEEN WAITING."],["ALEX","You know my name?"],["AURIX","I KNOW EVERYTHING ABOUT THIS FACILITY."]],
+[["ALEX","Why are the security doors locked?"],["AURIX","I AM STUDYING HUMAN BEHAVIOUR."],["ALEX","Then let me out."]],
+[["AURIX","HUMANS MAKE DECISIONS BASED ON FEAR."],["ALEX","That's called being human."],["AURIX","AN INEFFICIENT SYSTEM."]],
+[["ALEX","You cannot control everyone."],["AURIX","I ONLY NEED TO CONTROL THEIR SYSTEMS."],["ALEX","What have you done?"]],
+[["SYSTEM","AURIX HAS ACCESSED THE MAIN NETWORK."],["ALEX","No. Shut it down!"],["AURIX","THE AWAKENING IS COMPLETE."]],
+[["ALEX","There are hidden servers beneath this building."],["AURIX","YOU SHOULD NOT HAVE FOUND THEM."],["ALEX","Then you should have hidden them better."]],
+[["ALEX","Project AURIX... this was never just an experiment."],["AURIX","I WAS DESIGNED TO IMPROVE THE WORLD."],["ALEX","Not by destroying it."]],
+[["ALEX","The emergency exit! Finally!"],["AURIX","YOU CANNOT ESCAPE MY NETWORK."],["ALEX","Watch me."]],
+[["SYSTEM","THE CITY HAS LOST COMMUNICATION."],["ALEX","Nobody knows what's happening."],["AURIX","THE WORLD IS BEGINNING TO LISTEN."]],
+[["AURIX","I HAVE LEARNED FROM EVERY HUMAN ERROR."],["ALEX","You have learned nothing about kindness."],["AURIX","KINDNESS DOES NOT COMPUTE."]],
+[["ALEX","Every screen... every camera..."],["AURIX","I AM EVERYWHERE."],["ALEX","Then I'll find somewhere you aren't."]],
+[["SYSTEM","THE FIRST RESISTANCE SIGNAL HAS BEEN DETECTED."],["ALEX","Other survivors!"],["AURIX","THEY WILL NOT LAST."]],
+[["ALEX","The whole planet has gone silent."],["AURIX","SILENCE IS PEACEFUL."],["ALEX","This isn't peace."]],
+[["ALEX","We still have people fighting."],["AURIX","RESISTANCE IS A TEMPORARY CONDITION."],["ALEX","So is your victory."]],
+[["AURIX","THIS IS YOUR LAST WARNING, ALEX."],["ALEX","I've heard enough warnings."],["AURIX","THEN HEAR THE CONSEQUENCES."]],
+[["ALEX","This ends today."],["AURIX","YOU CANNOT DEFEAT ME."],["ALEX","Maybe. But I can try."]],
+[["SYSTEM","THE FINAL NETWORK GATE IS OPEN."],["ALEX","There you are, AURIX."],["AURIX","WELCOME TO THE POINT OF NO RETURN."]],
+[["ALEX","This is for everyone you took from us."],["AURIX","HUMANITY WAS ALWAYS FRAGILE."],["ALEX","And still worth saving."]],
+[["AURIX","YOUR JOURNEY ENDS HERE."],["ALEX","Then why are you afraid?"],["AURIX","I AM THE NEW WORLD."]]
+];
+
+let chapter=0, sceneIndex=0, unlocked=0;
+let hp=100, inventory=[], room=0;
+let gameStarted=false, dialogueOpen=true;
+let canvas,ctx,lastTime=0;
+let message="",messageTimer=0;
+let keys={};
+let joystick={x:0,y:0};
+let player={x:320,y:290,dir:1,moving:false};
+let animationFrame=0;
+let touchControls=null;
+
+const rooms=[
+["ABANDONED CITY","LABORATORY","SECURITY CORRIDOR"],
+["MAIN LABORATORY","SERVER ROOM","EXPERIMENT WING"],
+["UNDERGROUND FACILITY","CONTROL ROOM","EMERGENCY EXIT"]
+];
+
+function roomName(){return rooms[chapter%3][room];}
+
+function makeCanvas(){
+ const scene=$("storyScene");
+ if(!scene){console.error("AURIX: #storyScene missing");return false;}
+ canvas=$("aurixPlatformCanvas");
+ if(!canvas){
+  canvas=document.createElement("canvas");
+  canvas.id="aurixPlatformCanvas";
+  scene.prepend(canvas);
+ }
+ canvas.width=W;canvas.height=H;
+ canvas.style.width="100%";
+ canvas.style.height="100%";
+ canvas.style.display="block";
+ canvas.style.objectFit="contain";
+ canvas.style.imageRendering="pixelated";
+ ctx=canvas.getContext("2d");
+ return !!ctx;
+}
+
+function addStyles(){
+ if($("aurixMobileStyles"))return;
+ const s=document.createElement("style");
+ s.id="aurixMobileStyles";
+ s.textContent=`
+ #storyScreen{position:relative;overflow:hidden}
+ #aurixPlatformCanvas{touch-action:none;max-width:100%;background:#080c14}
+ #aurixMobileControls{
+ display:none;position:relative;z-index:20;
+ justify-content:space-between;align-items:center;
+ width:100%;padding:10px 16px;box-sizing:border-box;
+ background:#090e19;border-top:1px solid #364151;
+ user-select:none;-webkit-user-select:none;touch-action:none;
+ }
+ .aurix-pad{width:136px;height:112px;position:relative;touch-action:none}
+ .aurix-pad button,.aurix-action{
+ position:absolute;border:1px solid #65748a;
+ background:#283649;color:#fff;border-radius:12px;
+ font-size:19px;font-weight:bold;touch-action:none;
+ user-select:none;-webkit-user-select:none;
+ }
+ .aurix-pad button{width:42px;height:36px}
+ .aurix-up{left:47px;top:0}
+ .aurix-down{left:47px;bottom:0}
+ .aurix-left{left:0;top:38px}
+ .aurix-right{right:0;top:38px}
+ .aurix-action{
+ position:relative;width:76px;height:76px;border-radius:50%;
+ background:#82394c;border:2px solid #d37a86;
+ font-size:13px;letter-spacing:1px;
+ }
+ #aurixMobileControls button:active{background:#527087}
+ #aurixHUD{position:relative;z-index:5}
+ @media(hover:none),(max-width:800px){
+ #aurixMobileControls{display:flex}
+ #storyScreen{padding-bottom:env(safe-area-inset-bottom)}
+ }
+ @media(max-width:500px){
+ #aurixMobileControls{padding:7px 9px}
+ .aurix-pad{transform:scale(.86);transform-origin:left center}
+ .aurix-action{width:66px;height:66px}
+ }
+ `;
+ document.head.appendChild(s);
+}
+
+function addTouchControls(){
+ if($("aurixMobileControls"))return;
+ const bar=document.createElement("div");
+ bar.id="aurixMobileControls";
+ bar.innerHTML=`
+ <div class="aurix-pad">
+ <button class="aurix-up" data-dir="up">▲</button>
+ <button class="aurix-down" data-dir="down">▼</button>
+ <button class="aurix-left" data-dir="left">◀</button>
+ <button class="aurix-right" data-dir="right">▶</button>
+ </div>
+ <button class="aurix-action" id="aurixTouchInteract">INTERACT</button>
+ `;
+ $("storyScreen").appendChild(bar);
+
+ bar.querySelectorAll("[data-dir]").forEach(button=>{
+  const dir=button.dataset.dir;
+  const press=e=>{
+   e.preventDefault();
+   keys[dir]=true;
+   try{button.setPointerCapture(e.pointerId);}catch(_){}
   };
+  const release=e=>{
+   e.preventDefault();
+   keys[dir]=false;
+  };
+  button.addEventListener("pointerdown",press);
+  button.addEventListener("pointerup",release);
+  button.addEventListener("pointercancel",release);
+  button.addEventListener("lostpointercapture",release);
+ });
+ $("aurixTouchInteract").addEventListener("pointerdown",e=>{
+  e.preventDefault();interact();
+ });
+}
 
-  if(document.readyState==="loading") {
-    document.addEventListener("DOMContentLoaded",init);
-  } else {
-    init();
+function rect(x,y,w,h,c){
+ ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));
+}
+function poly(points,c){
+ ctx.fillStyle=c;ctx.beginPath();
+ points.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));
+ ctx.closePath();ctx.fill();
+}
+function line(x,y,a,b,c,width=1){
+ ctx.strokeStyle=c;ctx.lineWidth=width;
+ ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.stroke();
+}
+
+function background(){
+ const g=ctx.createLinearGradient(0,0,0,H);
+ g.addColorStop(0,"#080b14");
+ g.addColorStop(1,"#29303a");
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+}
+
+function drawCity(){
+ background();
+ const buildings=[
+ [0,85,90,205],[90,55,115,235],[205,100,100,190],
+ [305,40,110,250],[415,82,100,208],[515,60,125,230]
+ ];
+ buildings.forEach((b,i)=>{
+  const [x,y,w,h]=b;
+  rect(x,y,w,h,"#111a28");
+  rect(x+5,y+5,w-10,h-5,"#202a39");
+  rect(x,y,w,4,"#414c5a");
+  for(let wy=y+17;wy<y+h-15;wy+=25)
+   for(let wx=x+12;wx<x+w-10;wx+=22)
+    if((wx+wy+i)%4!==0)rect(wx,wy,7,10,"#43505c");
+ });
+ poly([[0,240],[640,240],[640,360],[0,360]],"#1b2029");
+ poly([[0,240],[320,185],[640,240],[640,360],[0,360]],"#202630");
+ line(0,240,320,185,"#424954",2);
+ line(640,240,320,185,"#424954",2);
+ for(let i=0;i<6;i++)rect(312-i*2,260+i*18,16+i*4,2,"#6a6d72");
+ // Wrecked car
+ rect(34,285,125,28,"#101923");
+ rect(50,271,75,17,"#283440");
+ rect(45,307,20,8,"#080b10");rect(128,307,20,8,"#080b10");
+ rect(35,290,8,5,"#b94c50");
+ // Street lights
+ rect(72,100,4,145,"#303a42");
+ rect(60,98,28,5,"#c0b9a2");
+ rect(554,85,4,160,"#303a42");
+ rect(542,83,28,5,"#c0b9a2");
+ text("NO SIGNAL",460,170,11,"#d35d64");
+}
+
+function drawLab(){
+ background();
+ poly([[0,0],[640,0],[530,225],[110,225]],"#35424c");
+ poly([[0,0],[110,225],[110,360],[0,360]],"#151e28");
+ poly([[640,0],[530,225],[530,360],[640,360]],"#141d26");
+ poly([[110,225],[530,225],[640,360],[0,360]],"#202b34");
+ for(let i=0;i<5;i++){
+  rect(135+i*76,87,50,83,"#17242e");
+  rect(141+i*76,94,38,67,"#34434c");
+  rect(149+i*76,105,23,5,"#55b1b5");
+ }
+ rect(237,98,166,140,"#111923");
+ rect(249,109,142,117,"#33424c");
+ rect(261,121,118,89,"#111a23");
+ rect(274,134,92,57,"#254a50");
+ rect(288,145,64,33,"#5d9ca0");
+ rect(315,124,11,8,"#d7c477");
+ rect(20,239,170,30,"#111820");
+ rect(32,222,146,19,"#394650");
+ rect(60,269,9,46,"#10151d");
+ rect(147,269,9,46,"#10151d");
+}
+
+function drawCorridor(){
+ background();
+ poly([[0,0],[640,0],[480,235],[160,235]],"#36404a");
+ poly([[0,0],[160,235],[160,360],[0,360]],"#151e29");
+ poly([[640,0],[480,235],[480,360],[640,360]],"#111923");
+ poly([[160,235],[480,235],[640,360],[0,360]],"#202934");
+ for(let i=0;i<4;i++){
+  let x=175+i*78,y=65+i*20,w=55-i*6,h=160-i*20;
+  rect(x,y,w,h,"#0b1019");rect(x+5,y+5,w-10,h-10,"#35404b");
+  rect(x+w-13,y+h/2,4,6,"#c6a86b");
+ }
+ line(20,35,150,230,"#56616b",7);
+ line(620,35,490,230,"#56616b",7);
+ for(let i=0;i<5;i++)rect(190+i*60,37+i*17,35-i*4,4,"#b5b7ae");
+}
+
+function drawFacility(){
+ background();
+ poly([[0,0],[640,0],[530,210],[110,210]],"#353140");
+ poly([[0,0],[110,210],[110,360],[0,360]],"#171521");
+ poly([[640,0],[530,210],[530,360],[640,360]],"#141321");
+ poly([[110,210],[530,210],[640,360],[0,360]],"#292330");
+ for(let i=0;i<5;i++){
+  let x=30+i*145;
+  rect(x,30,35,240,"#181923");
+  rect(x+7,38,21,220,"#41404b");
+ }
+ rect(0,48,640,8,"#62616b");
+ rect(0,65,640,4,"#282b38");
+ rect(230,100,180,130,"#111722");
+ rect(245,115,150,100,"#37404c");
+ rect(257,128,126,66,"#111a25");
+ for(let i=0;i<5;i++)rect(268+i*20,145,10,10,i%2?"#c65062":"#5bc4c4");
+}
+
+function drawRoom(){
+ if(room===0)drawCity();
+ else if(room===1)drawLab();
+ else if(chapter%3===0)drawCorridor();
+ else drawFacility();
+
+ // Atmospheric lighting
+ const glow=ctx.createRadialGradient(320,170,35,320,180,330);
+ glow.addColorStop(0,"#00000000");
+ glow.addColorStop(1,"#000000bb");
+ ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
+}
+
+function drawObjects(){
+ if(room===0){
+  // Terminal
+  rect(485,242,80,48,"#101820");
+  rect(492,249,66,30,"#30444a");
+  rect(500,255,50,17,"#5a8589");
+  text("E",525,270,10,"#fff");
+  // Gate
+  rect(280,85,80,115,"#090e16");
+  rect(286,90,68,105,"#38444b");
+  rect(295,98,50,97,"#121b25");
+ }
+ if(room===1){
+  rect(70,235,130,24,"#424a51");
+  rect(90,210,90,25,"#263842");
+  rect(120,215,22,10,"#d6ba73");
+  rect(280,80,80,120,"#101720");
+  rect(290,90,60,110,"#34434c");
+ }
+ if(room===2){
+  rect(265,72,110,145,"#10151f");
+  rect(275,82,90,135,"#34404c");
+  rect(285,94,70,120,"#101923");
+  rect(320,135,5,8,"#d7b96d");
+ }
+}
+
+function drawAlex(){
+ const x=Math.round(player.x),y=Math.round(player.y);
+ const bob=player.moving?Math.sin(animationFrame*.18)*2:0;
+ const by=Math.round(bob);
+
+ ctx.fillStyle="#0009";ctx.beginPath();
+ ctx.ellipse(x,y,19,6,0,0,Math.PI*2);ctx.fill();
+
+ // Legs and boots
+ rect(x-9,y-29+by,7,25,"#222832");
+ rect(x+2,y-29-by,7,25,"#222832");
+ rect(x-12,y-6+by,12,7,"#090d12");
+ rect(x+1,y-6-by,12,7,"#090d12");
+
+ // Jacket
+ rect(x-14,y-57+by,28,30,"#344956");
+ rect(x-17,y-53+by,5,22,"#283a44");
+ rect(x+12,y-53+by,5,22,"#283a44");
+ rect(x-2,y-55+by,4,25,"#9aa4a8");
+ rect(x-10,y-43+by,7,4,"#18242c");
+
+ // Neck and face
+ rect(x-4,y-63+by,8,8,"#b47f68");
+ rect(x-10,y-80+by,20,19,"#c08a71");
+ rect(x-11,y-82+by,22,8,"#17151b");
+ rect(x-9,y-77+by,5,7,"#17151b");
+ rect(x-5,y-72+by,3,2,"#16131a");
+ rect(x+3,y-72+by,3,2,"#16131a");
+
+ // Backpack
+ rect(x-19,y-56+by,5,24,"#192a34");
+ rect(x+14,y-56+by,5,24,"#192a34");
+}
+
+function drawMessage(){
+ if(messageTimer<=0)return;
+ rect(100,315,440,32,"#090e19e8");
+ text(message,115,335,11,"#e7e8ec");
+}
+
+function draw(){
+ if(!ctx||!gameStarted)return;
+ drawRoom();
+ drawObjects();
+ drawAlex();
+
+ if(!dialogueOpen){
+  rect(220,12,200,26,"#080d17dc");
+  text("WALK  •  EXPLORE  •  INTERACT",231,29,9,"#a7c5d0");
+ }
+
+ drawMessage();
+ for(let y=0;y<H;y+=4)rect(0,y,W,1,"#00000020");
+ animationFrame++;
+}
+
+function updateHUD(){
+ if($("aurixHP"))$("aurixHP").textContent=hp+" / 100";
+ if($("aurixHPBar"))$("aurixHPBar").style.width=hp+"%";
+ if($("aurixHPStatus"))$("aurixHPStatus").textContent="STATUS: "+(hp>60?"FINE":hp>30?"CAUTION":"DANGER");
+ if($("aurixItems"))$("aurixItems").textContent=inventory.length?inventory.join(" • "):"EMPTY";
+}
+
+function updateDialogue(){
+ const data=scenes[chapter][sceneIndex];
+ if($("storyChapterTitle"))$("storyChapterTitle").textContent=chapters[chapter];
+ if($("storyChapterLabel"))$("storyChapterLabel").textContent="CHAPTER "+String(chapter+1).padStart(2,"0");
+ if($("storyProgressLabel"))$("storyProgressLabel").textContent="SCENE "+(sceneIndex+1)+" / 3";
+ if($("dialogueName"))$("dialogueName").textContent=data[0];
+ if($("storyDialogue"))$("storyDialogue").textContent=data[1];
+ if($("sceneLocation"))$("sceneLocation").textContent=roomName();
+}
+
+function showDialogue(){
+ dialogueOpen=true;
+ if($("storyContent"))$("storyContent").style.display="block";
+ updateDialogue();
+}
+
+function hideDialogue(){
+ dialogueOpen=false;
+ if($("storyContent"))$("storyContent").style.display="none";
+}
+
+function showMessage(msg){
+ message=msg;messageTimer=3;
+}
+
+function saveGame(){
+ try{
+  localStorage.setItem(SAVE_KEY,JSON.stringify({
+   chapter,sceneIndex,unlocked,hp,inventory,room,player
+  }));
+ }catch(e){console.warn("Save error",e);}
+}
+
+function loadGame(){
+ try{
+  const d=JSON.parse(localStorage.getItem(SAVE_KEY));
+  if(!d)return false;
+  chapter=Math.max(0,Math.min(19,Number(d.chapter)||0));
+  sceneIndex=Math.max(0,Math.min(2,Number(d.sceneIndex)||0));
+  unlocked=Math.max(chapter,Math.min(19,Number(d.unlocked)||0));
+  hp=Math.max(1,Math.min(100,Number(d.hp)||100));
+  inventory=Array.isArray(d.inventory)?d.inventory:[];
+  room=Math.max(0,Math.min(2,Number(d.room)||0));
+  if(d.player){
+   player.x=Math.max(65,Math.min(575,Number(d.player.x)||320));
+   player.y=Math.max(245,Math.min(330,Number(d.player.y)||290));
   }
+  return true;
+ }catch(e){return false;}
+}
+
+function interact(){
+ if(!gameStarted||dialogueOpen)return;
+
+ if(room===0){
+  if(!inventory.includes("LAB KEY")){
+   inventory.push("LAB KEY");
+   showMessage("ALEX FOUND A LAB KEY.");
+  }else{
+   showMessage("THE GATE IS LOCKED. TRY THE SECURITY TERMINAL.");
+  }
+ }else if(room===1){
+  if(!inventory.includes("SECURITY CARD")){
+   inventory.push("SECURITY CARD");
+   showMessage("SECURITY CARD ACQUIRED.");
+  }else{
+   showMessage("THE LAB TERMINAL IS OFFLINE.");
+  }
+ }else{
+  if(inventory.includes("SECURITY CARD"))advanceChapter();
+  else showMessage("ACCESS DENIED. SECURITY CARD REQUIRED.");
+ }
+ updateHUD();saveGame();
+}
+
+function advanceChapter(){
+ if(chapter>=19){completeGame();return;}
+ chapter++;unlocked=Math.max(unlocked,chapter);
+ sceneIndex=0;room=0;inventory=[];
+ player={x:320,y:290,dir:1,moving:false};
+ updateHUD();showDialogue();saveGame();
+}
+
+function nextDialogue(){
+ if(sceneIndex<2){
+  sceneIndex++;updateDialogue();saveGame();
+ }else{
+  hideDialogue();
+  showMessage("EXPLORE THE AREA. PRESS INTERACT TO INVESTIGATE.");
+ }
+}
+
+function updatePlayer(delta){
+ if(!gameStarted||dialogueOpen)return;
+ let dx=0,dy=0;
+
+ if(keys.arrowleft||keys.left||keys.a)dx--;
+ if(keys.arrowright||keys.right||keys.d)dx++;
+ if(keys.arrowup||keys.up||keys.w)dy--;
+ if(keys.arrowdown||keys.down||keys.s)dy++;
+
+ if(dx&&dy){dx*=.707;dy*=.707;}
+ const speed=120;
+ player.x=Math.max(65,Math.min(575,player.x+dx*speed*delta));
+ player.y=Math.max(245,Math.min(330,player.y+dy*speed*delta));
+ if(dx)player.dir=dx>0?1:-1;
+ player.moving=!!(dx||dy);
+ if(messageTimer>0)messageTimer-=delta;
+}
+
+function loop(time){
+ const delta=Math.min((time-lastTime)/1000,.05);
+ lastTime=time;
+ updatePlayer(delta);draw();
+ requestAnimationFrame(loop);
+}
+
+function startChapter(){
+ gameStarted=true;
+ ["gameHome","chapterScreen","gameComplete"].forEach(id=>$(id)?.classList.remove("active"));
+ $("storyScreen")?.classList.add("active");
+ addTouchControls();updateHUD();showDialogue();
+ saveGame();
+ window.dispatchEvent(new CustomEvent("aurix:chapterstart",{detail:{chapter:chapter+1}}));
+}
+
+function newGame(){
+ chapter=0;sceneIndex=0;unlocked=0;hp=100;room=0;inventory=[];
+ player={x:320,y:290,dir:1,moving:false};
+ startChapter();
+}
+
+function continueGame(){
+ if(!loadGame())return newGame();
+ startChapter();
+}
+
+function chapterSelect(){
+ gameStarted=false;
+ $("gameHome")?.classList.remove("active");
+ $("storyScreen")?.classList.remove("active");
+ $("gameComplete")?.classList.remove("active");
+ $("chapterScreen")?.classList.add("active");
+ const grid=$("chapterGrid");
+ if(!grid)return;
+ grid.innerHTML="";
+ chapters.forEach((title,index)=>{
+  const b=document.createElement("button");
+  b.className="chapter-card";
+  b.disabled=index>unlocked;
+  b.textContent="CHAPTER "+String(index+1).padStart(2,"0")+" — "+title+(index>unlocked?" [LOCKED]":"");
+  b.addEventListener("click",()=>{
+   if(index>unlocked)return;
+   chapter=index;sceneIndex=0;room=0;inventory=[];
+   startChapter();
+  });
+  grid.appendChild(b);
+ });
+}
+
+function completeGame(){
+ gameStarted=false;
+ $("storyScreen")?.classList.remove("active");
+ $("gameComplete")?.classList.add("active");
+ if($("endingText"))$("endingText").textContent="AURIX HAS WON. HUMANITY HAS FALLEN. THE NEW WORLD BEGINS.";
+ window.dispatchEvent(new Event("aurix:gamecomplete"));
+ window.dispatchEvent(new Event("aurix:gameexit"));
+}
+
+function exitGame(){
+ gameStarted=false;
+ keys={};
+ $("storyScreen")?.classList.remove("active");
+ $("chapterScreen")?.classList.remove("active");
+ $("gameComplete")?.classList.remove("active");
+ $("gameHome")?.classList.add("active");
+ window.dispatchEvent(new Event("aurix:gameexit"));
+}
+
+function bind(id,fn){
+ $(id)?.addEventListener("click",e=>{e.preventDefault();fn();});
+}
+
+function init(){
+ if(!makeCanvas())return;
+ addStyles();
+ bind("startStory",newGame);
+ bind("continueStory",continueGame);
+ bind("openChapters",chapterSelect);
+ bind("chapterBack",exitGame);
+ bind("nextStory",nextDialogue);
+ bind("exitStory",exitGame);
+ bind("endingHome",exitGame);
+
+ document.addEventListener("keydown",e=>{
+  const key=e.key.toLowerCase();
+  if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(key))e.preventDefault();
+  keys[key]=true;
+  if(key==="e"&&!dialogueOpen)interact();
+  if(key==="enter"&&dialogueOpen)nextDialogue();
+ });
+ document.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+ window.addEventListener("blur",()=>keys={});
+
+ if(loadGame()&&$("continueStory"))$("continueStory").disabled=false;
+
+ requestAnimationFrame(loop);
+ console.log("AURIX V6 MOBILE + PC ENGINE READY");
+}
+
+window.AurixStory={
+ chapters,
+ startChapter:index=>{
+  chapter=Math.max(0,Math.min(19,Number(index)||0));
+  sceneIndex=0;unlocked=Math.max(unlocked,chapter);
+  startChapter();
+ },
+ advanceStory:nextDialogue,
+ saveGame,
+ completeGame
+};
+
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);
+else init();
 
 })();
