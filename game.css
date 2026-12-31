@@ -1,31 +1,26 @@
-```css
 /* =========================================================
    AURIX: THE LAST HUMANITY
-   RETRO 16-BIT STORY ADVENTURE
-   COMPLETE GAME STYLESHEET
+   90s RETRO HORROR GAME — MATCHED TO YOUR INDEX.HTML
 ========================================================= */
 
-:root {
-  --game-bg: #080b18;
-  --game-panel: #11172a;
-  --game-panel-light: #19223b;
-  --game-border: #303b5c;
-  --game-text: #f4f5ff;
-  --game-muted: #9ba6c5;
-  --game-cyan: #62e7ff;
-  --game-purple: #a78bfa;
-  --game-gold: #ffd166;
-  --game-red: #ff647c;
-}
-
 .aurix-game {
-  width: 100%;
-  min-height: 100%;
-  color: var(--game-text);
-  font-family: "Space Grotesk", "DM Sans", sans-serif;
-  background: var(--game-bg);
-  overflow: hidden;
+  --bg: #080a14;
+  --panel: #111729;
+  --border: #35405b;
+  --cyan: #68e8ef;
+  --purple: #a78bfa;
+  --red: #f34e65;
+  --gold: #f6d27b;
+  --white: #f0f1fa;
+  --muted: #9ca7bf;
+
   position: relative;
+  width: 100%;
+  min-height: 650px;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--white);
+  font-family: "Space Grotesk", monospace;
 }
 
 .aurix-game * {
@@ -35,8 +30,7 @@
 .game-screen {
   display: none;
   width: 100%;
-  min-height: 680px;
-  flex-direction: column;
+  min-height: 650px;
   position: relative;
   overflow: hidden;
 }
@@ -45,42 +39,47 @@
   display: flex;
 }
 
-/* =========================================================
-   HOME SCREEN
-========================================================= */
+/* ================= TITLE SCREEN ================= */
 
 #gameHome {
-  min-height: 680px;
+  min-height: 650px;
   justify-content: center;
   align-items: center;
-  padding: 55px 24px;
   text-align: center;
+  padding: 35px 20px;
   background:
-    radial-gradient(ellipse at 50% 35%, #1c2850 0%, transparent 55%),
-    linear-gradient(180deg, #0b1021, #080b18);
+    radial-gradient(ellipse at 50% 50%, #1a2444 0%, transparent 55%),
+    linear-gradient(#080b18, #090d19);
 }
 
-.game-home-content {
+.game-hero {
   width: min(100%, 760px);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
+  gap: 22px;
+}
+
+.game-overline {
+  color: var(--cyan);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 5px;
 }
 
 .game-logo {
-  width: 90px;
-  height: 90px;
+  width: 100px;
+  height: 100px;
   display: grid;
   place-items: center;
-  border: 3px solid var(--game-cyan);
-  background: #101b35;
-  color: var(--game-cyan);
-  box-shadow: 0 0 25px #62e7ff40;
-  font-size: 55px;
-  font-weight: 900;
   position: relative;
-  animation: logoFloat 3s ease-in-out infinite;
+  background: #101a30;
+  border: 3px solid var(--cyan);
+  box-shadow: 0 0 35px #68e8ef30;
+  color: var(--cyan);
+  font-size: 65px;
+  font-weight: 900;
+  animation: aurixLogo 3s ease-in-out infinite;
 }
 
 .game-logo span {
@@ -89,128 +88,121 @@
 
 .game-logo small {
   position: absolute;
-  top: calc(100% + 13px);
-  width: 220px;
-  color: var(--game-muted);
+  top: 115px;
+  width: 240px;
+  color: var(--muted);
   font-size: 9px;
   letter-spacing: 4px;
-  font-weight: 700;
 }
 
-@keyframes logoFloat {
+@keyframes aurixLogo {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-7px); }
 }
 
-.game-main-title {
-  margin: 40px 0 0;
-  font-size: clamp(34px, 7vw, 68px);
-  line-height: 1.05;
-  font-weight: 900;
-  letter-spacing: -3px;
-  text-shadow: 4px 4px 0 #28345a;
-}
-
-.game-main-title span {
-  color: var(--game-cyan);
-}
-
-.game-subtitle {
-  max-width: 540px;
-  color: var(--game-muted);
+.game-tagline {
+  margin: 25px 0 0;
+  color: #c1c9df;
   font-size: 14px;
-  line-height: 1.8;
+  line-height: 2;
 }
 
-.game-edition {
-  color: var(--game-gold);
-  font-size: 10px;
-  letter-spacing: 4px;
-  font-weight: 800;
-}
-
-.game-menu {
-  width: min(100%, 320px);
+.game-home-actions {
+  width: min(100%, 310px);
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-top: 20px;
+  gap: 11px;
+  margin-top: 5px;
 }
 
-.game-button {
-  min-height: 52px;
-  padding: 14px 22px;
-  border: 2px solid var(--game-cyan);
-  background: var(--game-cyan);
-  color: #07101e;
+.game-primary,
+.game-secondary,
+.game-back {
+  min-height: 46px;
+  padding: 12px 18px;
+  border: 2px solid var(--cyan);
+  background: var(--cyan);
+  color: #07101b;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 900;
-  letter-spacing: 1px;
+  letter-spacing: 1.5px;
   cursor: pointer;
-  transition: transform .15s ease, background .15s ease;
+  transition: .18s ease;
 }
 
-.game-button:hover {
-  transform: translateY(-3px);
-  background: #a1f2ff;
+.game-primary:hover {
+  background: #b4faff;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 20px #68e8ef35;
 }
 
-.game-button.secondary {
-  color: var(--game-text);
-  background: #17213b;
-  border-color: var(--game-border);
+.game-secondary,
+.game-back {
+  border-color: var(--border);
+  background: #151d31;
+  color: var(--white);
 }
 
-.game-button.secondary:hover {
-  background: #253253;
-  border-color: var(--game-purple);
+.game-secondary:hover,
+.game-back:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
+  transform: translateY(-2px);
 }
 
-.game-button:disabled {
-  opacity: .4;
-  cursor: not-allowed;
-  transform: none;
-}
-
-.game-footer {
-  margin-top: 35px;
-  color: #697797;
-  font-size: 10px;
+.game-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 15px;
+  color: #76829f;
+  font-size: 9px;
   letter-spacing: 2px;
 }
 
-/* =========================================================
-   CHAPTER SELECT
-========================================================= */
+.game-controls-hint {
+  color: #8d99b4;
+  font-size: 10px;
+  line-height: 1.8;
+}
+
+/* ================= CHAPTER SELECT ================= */
 
 #chapterScreen {
-  padding: 35px clamp(16px, 5vw, 65px);
+  padding: 30px clamp(14px, 4vw, 45px);
+  flex-direction: column;
   background:
-    radial-gradient(ellipse at top, #1b2547, transparent 65%),
-    var(--game-bg);
+    radial-gradient(ellipse at top, #202b4c, transparent 65%),
+    var(--bg);
 }
 
 .game-section-heading {
-  margin: 0 0 8px;
-  color: var(--game-cyan);
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 4px;
-}
-
-.chapter-heading {
   margin-bottom: 25px;
 }
 
-.chapter-heading h2 {
-  margin: 8px 0;
-  font-size: clamp(27px, 5vw, 42px);
+.game-section-heading > span {
+  display: block;
+  margin-top: 25px;
+  color: var(--cyan);
+  font-size: 10px;
+  letter-spacing: 4px;
 }
 
-.chapter-heading p {
-  color: var(--game-muted);
-  font-size: 13px;
+.game-section-heading h2 {
+  margin: 10px 0;
+  font-size: clamp(25px, 5vw, 38px);
+}
+
+.game-section-heading p {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.game-back {
+  min-height: 36px;
+  padding: 8px 14px;
 }
 
 .chapter-grid {
@@ -218,150 +210,117 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   width: 100%;
-  max-width: 1050px;
-  margin: 0 auto;
 }
 
 .chapter-card {
-  min-height: 92px;
+  min-height: 78px;
   display: flex;
   align-items: center;
-  gap: 15px;
-  padding: 15px;
-  border: 1px solid var(--game-border);
-  background: #11182b;
-  color: var(--game-text);
+  gap: 13px;
+  padding: 13px;
+  border: 1px solid var(--border);
+  background: #121a2d;
+  color: var(--white);
   text-align: left;
   cursor: pointer;
   transition: .2s ease;
 }
 
 .chapter-card:hover:not(:disabled) {
-  border-color: var(--game-cyan);
-  background: #192642;
+  border-color: var(--cyan);
+  background: #1c2943;
   transform: translateY(-2px);
 }
 
 .chapter-card:disabled {
-  opacity: .45;
+  opacity: .4;
   cursor: not-allowed;
 }
 
 .chapter-number {
-  min-width: 42px;
-  height: 42px;
+  min-width: 38px;
+  height: 38px;
   display: grid;
   place-items: center;
-  background: #202c4b;
-  color: var(--game-cyan);
-  font-size: 13px;
+  background: #25304a;
+  color: var(--cyan);
+  font-size: 12px;
   font-weight: 900;
 }
 
 .chapter-info {
-  min-width: 0;
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
 .chapter-info strong {
-  font-size: 12px;
-  line-height: 1.4;
+  font-size: 11px;
 }
 
 .chapter-info small {
-  color: var(--game-muted);
-  font-size: 10px;
+  color: var(--muted);
+  font-size: 9px;
 }
 
 .chapter-lock {
-  color: var(--game-muted);
-  font-size: 17px;
+  color: var(--muted);
 }
 
-.chapter-back {
-  align-self: flex-start;
-  margin-top: 25px;
-}
-
-/* =========================================================
-   STORY SCREEN
-========================================================= */
+/* ================= GAMEPLAY SCREEN ================= */
 
 #storyScreen {
-  min-height: 680px;
-  background: #080b18;
+  min-height: 650px;
+  flex-direction: column;
+  background: #080a14;
 }
 
 .story-topbar {
-  min-height: 58px;
+  min-height: 48px;
   display: flex;
-  align-items: center;
   justify-content: space-between;
+  align-items: center;
   gap: 12px;
-  padding: 10px 18px;
-  border-bottom: 1px solid #27314d;
-  background: #0e1426;
+  padding: 8px 15px;
+  border-bottom: 1px solid #303a54;
+  background: #101729;
   z-index: 5;
 }
 
-.story-topbar-left,
-.story-topbar-right {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.story-chapter-label {
-  color: var(--game-cyan);
+#storyChapterLabel {
+  color: var(--cyan);
   font-size: 10px;
   font-weight: 900;
   letter-spacing: 2px;
 }
 
-.story-progress-label {
-  color: var(--game-muted);
+#storyProgressLabel {
+  color: var(--muted);
   font-size: 10px;
 }
 
-.story-small-button {
-  min-height: 34px;
-  padding: 7px 12px;
-  border: 1px solid var(--game-border);
-  background: #17213b;
-  color: var(--game-text);
-  font-family: inherit;
-  font-size: 10px;
-  font-weight: 800;
-  cursor: pointer;
+.story-topbar .game-secondary {
+  min-height: 32px;
+  padding: 6px 10px;
+  font-size: 9px;
 }
-
-.story-small-button:hover {
-  border-color: var(--game-cyan);
-  color: var(--game-cyan);
-}
-
-/* =========================================================
-   GAME WORLD / CANVAS
-========================================================= */
 
 .story-scene {
   width: 100%;
-  height: clamp(260px, 48vw, 510px);
-  min-height: 260px;
+  height: clamp(300px, 55vw, 560px);
+  min-height: 300px;
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  background: #111a35;
-  border-bottom: 3px solid #27314d;
+  background: #080b18;
+  border-bottom: 2px solid #303a54;
 }
 
 #aurixPlatformCanvas {
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: 1;
   display: block;
   width: 100%;
   height: 100%;
@@ -371,257 +330,155 @@
 
 .scene-location {
   position: absolute;
-  z-index: 2;
-  top: 14px;
-  left: 15px;
-  padding: 8px 12px;
-  border: 1px solid #ffffff35;
-  background: #080b18d9;
-  color: var(--game-cyan);
-  font-size: 10px;
+  top: 13px;
+  left: 13px;
+  z-index: 3;
+  padding: 7px 11px;
+  border: 1px solid #68e8ef55;
+  background: #080b18dd;
+  color: var(--cyan);
+  font-size: 9px;
   font-weight: 900;
   letter-spacing: 2px;
   pointer-events: none;
 }
 
-/* =========================================================
-   DIALOGUE AREA
-========================================================= */
+/* Dialogue is hidden by the gameplay engine.
+   It can be shown later for character conversations. */
 
 .story-content {
-  width: 100%;
-  max-width: 1050px;
-  margin: 0 auto;
-  padding: 22px clamp(15px, 4vw, 35px) 28px;
-  display: flex;
-  flex-direction: column;
-  gap: 13px;
+  position: relative;
+  z-index: 4;
+  padding: 16px;
+  background: #101729;
 }
 
 .story-chapter-title {
-  margin: 0;
-  color: var(--game-gold);
-  font-size: clamp(19px, 3vw, 27px);
-  font-weight: 900;
-}
-
-.story-dialogue-box {
-  padding: 17px 19px;
-  border: 1px solid #354365;
-  background: linear-gradient(135deg, #151e36, #101629);
-  box-shadow: 5px 5px 0 #050711;
+  color: var(--gold);
+  font-size: 20px;
 }
 
 .story-dialogue-name {
-  margin-bottom: 10px;
-  color: var(--game-cyan);
+  color: var(--cyan);
   font-size: 11px;
   font-weight: 900;
-  letter-spacing: 2px;
-  text-transform: uppercase;
 }
 
 .story-dialogue {
-  min-height: 45px;
-  margin: 0;
-  color: #e7eaff;
-  font-size: 13px;
+  color: #dce4f5;
+  font-size: 12px;
   line-height: 1.8;
 }
 
 .story-actions {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
   gap: 10px;
 }
 
-.story-actions .game-button {
-  min-width: 130px;
-  min-height: 42px;
-  padding: 10px 15px;
-  font-size: 11px;
-}
-
-/* =========================================================
-   ENDING SCREEN
-========================================================= */
+/* ================= ENDING ================= */
 
 #gameComplete {
-  min-height: 680px;
+  min-height: 650px;
   justify-content: center;
   align-items: center;
-  padding: 35px 20px;
+  padding: 30px 20px;
   text-align: center;
   background:
-    radial-gradient(ellipse at center, #252044, transparent 60%),
-    #080b18;
+    radial-gradient(ellipse at center, #30203b, transparent 60%),
+    #080a14;
 }
 
 .ending-content {
-  width: min(100%, 650px);
+  width: min(100%, 600px);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 18px;
+  gap: 20px;
 }
 
 .ending-symbol {
-  width: 100px;
-  height: 100px;
+  width: 90px;
+  height: 90px;
   display: grid;
   place-items: center;
-  border: 2px solid var(--game-red);
-  color: var(--game-red);
+  border: 2px solid var(--red);
+  color: var(--red);
   font-size: 48px;
   font-weight: 900;
-  box-shadow: 0 0 35px #ff647c35;
+  box-shadow: 0 0 30px #f34e6530;
 }
 
 .ending-content h2 {
   margin: 0;
-  color: var(--game-text);
-  font-size: clamp(30px, 6vw, 52px);
+  font-size: clamp(28px, 5vw, 45px);
 }
 
 .ending-content p {
-  max-width: 520px;
-  color: var(--game-muted);
-  font-size: 14px;
+  max-width: 500px;
+  color: var(--muted);
+  font-size: 13px;
   line-height: 1.9;
 }
 
-.ending-content .game-button {
-  min-width: 190px;
-}
-
-/* =========================================================
-   FULLSCREEN
-========================================================= */
+/* ================= FULLSCREEN ================= */
 
 #storyScreen:fullscreen {
   width: 100%;
   height: 100%;
   min-height: 0;
-  background: var(--game-bg);
+  background: #080a14;
 }
 
 #storyScreen:fullscreen .story-scene {
   flex: 1;
-  min-height: 0;
   height: auto;
+  min-height: 0;
 }
 
-#storyScreen:fullscreen .story-content {
-  flex-shrink: 0;
-}
-
-/* =========================================================
-   CONTROLS / PIXEL DETAILS
-========================================================= */
-
-.game-controls-hint {
-  color: var(--game-muted);
-  font-size: 10px;
-  line-height: 1.8;
-  text-align: center;
-}
-
-.game-controls-hint strong {
-  color: var(--game-cyan);
-}
-
-.pixel-divider {
-  width: 100%;
-  height: 3px;
-  background: repeating-linear-gradient(
-    90deg,
-    var(--game-cyan) 0 12px,
-    transparent 12px 18px
-  );
-  opacity: .45;
-}
-
-/* =========================================================
-   RESPONSIVE
-========================================================= */
+/* ================= RESPONSIVE ================= */
 
 @media (max-width: 650px) {
+  .aurix-game,
   .game-screen {
     min-height: 600px;
   }
 
   #gameHome {
     min-height: 600px;
-    padding: 35px 18px;
   }
 
-  .game-main-title {
-    letter-spacing: -1.5px;
+  .game-meta {
+    gap: 10px;
+    font-size: 8px;
   }
 
   .chapter-grid {
     grid-template-columns: 1fr;
   }
 
-  #chapterScreen {
-    padding: 25px 14px;
-  }
-
   .story-topbar {
-    padding: 8px 10px;
-  }
-
-  .story-topbar-left,
-  .story-topbar-right {
-    gap: 7px;
-  }
-
-  .story-chapter-label,
-  .story-progress-label {
-    font-size: 9px;
-  }
-
-  .story-small-button {
-    padding: 6px 8px;
-    font-size: 9px;
-  }
-
-  .story-scene {
-    height: 280px;
-  }
-
-  .story-content {
-    padding: 16px 12px 22px;
-  }
-
-  .story-dialogue-box {
-    padding: 13px;
-  }
-
-  .story-dialogue {
-    font-size: 12px;
-  }
-
-  .story-actions {
     flex-wrap: wrap;
   }
 
-  .story-actions .game-button {
-    flex: 1;
+  .story-scene {
+    height: 330px;
   }
 }
 
 @media (max-width: 390px) {
-  .chapter-card {
-    padding: 11px;
+  .game-logo {
+    width: 82px;
+    height: 82px;
   }
 
-  .chapter-info strong {
-    font-size: 11px;
+  .game-tagline {
+    font-size: 12px;
   }
 
-  .story-topbar {
-    flex-wrap: wrap;
+  .game-primary,
+  .game-secondary {
+    font-size: 10px;
   }
 }
 ```
