@@ -1,0 +1,621 @@
+/* =====================================================
+   AURIX: THE LAST HUMANITY
+   Dedicated 2D Story Game Design
+   ===================================================== */
+
+.aurix-game {
+  --game-bg: #080b18;
+  --game-panel: #11172a;
+  --game-text: #f4f5ff;
+  --game-muted: #9ba5c5;
+  --game-cyan: #62e7ff;
+  --game-purple: #a78bfa;
+
+  width: 100%;
+  min-height: 100%;
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  color: var(--game-text);
+  background: var(--game-bg);
+  font-family: "DM Sans", sans-serif;
+}
+
+.game-page {
+  padding: 0 !important;
+  background: var(--game-bg);
+}
+
+.game-screen {
+  display: none;
+  min-height: 100%;
+  width: 100%;
+  position: relative;
+  animation: gameFadeIn .45s ease both;
+}
+
+.game-screen.active {
+  display: flex;
+  flex-direction: column;
+}
+
+@keyframes gameFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* GAME HOME */
+
+#gameHome {
+  min-height: 680px;
+  justify-content: center;
+  align-items: center;
+  padding: 55px 20px;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 50% 35%, rgba(76, 75, 180, .22), transparent 48%),
+    radial-gradient(ellipse at 15% 85%, rgba(27, 145, 194, .13), transparent 40%),
+    linear-gradient(145deg, #080b18, #11142b 55%, #090d1b);
+}
+
+#gameHome::before,
+#gameHome::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+}
+
+#gameHome::before {
+  inset: 0;
+  opacity: .23;
+  background-image:
+    radial-gradient(#b8d8ff 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(to bottom, black, transparent);
+}
+
+#gameHome::after {
+  width: 420px;
+  height: 420px;
+  border: 1px solid rgba(98, 231, 255, .09);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 45px rgba(98, 231, 255, .025),
+    0 0 0 90px rgba(98, 231, 255, .018);
+}
+
+.game-hero {
+  width: min(100%, 760px);
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+
+.game-overline {
+  color: var(--game-cyan);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  margin-bottom: 30px;
+}
+
+.game-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  font-family: "Space Grotesk", sans-serif;
+}
+
+.game-logo > span {
+  font-size: clamp(65px, 13vw, 130px);
+  line-height: .95;
+  font-weight: 700;
+  letter-spacing: -8px;
+  color: #f8fbff;
+  text-shadow:
+    0 0 15px rgba(98, 231, 255, .35),
+    0 0 55px rgba(98, 231, 255, .15);
+}
+
+.game-logo small {
+  font-size: clamp(12px, 2vw, 18px);
+  font-weight: 700;
+  letter-spacing: clamp(4px, 1vw, 10px);
+  color: var(--game-cyan);
+}
+
+.game-tagline {
+  color: #b7bfdc;
+  font-size: 16px;
+  line-height: 1.9;
+  margin: 32px 0;
+}
+
+.game-home-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  width: min(100%, 310px);
+  margin: 0 auto;
+}
+
+.game-primary,
+.game-secondary {
+  width: 100%;
+  min-height: 49px;
+  padding: 13px 22px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  transition: transform .2s ease, background .2s ease,
+              border-color .2s ease, box-shadow .2s ease;
+}
+
+.game-primary {
+  color: #06121c;
+  border: 1px solid var(--game-cyan);
+  background: var(--game-cyan);
+  box-shadow: 0 0 24px rgba(98, 231, 255, .15);
+}
+
+.game-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 30px rgba(98, 231, 255, .25);
+}
+
+.game-secondary {
+  color: #dce7ff;
+  border: 1px solid rgba(174, 190, 255, .22);
+  background: rgba(255, 255, 255, .045);
+}
+
+.game-secondary:hover {
+  border-color: var(--game-cyan);
+  background: rgba(98, 231, 255, .08);
+  transform: translateY(-2px);
+}
+
+.game-meta {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  margin-top: 48px;
+  color: #7885a9;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+/* CHAPTER SELECT */
+
+#chapterScreen {
+  padding: 35px clamp(18px, 5vw, 65px) 55px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(85, 84, 175, .17), transparent 50%),
+    #090d1b;
+}
+
+.game-section-heading {
+  max-width: 1000px;
+  width: 100%;
+  margin: 0 auto 30px;
+}
+
+.game-back {
+  border: 0;
+  background: transparent;
+  color: var(--game-cyan);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  padding: 10px 0;
+}
+
+.game-section-heading > span {
+  display: block;
+  color: var(--game-purple);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  margin-top: 25px;
+}
+
+.game-section-heading h2 {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: clamp(35px, 6vw, 58px);
+  letter-spacing: -2px;
+  margin: 8px 0;
+}
+
+.game-section-heading p {
+  color: var(--game-muted);
+  font-size: 14px;
+}
+
+.chapter-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.chapter-card {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 18px;
+  text-align: left;
+  color: var(--game-text);
+  background: linear-gradient(135deg, #151c32, #101629);
+  border: 1px solid rgba(158, 178, 255, .13);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.chapter-card:hover:not(:disabled) {
+  transform: translateY(-3px);
+  border-color: rgba(98, 231, 255, .6);
+  background: #17213a;
+}
+
+.chapter-card:disabled {
+  opacity: .42;
+  cursor: not-allowed;
+}
+
+.chapter-number {
+  min-width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(98, 231, 255, .3);
+  border-radius: 8px;
+  color: var(--game-cyan);
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 700;
+}
+
+.chapter-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.chapter-info strong {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+
+.chapter-info small {
+  display: block;
+  color: var(--game-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.chapter-lock {
+  color: #7c86a6;
+  font-size: 16px;
+}
+
+/* STORY SCREEN */
+
+#storyScreen {
+  background: #080b16;
+}
+
+.story-topbar {
+  min-height: 58px;
+  padding: 0 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  background: #0d1222;
+  border-bottom: 1px solid rgba(160, 180, 255, .12);
+}
+
+.story-topbar > span {
+  color: #a9b5d5;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.story-scene {
+  position: relative;
+  min-height: 330px;
+  height: clamp(330px, 48vw, 520px);
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(59, 114, 166, .25), transparent 40%),
+    linear-gradient(#111b35 0%, #17223a 58%, #101528 100%);
+}
+
+.scene-atmosphere {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: .4;
+  background-image:
+    radial-gradient(#c7e7ff 1px, transparent 1px);
+  background-size: 38px 38px;
+  animation: atmosphereDrift 30s linear infinite;
+}
+
+@keyframes atmosphereDrift {
+  to { background-position: 38px 38px; }
+}
+
+.scene-building {
+  position: absolute;
+  left: 50%;
+  bottom: 35px;
+  width: min(55%, 410px);
+  height: 240px;
+  transform: translateX(-50%);
+  border: 2px solid rgba(110, 185, 225, .25);
+  border-bottom: 0;
+  border-radius: 50% 50% 0 0;
+  background: linear-gradient(145deg, #182b48, #10182c);
+  box-shadow: 0 0 60px rgba(65, 157, 207, .1);
+}
+
+.scene-light {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  width: 4px;
+  height: 70%;
+  transform: translateX(-50%);
+  background: linear-gradient(transparent, #64e8ff, transparent);
+  box-shadow: 0 0 25px #62e7ff;
+}
+
+.scene-core {
+  position: absolute;
+  top: 32%;
+  left: 50%;
+  width: 66px;
+  height: 66px;
+  display: grid;
+  place-items: center;
+  transform: translateX(-50%);
+  color: #06121c;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 27px;
+  font-weight: 700;
+  border: 2px solid #a5f4ff;
+  border-radius: 50%;
+  background: var(--game-cyan);
+  box-shadow:
+    0 0 20px rgba(98, 231, 255, .8),
+    0 0 70px rgba(98, 231, 255, .35);
+  animation: corePulse 3s ease-in-out infinite;
+}
+
+@keyframes corePulse {
+  50% {
+    box-shadow:
+      0 0 35px rgba(98, 231, 255, .9),
+      0 0 90px rgba(98, 231, 255, .45);
+  }
+}
+
+.scene-floor {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 38px;
+  background: linear-gradient(#18243a, #080b16);
+  border-top: 1px solid rgba(98, 231, 255, .18);
+}
+
+.scene-character {
+  position: absolute;
+  bottom: 36px;
+  left: 22%;
+  width: 42px;
+  height: 95px;
+  filter: drop-shadow(0 0 12px rgba(98, 231, 255, .25));
+}
+
+.character-head {
+  position: absolute;
+  top: 0;
+  left: 8px;
+  width: 27px;
+  height: 27px;
+  border-radius: 8px 8px 11px 11px;
+  border: 2px solid #8eefff;
+  background: linear-gradient(135deg, #354c70, #101b32);
+}
+
+.character-body {
+  position: absolute;
+  top: 29px;
+  left: 4px;
+  width: 35px;
+  height: 49px;
+  border: 2px solid #7395c3;
+  border-radius: 8px 8px 5px 5px;
+  background: linear-gradient(135deg, #263b5d, #10192b);
+}
+
+.character-eye {
+  position: absolute;
+  top: 11px;
+  left: 17px;
+  width: 9px;
+  height: 4px;
+  border-radius: 5px;
+  background: var(--game-cyan);
+  box-shadow: 0 0 8px var(--game-cyan);
+}
+
+.scene-location {
+  position: absolute;
+  top: 20px;
+  left: 22px;
+  color: #9db6d9;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.story-content {
+  width: min(100% - 36px, 800px);
+  margin: 0 auto;
+  padding: 25px 0 40px;
+}
+
+.story-chapter-title {
+  color: var(--game-cyan);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-bottom: 20px;
+}
+
+.story-dialogue-name {
+  color: var(--game-purple);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+
+.story-dialogue {
+  min-height: 75px;
+  color: #e0e6f7;
+  font-size: 15px;
+  line-height: 1.9;
+  white-space: pre-wrap;
+}
+
+.story-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+.story-actions .game-primary {
+  width: auto;
+  min-width: 155px;
+}
+
+/* ENDING */
+
+#gameComplete {
+  min-height: 570px;
+  padding: 40px 20px;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at center, rgba(85, 75, 190, .25), transparent 55%),
+    #090d1b;
+}
+
+.ending-content {
+  width: min(100%, 600px);
+}
+
+.ending-symbol {
+  font-size: 75px;
+  color: var(--game-cyan);
+  text-shadow: 0 0 35px rgba(98, 231, 255, .5);
+  margin-bottom: 25px;
+}
+
+.ending-content h2 {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: clamp(30px, 6vw, 52px);
+  letter-spacing: -1px;
+}
+
+.ending-content p {
+  color: var(--game-muted);
+  line-height: 1.8;
+  margin: 20px 0 30px;
+}
+
+.ending-content .game-primary {
+  max-width: 290px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 650px) {
+  #gameHome {
+    min-height: 600px;
+  }
+
+  .game-logo > span {
+    letter-spacing: -4px;
+  }
+
+  .game-meta {
+    gap: 12px;
+    font-size: 8px;
+  }
+
+  .chapter-grid {
+    grid-template-columns: 1fr;
+  }
+
+  #chapterScreen {
+    padding: 25px 16px 40px;
+  }
+
+  .chapter-card {
+    padding: 14px;
+  }
+
+  .story-scene {
+    height: 350px;
+  }
+
+  .scene-building {
+    width: 75%;
+  }
+
+  .story-dialogue {
+    font-size: 14px;
+  }
+
+  .story-topbar {
+    padding: 0 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurix-game *,
+  .aurix-game *::before,
+  .aurix-game *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
