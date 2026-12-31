@@ -1,11 +1,18 @@
 /* ============================================================
    AURIX: THE LAST HUMANITY
-   90s RETRO PIXEL HORROR PLATFORMER
-   PLATFORM ENGINE V3
+   RETRO PLATFORM ENGINE V4
 ============================================================ */
 
 (() => {
   "use strict";
+
+  const screen = document.getElementById("storyScreen");
+  const scene = document.getElementById("storyScene");
+
+  if (!screen || !scene) {
+    console.error("AURIX: Missing story screen or scene.");
+    return;
+  }
 
   const canvas = document.createElement("canvas");
   canvas.id = "aurixPlatformCanvas";
@@ -15,21 +22,12 @@
   const ctx = canvas.getContext("2d");
   ctx.imageSmoothingEnabled = false;
 
-  const screen = document.getElementById("storyScreen");
-  const scene = document.getElementById("storyScene");
-
-  if (!screen || !scene) {
-    console.error("AURIX: Game elements not found.");
-    return;
-  }
-
-  const oldCanvas = scene.querySelector("#aurixPlatformCanvas");
-  if (oldCanvas) oldCanvas.remove();
-
+  scene.style.position = "relative";
+  scene.style.overflow = "hidden";
   scene.appendChild(canvas);
 
-  const storyContent = screen.querySelector(".story-content");
-  if (storyContent) storyContent.style.display = "none";
+  const content = screen.querySelector(".story-content");
+  if (content) content.style.display = "none";
 
   const W = 640;
   const H = 360;
@@ -37,269 +35,270 @@
   const FLOOR = 306;
 
   let running = false;
-  let animation = 0;
-  let lastTime = 0;
-  let camera = 0;
+  let raf = 0;
+  let last = 0;
   let chapter = 1;
+  let camera = 0;
   let gameOver = false;
-  let levelComplete = false;
+  let cleared = false;
   let message = "";
-  let messageTimer = 0;
-  let attackTimer = 0;
-  let invincibleTimer = 0;
-  let shake = 0;
-  let interactPressed = false;
+  let messageTime = 0;
+  let attackTime = 0;
+  let invulnerable = 0;
+  let interactLock = false;
 
-  const keys = Object.create(null);
+  const keys = {};
 
   const player = {
-    x: 70,
+    x: 65,
     y: 250,
     w: 22,
     h: 42,
     vx: 0,
     vy: 0,
-    speed: 2.5,
-    jump: -8.5,
     hp: 100,
     facing: 1,
     grounded: false,
-    attacking: false,
     frame: 0
   };
 
-  let platforms = [];
   let enemies = [];
-  let decorations = [];
   let batteries = [];
-  let collected = 0;
+  let platforms = [];
 
-  const themes = [
-    {
-      name: "ABANDONED CITY",
-      sky: "#11152e",
-      far: "#202744",
-      near: "#151c35",
-      ground: "#252b43",
-      light: "#63d9ed",
-      danger: "#f04e68"
-    },
-    {
-      name: "RESEARCH FACILITY",
-      sky: "#101b24",
-      far: "#1b343b",
-      near: "#13272d",
-      ground: "#263c40",
-      light: "#7ce9d3",
-      danger: "#ff6b63"
-    },
-    {
-      name: "UNDERGROUND",
-      sky: "#100f20",
-      far: "#29203c",
-      near: "#1a142c",
-      ground: "#30233d",
-      light: "#c28aff",
-      danger: "#ff496d"
-    },
-    {
-      name: "THE DEAD NETWORK",
-      sky: "#080e1b",
-      far: "#172b42",
-      near: "#102034",
-      ground: "#1c3040",
-      light: "#5be6ff",
-      danger: "#ff405b"
-    }
+  const palette = [
+    { sky: "#10152c", far: "#202944", ground: "#29324a", light: "#68e7ff" },
+    { sky: "#101d24", far: "#1d3840", ground: "#2c4145", light: "#70e8c9" },
+    { sky: "#170f27", far: "#332345", ground: "#392a48", light: "#ce8bff" },
+    { sky: "#080e1b", far: "#172a43", ground: "#1c3040", light: "#61dfff" }
   ];
 
-  let theme = themes[0];
-
-  const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+  let colors = palette[0];
 
   function audio(name) {
-    if (window.RetroAudio) {
-      window.RetroAudio.play(name);
-    }
+    if (window.RetroAudio) window.RetroAudio.play(name);
   }
 
-  function showMessage(value, duration = 180) {
+  function rect(x, y, w, h, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(Math.floor(x), Math.floor(y), w, h);
+  }
+
+  function write(value, x, y, size, color) {
+    ctx.fillStyle = color;
+    ctx.font = "bold " + size + "px monospace";
+    ctx.fillText(value, x, y);
+  }
+
+  function say(value, duration = 180) {
     message = value;
-    messageTimer = duration;
+    messageTime = duration;
   }
 
-  function resetPlayer() {
-    player.x = 70;
+  function createLevel() {
+    colors = palette[(chapter - 1) % palette.length];
+
+    platforms = [
+      { x: 0, y: FLOOR, w: WORLD, h: 80 },
+      { x: 350, y: 250, w: 100, h: 12 },
+      { x: 650, y: 220, w: 110, h: 12 },
+      { x: 950, y: 250, w: 110, h: 12 },
+      { x: 1300, y: 215, w: 110, h: 12 },
+      { x: 1630, y: 250, w: 120, h: 12 },
+      { x: 1980, y: 220, w: 110, h: 12 },
+      { x: 2300, y: 250, w: 120, h: 12 },
+      { x: 2650, y: 215, w: 120, h: 12 }
+    ];
+
+    enemies = [];
+
+    for (let i = 0; i < 9; i++) {
+      enemies.push({
+        x: 420 + i * 310,
+        y: FLOOR - 30,
+        w: 24,
+        h: 30,
+        hp: 2,
+        alive: true,
+        direction: i % 2 ? -1 : 1,
+        speed: 0.55 + (chapter % 3) * 0.1
+      });
+    }
+
+    batteries = [550, 920, 1350, 1780, 2240, 2730].map(x => ({
+      x,
+      y: FLOOR - 24,
+      taken: false
+    }));
+
+    player.x = 65;
     player.y = 250;
     player.vx = 0;
     player.vy = 0;
     player.hp = 100;
     player.facing = 1;
     player.grounded = false;
-    player.attacking = false;
     player.frame = 0;
 
     camera = 0;
-    attackTimer = 0;
-    invincibleTimer = 0;
+    attackTime = 0;
+    invulnerable = 0;
     gameOver = false;
-    levelComplete = false;
+    cleared = false;
   }
 
-  function createLevel() {
-    theme = themes[(chapter - 1) % themes.length];
+  function damage(amount) {
+    if (invulnerable > 0 || gameOver) return;
 
-    platforms = [
-      { x: 0, y: FLOOR, w: WORLD, h: 80 },
-      { x: 330, y: 250, w: 100, h: 14 },
-      { x: 570, y: 220, w: 110, h: 14 },
-      { x: 900, y: 255, w: 120, h: 14 },
-      { x: 1190, y: 220, w: 100, h: 14 },
-      { x: 1500, y: 250, w: 120, h: 14 },
-      { x: 1800, y: 215, w: 120, h: 14 },
-      { x: 2120, y: 250, w: 130, h: 14 },
-      { x: 2450, y: 220, w: 130, h: 14 },
-      { x: 2780, y: 250, w: 120, h: 14 }
-    ];
+    player.hp -= amount;
+    invulnerable = 65;
+    audio("hit");
 
-    enemies = [];
+    if (player.hp <= 0) {
+      player.hp = 0;
+      gameOver = true;
+      say("ALEX HAS FALLEN.", 999999);
+    }
+  }
 
-    const enemyPositions = [
-      470, 760, 1080, 1370, 1680,
-      1980, 2290, 2600, 2910
-    ];
+  function attack() {
+    if (attackTime > 0 || gameOver || cleared) return;
 
-    enemyPositions.forEach((x, i) => {
-      enemies.push({
-        x: x,
-        y: FLOOR - 30,
-        w: 24,
-        h: 30,
-        hp: 2,
-        speed: 0.5 + (chapter % 3) * 0.12,
-        direction: i % 2 ? -1 : 1,
-        alive: true,
-        alert: false
-      });
-    });
+    attackTime = 14;
+    audio("attack");
 
-    batteries = [420, 850, 1260, 1740, 2210, 2700].map(x => ({
-      x: x,
-      y: FLOOR - 25,
-      taken: false
-    }));
+    const left = player.facing === 1
+      ? player.x + player.w
+      : player.x - 35;
 
-    decorations = [];
+    for (const enemy of enemies) {
+      if (!enemy.alive) continue;
 
-    for (let x = 0; x < WORLD; x += 85) {
-      decorations.push({
-        x: x,
-        type: Math.floor(Math.random() * 5),
-        height: 35 + Math.random() * 100
-      });
+      const close =
+        left < enemy.x + enemy.w &&
+        left + 35 > enemy.x &&
+        Math.abs(player.y - enemy.y) < 35;
+
+      if (close) {
+        enemy.hp--;
+
+        if (enemy.hp <= 0) {
+          enemy.alive = false;
+          audio("enemy");
+          say("ROBOT DESTROYED.");
+        } else {
+          audio("hit");
+        }
+      }
+    }
+  }
+
+  function nextLevel() {
+    if (!cleared) return;
+
+    if (chapter >= 20) {
+      if (window.AurixStory) {
+        window.AurixStory.completeGame();
+      }
+      return;
     }
 
-    collected = 0;
-    resetPlayer();
+    chapter++;
+
+    if (window.AurixStory) {
+      window.AurixStory.startChapter(chapter - 1);
+    } else {
+      createLevel();
+    }
+
+    say("CHAPTER " + chapter);
   }
 
-  // ----------------------------------------------------------
-  // INPUT
-  // ----------------------------------------------------------
+  function interact() {
+    if (gameOver) return;
+
+    if (cleared) {
+      nextLevel();
+      return;
+    }
+
+    if (player.x >= WORLD - 150) {
+      cleared = true;
+      say("AREA CLEARED - PRESS E", 999999);
+      audio("confirm");
+      return;
+    }
+
+    say("ALEX: I NEED TO FIND A WAY FORWARD.");
+    audio("talk");
+  }
 
   function keyDown(e) {
-    const key = e.key.toLowerCase();
+    const k = e.key.toLowerCase();
 
-    if (["arrowleft", "arrowright", "arrowup", " "].includes(key)) {
+    if (["arrowleft", "arrowright", "arrowup", " "].includes(k)) {
       e.preventDefault();
     }
 
-    keys[key] = true;
+    keys[k] = true;
 
     if (!running) return;
 
     if (
-      (key === " " || key === "w" || key === "arrowup") &&
-      player.grounded && !gameOver && !levelComplete
+      (k === " " || k === "w" || k === "arrowup") &&
+      player.grounded && !gameOver && !cleared
     ) {
-      player.vy = player.jump;
+      player.vy = -8.5;
       player.grounded = false;
       audio("jump");
     }
 
-    if (
-      (key === "x" || key === "j") &&
-      !gameOver && !levelComplete && attackTimer <= 0
-    ) {
-      attackTimer = 14;
-      player.attacking = true;
-      audio("attack");
-    }
+    if (k === "x" || k === "j") attack();
 
-    if (key === "e" && !interactPressed) {
-      interactPressed = true;
+    if (k === "e" && !interactLock) {
+      interactLock = true;
       interact();
     }
 
-    if (key === "r" && gameOver) {
+    if (k === "r" && gameOver) {
       createLevel();
-      showMessage("TRY AGAIN, ALEX.");
+      say("TRY AGAIN, ALEX.");
     }
   }
 
   function keyUp(e) {
-    const key = e.key.toLowerCase();
-    keys[key] = false;
+    const k = e.key.toLowerCase();
+    keys[k] = false;
 
-    if (key === "e") interactPressed = false;
+    if (k === "e") interactLock = false;
   }
 
   window.addEventListener("keydown", keyDown);
   window.addEventListener("keyup", keyUp);
 
-  function interact() {
-    if (gameOver) return;
-
-    if (levelComplete) {
-      nextLevel();
-      return;
-    }
-
-    if (player.x >= WORLD - 160) {
-      finishLevel();
-      return;
-    }
-
-    showMessage("ALEX: THERE IS SOMETHING WRONG HERE...");
-    audio("talk");
-  }
-
-  // ----------------------------------------------------------
-  // GAME UPDATE
-  // ----------------------------------------------------------
-
   function update(dt) {
-    if (!running || gameOver || levelComplete) return;
+    if (!running || gameOver || cleared) return;
 
     const step = Math.min(dt / 16.67, 2);
 
-    if (keys["arrowright"] || keys["d"]) {
-      player.vx = player.speed;
+    if (keys.d || keys.arrowright) {
+      player.vx = 2.6;
       player.facing = 1;
-    } else if (keys["arrowleft"] || keys["a"]) {
-      player.vx = -player.speed;
+    } else if (keys.a || keys.arrowleft) {
+      player.vx = -2.6;
       player.facing = -1;
     } else {
-      player.vx *= 0.7;
+      player.vx *= 0.75;
     }
 
-    player.x += player.vx * step;
-    player.x = clamp(player.x, 0, WORLD - player.w);
+    player.x = Math.max(
+      0,
+      Math.min(WORLD - player.w, player.x + player.vx * step)
+    );
 
-    player.vy += 0.42 * step;
-    player.vy = Math.min(player.vy, 10);
+    const oldBottom = player.y + player.h;
 
-    const previousBottom = player.y + player.h;
+    player.vy = Math.min(10, player.vy + 0.42 * step);
     player.y += player.vy * step;
     player.grounded = false;
 
@@ -308,19 +307,20 @@
         player.x + player.w > p.x &&
         player.x < p.x + p.w;
 
-      const crossedTop =
-        previousBottom <= p.y &&
-        player.y + player.h >= p.y;
-
-      if (horizontal && crossedTop && player.vy >= 0) {
+      if (
+        horizontal &&
+        oldBottom <= p.y &&
+        player.y + player.h >= p.y &&
+        player.vy >= 0
+      ) {
         player.y = p.y - player.h;
         player.vy = 0;
         player.grounded = true;
       }
     }
 
-    if (player.y > H + 100) {
-      damagePlayer(20);
+    if (player.y > H + 80) {
+      damage(20);
       player.y = 180;
       player.vy = 0;
     }
@@ -331,366 +331,215 @@
       const distance = player.x - enemy.x;
 
       if (Math.abs(distance) < 190) {
-        enemy.alert = true;
         enemy.direction = distance > 0 ? 1 : -1;
-      }
-
-      if (enemy.alert) {
         enemy.x += enemy.direction * enemy.speed * step;
       }
 
-      enemy.x = clamp(enemy.x, 0, WORLD - enemy.w);
-
       if (
         Math.abs(distance) < 28 &&
-        player.y + player.h > enemy.y + 5
+        player.y + player.h > enemy.y &&
+        invulnerable <= 0
       ) {
-        if (invincibleTimer <= 0) {
-          damagePlayer(12);
-          player.vx = distance > 0 ? -4 : 4;
-          player.vy = -3;
-        }
-      }
-
-      if (attackTimer > 0) {
-        const attackX = player.facing === 1
-          ? player.x + player.w
-          : player.x - 35;
-
-        if (
-          attackX < enemy.x + enemy.w &&
-          attackX + 35 > enemy.x &&
-          player.y < enemy.y + enemy.h &&
-          player.y + player.h > enemy.y
-        ) {
-          enemy.hp--;
-
-          if (enemy.hp <= 0) {
-            enemy.alive = false;
-            audio("enemy");
-            showMessage("ROBOT DESTROYED.");
-          } else {
-            audio("hit");
-          }
-        }
+        damage(12);
+        player.vy = -3;
       }
     }
 
     for (const battery of batteries) {
       if (battery.taken) continue;
 
-      const dx = Math.abs(player.x - battery.x);
-      const dy = Math.abs(player.y - battery.y);
-
-      if (dx < 25 && dy < 40) {
+      if (
+        Math.abs(player.x - battery.x) < 25 &&
+        Math.abs(player.y - battery.y) < 40
+      ) {
         battery.taken = true;
         player.hp = Math.min(100, player.hp + 20);
-        collected++;
         audio("confirm");
-        showMessage("ENERGY FOUND +20 HEALTH");
+        say("ENERGY FOUND +20 HP");
       }
     }
 
-    if (attackTimer > 0) attackTimer -= step;
-    else player.attacking = false;
-
-    if (invincibleTimer > 0) invincibleTimer -= step;
-    if (messageTimer > 0) messageTimer -= step;
-    if (shake > 0) shake -= step;
+    if (attackTime > 0) attackTime -= step;
+    if (invulnerable > 0) invulnerable -= step;
+    if (messageTime > 0) messageTime -= step;
 
     player.frame += Math.abs(player.vx) * 0.1 * step;
 
-    camera = clamp(player.x - W * 0.38, 0, WORLD - W);
+    camera = Math.max(0, Math.min(WORLD - W, player.x - 240));
 
-    if (player.x >= WORLD - 90) {
-      finishLevel();
+    if (player.x >= WORLD - 80) {
+      cleared = true;
+      say("AREA CLEARED - PRESS E", 999999);
     }
-  }
-
-  function damagePlayer(amount) {
-    if (invincibleTimer > 0 || gameOver) return;
-
-    player.hp -= amount;
-    invincibleTimer = 65;
-    shake = 8;
-    audio("hit");
-
-    if (player.hp <= 0) {
-      player.hp = 0;
-      gameOver = true;
-      showMessage("ALEX HAS FALLEN.");
-    }
-  }
-
-  function finishLevel() {
-    if (levelComplete) return;
-
-    levelComplete = true;
-    showMessage("AREA CLEARED. PRESS E TO CONTINUE.", 999999);
-    audio("confirm");
-  }
-
-  function nextLevel() {
-    if (!levelComplete) return;
-
-    if (chapter >= 20) {
-      if (window.AurixStory &&
-          typeof window.AurixStory.completeGame === "function") {
-        window.AurixStory.completeGame();
-      } else {
-        showMessage("AURIX HAS WON. HUMANITY IS LOST.", 999999);
-      }
-      return;
-    }
-
-    chapter++;
-
-    if (window.AurixStory &&
-        typeof window.AurixStory.startChapter === "function") {
-      window.AurixStory.startChapter(chapter - 1);
-    } else {
-      createLevel();
-    }
-
-    showMessage("CHAPTER " + String(chapter).padStart(2, "0"));
-  }
-
-  // ----------------------------------------------------------
-  // PIXEL DRAWING
-  // ----------------------------------------------------------
-
-  function rect(x, y, w, h, color) {
-    ctx.fillStyle = color;
-    ctx.fillRect(Math.floor(x), Math.floor(y), w, h);
-  }
-
-  function text(str, x, y, size, color) {
-    ctx.fillStyle = color;
-    ctx.font = "bold " + size + "px monospace";
-    ctx.fillText(str, x, y);
   }
 
   function drawBackground() {
-    rect(0, 0, W, H, theme.sky);
+    rect(0, 0, W, H, colors.sky);
 
-    for (let i = 0; i < 65; i++) {
-      const x = (i * 97 - camera * 0.15) % W;
-      const y = 15 + (i * 43) % 155;
-      rect((x + W) % W, y, 1, 1, "#7787ad");
+    for (let i = 0; i < 70; i++) {
+      const x = (i * 97 - camera * 0.15 + W * 5) % W;
+      const y = (i * 43) % 165;
+      rect(x, y, 2, 2, "#7b8bab");
     }
 
-    for (let i = 0; i < 24; i++) {
+    for (let i = 0; i < 25; i++) {
       const x = i * 115 - (camera * 0.28) % 115;
-      const h = 100 + (i * 37) % 100;
+      const height = 90 + (i * 37) % 100;
 
-      rect(x, FLOOR - h, 80, h, theme.far);
-      rect(x + 5, FLOOR - h + 8, 70, 3, "#34405e");
+      rect(x, FLOOR - height, 80, height, colors.far);
 
-      for (let wy = FLOOR - h + 20; wy < FLOOR - 10; wy += 19) {
-        for (let wx = x + 12; wx < x + 75; wx += 18) {
-          if ((wx + wy + i) % 3 !== 0) {
-            rect(wx, wy, 5, 8, theme.light);
-          }
+      for (let wy = FLOOR - height + 18; wy < FLOOR - 10; wy += 22) {
+        for (let wx = x + 12; wx < x + 75; wx += 20) {
+          rect(wx, wy, 5, 8, colors.light);
         }
       }
     }
 
-    for (let i = 0; i < 15; i++) {
-      const x = i * 150 - (camera * 0.55) % 150;
-      const h = 50 + (i * 29) % 75;
-      rect(x, FLOOR - h, 100, h, theme.near);
-      rect(x + 10, FLOOR - h + 10, 5, 6, "#44506d");
-      rect(x + 28, FLOOR - h + 10, 5, 6, "#44506d");
-    }
-
-    rect(0, FLOOR, W, H - FLOOR, theme.ground);
-    rect(0, FLOOR, W, 3, "#68728f");
+    rect(0, FLOOR, W, H - FLOOR, colors.ground);
+    rect(0, FLOOR, W, 3, colors.light);
 
     for (let x = 0; x < W; x += 32) {
-      rect(x - (camera % 32), FLOOR + 12, 20, 2, "#3e4764");
-      rect(x - (camera % 32) + 8, FLOOR + 25, 13, 2, "#424c69");
+      rect(x - camera % 32, FLOOR + 15, 18, 2, "#4a526a");
     }
-
-    const fog = ctx.createLinearGradient(0, 180, 0, 340);
-    fog.addColorStop(0, "rgba(100,120,170,0)");
-    fog.addColorStop(1, "rgba(100,120,170,0.10)");
-    ctx.fillStyle = fog;
-    ctx.fillRect(0, 180, W, 180);
   }
 
   function drawPlatforms() {
     for (const p of platforms) {
       const x = p.x - camera;
 
-      if (x > W || x + p.w < 0) continue;
+      if (x < -p.w || x > W) continue;
 
-      rect(x, p.y, p.w, p.h, "#38405b");
-      rect(x, p.y, p.w, 3, theme.light);
-      rect(x + 5, p.y + 8, p.w - 10, 2, "#1a2036");
+      rect(x, p.y, p.w, p.h, "#424c67");
+      rect(x, p.y, p.w, 3, colors.light);
     }
   }
 
   function drawAlex() {
     const x = Math.floor(player.x - camera);
     const y = Math.floor(player.y);
+    const leg = Math.floor(player.frame) % 2;
 
-    if (invincibleTimer > 0 && Math.floor(invincibleTimer / 5) % 2) {
+    if (invulnerable > 0 && Math.floor(invulnerable / 5) % 2) {
       return;
     }
 
-    const walking = Math.abs(player.vx) > 0.3;
-    const leg = walking ? Math.floor(player.frame) % 2 : 0;
-
-    rect(x - 3, y + player.h, 28, 3, "#080b18");
-
-    rect(x + 5, y + 1, 13, 7, "#25213a");
-    rect(x + 3, y + 6, 17, 4, "#25213a");
-
-    rect(x + 6, y + 8, 12, 10, "#e5a77d");
-    rect(x + (player.facing === 1 ? 14 : 7), y + 11, 3, 2, "#11111c");
+    rect(x + 5, y, 14, 7, "#242034");
+    rect(x + 6, y + 7, 12, 11, "#e3aa80");
+    rect(x + 14, y + 11, 3, 2, "#171321");
 
     rect(x + 4, y + 18, 16, 15, "#315d92");
-    rect(x + 4, y + 18, 4, 13, "#62a5cf");
-    rect(x + 9, y + 20, 2, 10, "#a8c9d8");
+    rect(x + 8, y + 20, 3, 10, "#9cc4df");
 
-    rect(x + 1, y + 20, 4, 11, "#d49b7b");
-    rect(x + 19, y + 20, 4, 11, "#d49b7b");
+    rect(x + 1, y + 20, 4, 11, "#e3aa80");
+    rect(x + 19, y + 20, 4, 11, "#e3aa80");
 
-    rect(x + 5, y + 32, 5, 8 + leg, "#25283e");
-    rect(x + 14, y + 32, 5, 8 + (1 - leg), "#25283e");
+    rect(x + 5, y + 32, 5, 8 + leg, "#26253a");
+    rect(x + 14, y + 32, 5, 9 - leg, "#26253a");
 
-    rect(x + 3, y + 39 + leg, 8, 3, "#080b18");
-    rect(x + 13, y + 39 + (1 - leg), 8, 3, "#080b18");
+    rect(x + 3, y + 40 + leg, 8, 3, "#090c16");
+    rect(x + 13, y + 40 - leg, 8, 3, "#090c16");
 
-    if (player.attacking) {
-      const ax = player.facing === 1 ? x + 22 : x - 24;
-      rect(ax, y + 17, 25, 4, "#e8faff");
-      rect(ax + 6, y + 12, 14, 3, theme.light);
-      rect(ax + 6, y + 24, 14, 3, theme.light);
+    if (attackTime > 0) {
+      const ax = player.facing === 1 ? x + 22 : x - 25;
+      rect(ax, y + 18, 25, 4, "#eaffff");
     }
   }
 
   function drawEnemy(enemy) {
     if (!enemy.alive) return;
 
-    const x = Math.floor(enemy.x - camera);
-    const y = Math.floor(enemy.y);
+    const x = enemy.x - camera;
+    const y = enemy.y;
 
-    if (x < -40 || x > W + 40) return;
+    if (x < -30 || x > W + 30) return;
 
-    rect(x + 4, y + 8, 17, 19, "#727b91");
-    rect(x + 2, y + 12, 21, 11, "#9ca6b9");
-
-    rect(x + 3, y, 19, 12, "#929bad");
-    rect(x + 5, y + 3, 15, 5, "#20263b");
-    rect(x + 9, y + 4, 7, 3, "#ff526d");
-
-    rect(x + 5, y + 27, 5, 4, "#444d65");
-    rect(x + 15, y + 27, 5, 4, "#444d65");
-
-    if (enemy.alert) {
-      text("!", x + 8, y - 7, 12, theme.danger);
-    }
+    rect(x + 3, y + 7, 19, 20, "#818ba0");
+    rect(x + 3, y, 19, 12, "#a5aec0");
+    rect(x + 6, y + 4, 13, 4, "#22283c");
+    rect(x + 9, y + 5, 7, 3, "#ff506b");
+    rect(x + 5, y + 27, 5, 4, "#434b63");
+    rect(x + 15, y + 27, 5, 4, "#434b63");
   }
 
   function drawBatteries() {
-    for (const battery of batteries) {
-      if (battery.taken) continue;
+    for (const b of batteries) {
+      if (b.taken) continue;
 
-      const x = battery.x - camera;
+      const x = b.x - camera;
+
       if (x < -20 || x > W + 20) continue;
 
-      rect(x, battery.y, 12, 16, "#b7f7ff");
-      rect(x + 2, battery.y + 3, 8, 10, "#4dcde2");
-      rect(x + 4, battery.y - 3, 4, 3, "#eaffff");
+      rect(x, b.y, 12, 17, "#a8f6ff");
+      rect(x + 3, b.y + 4, 6, 9, "#3fc6df");
     }
   }
 
   function drawExit() {
     const x = WORLD - 90 - camera;
 
-    rect(x, FLOOR - 78, 45, 78, "#151d34");
-    rect(x + 5, FLOOR - 73, 35, 68, "#263553");
-    rect(x + 10, FLOOR - 68, 25, 58, "#10182d");
-    rect(x + 18, FLOOR - 55, 8, 4, theme.light);
+    rect(x, FLOOR - 75, 42, 75, "#202c48");
+    rect(x + 5, FLOOR - 70, 32, 65, "#111a30");
+    rect(x + 16, FLOOR - 52, 10, 4, colors.light);
 
-    text("EXIT", x - 2, FLOOR - 88, 10, theme.light);
+    write("EXIT", x + 5, FLOOR - 83, 9, colors.light);
   }
 
   function drawHUD() {
-    rect(8, 8, 160, 42, "#080b18");
-    text("ALEX", 16, 20, 9, "#ffffff");
+    rect(8, 8, 165, 44, "#080b18");
+    write("ALEX", 16, 21, 9, "#ffffff");
+    rect(16, 29, 125, 7, "#343b52");
+    rect(16, 29, 125 * player.hp / 100, 7, "#ed506a");
+    write("HP " + player.hp, 145, 36, 8, "#ffffff");
 
-    rect(16, 27, 120, 7, "#323b55");
-    rect(16, 27, 120 * (player.hp / 100), 7, "#e44e68");
+    rect(W - 150, 8, 142, 44, "#080b18");
+    write("CHAPTER " + chapter, W - 140, 22, 9, colors.light);
+    write("AURIX SYSTEM", W - 140, 38, 8, "#ffffff");
 
-    text("HP " + player.hp, 143, 34, 8, "#ffffff");
-
-    rect(W - 160, 8, 150, 42, "#080b18");
-    text("CHAPTER " + String(chapter).padStart(2, "0"), W - 150, 21, 9, theme.light);
-    text("ENERGY " + collected, W - 150, 37, 9, "#ffffff");
-
-    text(
-      "A / D MOVE   SPACE JUMP   X ATTACK   E INTERACT",
-      12, H - 9, 8, "#c4cee5"
-    );
+    write("A/D MOVE  SPACE JUMP  X ATTACK  E ACTION", 12, H - 9, 8, "#ffffff");
   }
 
   function drawMessage() {
-    if (messageTimer <= 0 || !message) return;
+    if (messageTime <= 0 || !message) return;
 
-    const width = Math.min(570, message.length * 8 + 40);
+    const width = Math.min(570, message.length * 8 + 35);
     const x = (W - width) / 2;
 
-    rect(x, 62, width, 36, "#080b18");
-    rect(x, 62, width, 2, theme.light);
-    text(message, x + 14, 85, 10, "#ffffff");
+    rect(x, 65, width, 35, "#080b18");
+    rect(x, 65, width, 2, colors.light);
+    write(message, x + 12, 87, 10, "#ffffff");
   }
 
   function drawDarkness() {
-    const px = player.x - camera + player.w / 2;
+    const px = player.x - camera + 11;
     const py = player.y + 20;
 
-    const gradient = ctx.createRadialGradient(
-      px, py, 35,
-      px, py, 230
-    );
-
+    const gradient = ctx.createRadialGradient(px, py, 30, px, py, 235);
     gradient.addColorStop(0, "rgba(0,0,0,0)");
     gradient.addColorStop(0.55, "rgba(0,0,0,0.18)");
-    gradient.addColorStop(1, "rgba(0,0,0,0.78)");
+    gradient.addColorStop(1, "rgba(0,0,0,0.75)");
 
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, W, H);
   }
 
   function drawOverlay() {
-    if (!gameOver && !levelComplete) return;
+    if (!gameOver && !cleared) return;
 
-    rect(0, 0, W, H, "rgba(3,5,13,0.82)");
+    rect(0, 0, W, H, "rgba(0,0,0,0.82)");
 
     if (gameOver) {
-      text("SIGNAL LOST", 235, 145, 28, "#ff536e");
-      text("ALEX HAS BEEN DEFEATED", 210, 180, 12, "#ffffff");
-      text("PRESS R TO RESTART", 225, 220, 12, "#62e7ff");
+      write("SIGNAL LOST", 230, 145, 27, "#ff526b");
+      write("ALEX HAS BEEN DEFEATED", 210, 180, 12, "#ffffff");
+      write("PRESS R TO RESTART", 220, 220, 12, "#68e7ff");
     }
 
-    if (levelComplete) {
-      text("AREA CLEARED", 230, 145, 25, "#62e7ff");
-      text("PRESS E TO CONTINUE", 215, 190, 12, "#ffffff");
+    if (cleared) {
+      write("AREA CLEARED", 225, 145, 25, "#68e7ff");
+      write("PRESS E TO CONTINUE", 210, 190, 12, "#ffffff");
     }
   }
 
   function render() {
-    ctx.save();
-
-    if (shake > 0) {
-      ctx.translate(
-        (Math.random() - 0.5) * shake,
-        (Math.random() - 0.5) * shake
-      );
-    }
-
     drawBackground();
     drawPlatforms();
     drawBatteries();
@@ -705,100 +554,71 @@
     drawHUD();
     drawMessage();
     drawOverlay();
-
-    ctx.restore();
   }
 
-  // ----------------------------------------------------------
-  // MAIN LOOP
-  // ----------------------------------------------------------
-
-  function loop(timestamp) {
+  function loop(time) {
     if (!running) return;
 
-    const dt = lastTime ? timestamp - lastTime : 16.67;
-    lastTime = timestamp;
+    const dt = last ? time - last : 16.67;
+    last = time;
 
     update(dt);
     render();
 
-    animation = requestAnimationFrame(loop);
+    raf = requestAnimationFrame(loop);
   }
 
-  function startEngine() {
+  function start() {
     if (running) return;
 
     running = true;
-    lastTime = 0;
+    last = 0;
 
     if (window.RetroAudio) {
       window.RetroAudio.resume();
       window.RetroAudio.startMusic();
     }
 
-    animation = requestAnimationFrame(loop);
+    raf = requestAnimationFrame(loop);
   }
 
-  function stopEngine() {
+  function stop() {
     running = false;
-    cancelAnimationFrame(animation);
-    animation = 0;
-  }
-
-  function resizeCanvas() {
-    canvas.style.width = "100%";
-    canvas.style.height = "100%";
-    canvas.style.display = "block";
-    canvas.style.position = "absolute";
-    canvas.style.inset = "0";
-    canvas.style.imageRendering = "pixelated";
+    cancelAnimationFrame(raf);
+    raf = 0;
   }
 
   function startLevel() {
-    if (window.AurixStory &&
-        typeof window.AurixStory.getChapter === "function") {
-      const current = window.AurixStory.getChapter();
-
-      if (current && typeof current === "object") {
-        chapter = current.number || current.id || chapter;
-      }
-    }
-
-    chapter = clamp(Number(chapter) || 1, 1, 20);
-
-    createLevel();
-    resizeCanvas();
-    startEngine();
-
-    showMessage("CHAPTER " + String(chapter).padStart(2, "0"));
-  }
-
-  // ----------------------------------------------------------
-  // STORY ENGINE CONNECTION
-  // ----------------------------------------------------------
-
-  window.addEventListener("aurix:chapterstart", () => {
     const current = window.AurixStory?.getChapter?.();
 
-    if (current && typeof current === "object") {
-      chapter = current.number || current.id || chapter;
+    if (current && current.number) {
+      chapter = current.number;
     }
 
-    chapter = clamp(Number(chapter) || 1, 1, 20);
+    createLevel();
+    start();
+    say("CHAPTER " + chapter);
+  }
+
+  window.addEventListener("aurix:chapterstart", event => {
+    const number = event.detail?.chapter;
+
+    if (number) chapter = number;
+
     createLevel();
 
     if (screen.classList.contains("active")) {
-      startEngine();
+      start();
     }
   });
 
-  window.addEventListener("aurix:gameexit", stopEngine);
+  window.addEventListener("aurix:gameexit", stop);
 
   const observer = new MutationObserver(() => {
     if (screen.classList.contains("active")) {
       if (!running) startLevel();
     } else {
-      stopEngine();
+      stop();
     }
   });
 
@@ -807,10 +627,10 @@
     attributeFilter: ["class"]
   });
 
-  const fullscreenButton = document.getElementById("fullscreenGame");
+  const fullscreen = document.getElementById("fullscreenGame");
 
-  if (fullscreenButton) {
-    fullscreenButton.addEventListener("click", async () => {
+  if (fullscreen) {
+    fullscreen.addEventListener("click", async () => {
       try {
         if (!document.fullscreenElement) {
           await screen.requestFullscreen();
@@ -818,24 +638,25 @@
           await document.exitFullscreen();
         }
       } catch (error) {
-        console.warn("Fullscreen unavailable:", error);
+        console.warn("Fullscreen failed:", error);
       }
     });
   }
 
   window.AurixPlatform = {
-    start: startEngine,
-    stop: stopEngine,
+    start,
+    stop,
     restart: createLevel,
     getPlayer: () => player,
     getChapter: () => chapter
   };
 
-  resizeCanvas();
+  canvas.style.width = "100%";
+  canvas.style.height = "100%";
+  canvas.style.display = "block";
+  canvas.style.imageRendering = "pixelated";
 
-  if (screen.classList.contains("active")) {
-    startLevel();
-  }
+  console.log("AURIX PLATFORM ENGINE READY");
 
 })();
 ```
