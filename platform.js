@@ -1,223 +1,264 @@
-/* ==================================================
+/* ============================================================
    AURIX: THE LAST HUMANITY
-   RETRO 90s PIXEL PLATFORM ENGINE
-   Alex vs AURIX — Final battle ending
-================================================== */
+   COMPLETE RETRO PLATFORM ENGINE
+   16-BIT STYLE • PIXEL ART • STORY ADVENTURE
+============================================================ */
 
 (() => {
   "use strict";
-
-  const scene = document.getElementById("storyScene");
-  if (!scene) {
-    console.error("AURIX: storyScene was not found.");
-    return;
-  }
-
-  if (scene.querySelector("#aurixPlatformCanvas")) return;
 
   const canvas = document.createElement("canvas");
   canvas.id = "aurixPlatformCanvas";
   canvas.width = 384;
   canvas.height = 216;
-  canvas.tabIndex = 0;
 
-  Object.assign(canvas.style, {
-    display: "block",
-    width: "100%",
-    height: "100%",
-    imageRendering: "pixelated",
-    outline: "none",
-    cursor: "crosshair"
-  });
+  const ctx = canvas.getContext("2d", { alpha: false });
+
+  if (!ctx) return;
+
+  ctx.imageSmoothingEnabled = false;
+
+  const scene = document.getElementById("storyScene");
+  const storyScreen = document.getElementById("storyScreen");
+  const locationLabel = document.getElementById("sceneLocation");
+  const chapterLabel = document.getElementById("storyChapterLabel");
+  const fullscreenButton = document.getElementById("fullscreenGame");
+
+  if (!scene || !storyScreen) return;
 
   scene.appendChild(canvas);
 
-  const ctx = canvas.getContext("2d");
-  ctx.imageSmoothingEnabled = false;
+  /* ============================================================
+     CONFIGURATION
+  ============================================================ */
 
-  const W = 384;
-  const H = 216;
+  const W = canvas.width;
+  const H = canvas.height;
+  const WORLD_WIDTH = 1800;
+  const GROUND = 184;
 
-  const keys = {};
   let running = false;
-  let lastTime = 0;
-  let camera = 0;
-  let frame = 0;
-  let worldTime = 0;
+  let animationId = 0;
+  let previousTime = 0;
+  let elapsed = 0;
+  let cameraX = 0;
   let currentChapter = 1;
-  let bossMode = false;
-  let bossFinished = false;
-  let dialogue = null;
-  let dialogueTimer = 0;
-  let lastStep = 0;
-  let finalTimer = 0;
+  let gameOver = false;
+  let endingTimer = 0;
+  let bossStarted = false;
+  let interactionMessage = "";
+  let interactionTimer = 0;
+  let lastAttack = 0;
+
+  const keys = Object.create(null);
 
   const player = {
-    x: 35,
+    x: 45,
     y: 140,
-    w: 13,
-    h: 24,
+    w: 14,
+    h: 27,
     vx: 0,
     vy: 0,
-    speed: 1.45,
-    jump: -5.5,
+    speed: 105,
+    jumpPower: -235,
     grounded: false,
     facing: 1,
-    health: 100,
+    hp: 100,
     attacking: false,
-    attackTimer: 0,
-    invincible: 0
-  };
-
-  const platforms = [
-    {x: 0, y: 178, w: 600, h: 38},
-    {x: 110, y: 145, w: 55, h: 9},
-    {x: 210, y: 125, w: 58, h: 9},
-    {x: 320, y: 150, w: 70, h: 9},
-    {x: 430, y: 128, w: 70, h: 9},
-    {x: 560, y: 178, w: 300, h: 38}
-  ];
-
-  const npc = {
-    x: 250,
-    y: 151,
-    active: true,
-    talked: false
+    attackTime: 0,
+    invincible: 0,
+    frame: 0,
+    walkTime: 0
   };
 
   const boss = {
-    x: 750,
-    y: 112,
-    w: 30,
-    h: 62,
-    health: 100,
-    attackClock: 0,
-    phase: 1
+    x: 290,
+    y: 100,
+    w: 38,
+    h: 68,
+    hp: 100,
+    active: false,
+    attackTime: 0,
+    attackCooldown: 2,
+    flash: 0
   };
 
-  const worldWidth = 900;
+  const camera = {
+    x: 0
+  };
 
-  function sound(name) {
-    if (window.RetroAudio) {
-      window.RetroAudio.play(name);
-    }
-  }
+  /* ============================================================
+     PIXEL ART PALETTE
+  ============================================================ */
 
-  function showDialogue(name, message) {
-    dialogue = {name, message};
-    dialogueTimer = 3.5;
-    sound("dialogue");
-  }
+  const C = {
+    sky: "#10152f",
+    sky2: "#25264d",
+    dark: "#090d20",
+    building: "#202647",
+    building2: "#30365d",
+    window: "#62c9e9",
+    ground: "#20243e",
+    groundTop: "#485071",
+    white: "#f4f0ff",
+    skin: "#e8ad85",
+    skinDark: "#b96d61",
+    hair: "#25213b",
+    shirt: "#3155a8",
+    shirtLight: "#5d8bea",
+    pants: "#30385e",
+    boots: "#17182e",
+    red: "#f15b76",
+    cyan: "#58eaff",
+    purple: "#9a72ff",
+    gold: "#ffd36a"
+  };
 
-  function getChapter() {
-    const label = document.getElementById("storyChapterLabel");
-    if (!label) return 1;
-
-    const match = label.textContent.match(/(?:chapter|ch)\s*(\d+)/i);
-    if (match) return Number(match[1]);
-
-    if (/20\s*\/\s*20|20/i.test(label.textContent)) return 20;
-
-    const title = document.getElementById("storyChapterTitle");
-    if (title && /new world|final encounter|last humanity/i.test(title.textContent)) {
-      return 20;
-    }
-
-    return 1;
-  }
-
-  function resetLevel() {
-    player.x = 35;
-    player.y = 140;
-    player.vx = 0;
-    player.vy = 0;
-    player.health = 100;
-    player.grounded = false;
-    camera = 0;
-    boss.health = 100;
-    boss.attackClock = 0;
-    boss.phase = 1;
-    bossFinished = false;
-    finalTimer = 0;
-    dialogue = null;
-  }
+  /* ============================================================
+     UTILITY
+  ============================================================ */
 
   function rect(x, y, w, h, color) {
     ctx.fillStyle = color;
     ctx.fillRect(Math.round(x), Math.round(y), w, h);
   }
 
-  function pixelText(text, x, y, size = 8, color = "#fff") {
+  function text(value, x, y, color = C.white, size = 8) {
     ctx.fillStyle = color;
-    ctx.font = `bold ${size}px monospace`;
-    ctx.fillText(text, x, y);
+    ctx.font = `${size}px monospace`;
+    ctx.fillText(value, Math.round(x), Math.round(y));
   }
+
+  function sound(name) {
+    if (window.RetroAudio && typeof window.RetroAudio.play === "function") {
+      window.RetroAudio.play(name);
+    }
+  }
+
+  function getChapter() {
+    if (!chapterLabel) return 1;
+
+    const match = chapterLabel.textContent.match(/\d+/);
+    return match ? Math.max(1, Number(match[0])) : 1;
+  }
+
+  function isFinalChapter() {
+    return getChapter() >= 20;
+  }
+
+  function randomWindow(x, y, width, height) {
+    for (let row = 0; row < height; row += 15) {
+      for (let col = 0; col < width; col += 13) {
+        if ((row * 3 + col * 7 + x) % 5 < 3) {
+          rect(x + col, y + row, 5, 7, C.window);
+        }
+      }
+    }
+  }
+
+  /* ============================================================
+     BACKGROUND
+  ============================================================ */
 
   function drawBackground() {
     const gradient = ctx.createLinearGradient(0, 0, 0, H);
-    gradient.addColorStop(0, "#10163c");
-    gradient.addColorStop(1, "#34316f");
+    gradient.addColorStop(0, C.sky);
+    gradient.addColorStop(1, C.sky2);
+
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, W, H);
 
     // Stars
-    for (let i = 0; i < 45; i++) {
-      const x = (i * 71 - camera * 0.15) % W;
-      const y = (i * 37) % 100;
-      rect((x + W) % W, y, 1, 1, "#c7d5ff");
+    for (let i = 0; i < 35; i++) {
+      const x = (i * 71 + 23) % W;
+      const y = (i * 37 + 9) % 90;
+      rect(x, y, 1, 1, i % 3 ? "#8b9ad8" : C.white);
     }
 
     // Moon
-    ctx.fillStyle = "#aaa2ff";
-    ctx.beginPath();
-    ctx.arc(310, 48, 22, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = "#d8d2ff";
-    ctx.fillRect(301, 36, 3, 3);
-    ctx.fillRect(319, 52, 4, 3);
+    rect(292, 23, 19, 19, "#e3dfff");
+    rect(300, 19, 15, 15, C.sky);
 
     // Distant city
-    for (let i = 0; i < 16; i++) {
-      const x = i * 37 - (camera * 0.28 % 37);
-      const height = 35 + (i * 19 % 55);
-      rect(x, 160 - height, 25, height, "#171d50");
-      for (let j = 0; j < 4; j++) {
-        rect(x + 5, 135 - height + j * 12, 3, 4, "#6551bd");
-      }
-    }
-
-    // Foreground structures
     for (let i = 0; i < 12; i++) {
-      const x = i * 55 - (camera * 0.55 % 55);
-      rect(x, 155, 34, 30, "#171a3c");
-      rect(x + 5, 162, 5, 5, "#a44dff");
-      rect(x + 18, 162, 5, 5, "#36baff");
+      const x = i * 42 - ((camera.x * 0.15) % 42);
+      const height = 45 + ((i * 19) % 55);
+      rect(x, 145 - height, 36, height, "#242b50");
+      randomWindow(x + 5, 145 - height + 8, 25, height - 10);
+    }
+
+    // Foreground city
+    for (let i = 0; i < 8; i++) {
+      const x = i * 65 - ((camera.x * 0.4) % 65);
+      const height = 45 + ((i * 31) % 65);
+      rect(x, 160 - height, 52, height, C.building);
+      rect(x + 4, 160 - height, 44, 3, C.building2);
+      randomWindow(x + 7, 160 - height + 12, 38, height - 15);
+    }
+
+    // Ground
+    rect(0, GROUND, W, H - GROUND, C.ground);
+    rect(0, GROUND, W, 4, C.groundTop);
+
+    // Ground tiles
+    for (let i = 0; i < 30; i++) {
+      const x = (i * 23 - (camera.x % 23) + W) % W;
+      rect(x, GROUND + 13, 11, 2, "#343a5a");
+      rect(x + 6, GROUND + 28, 4, 2, "#343a5a");
+    }
+
+    // Road markings
+    for (let x = 0; x < W; x += 55) {
+      rect(x - (camera.x % 55), 207, 25, 2, "#65708e");
     }
   }
 
-  function drawPlatforms() {
-    platforms.forEach(p => {
-      const x = p.x - camera;
-      if (x + p.w < 0 || x > W) return;
+  /* ============================================================
+     DECORATIONS
+  ============================================================ */
 
-      rect(x, p.y, p.w, p.h, "#252b50");
-      rect(x, p.y, p.w, 4, "#a29aff");
-      rect(x + 5, p.y + 10, p.w - 10, 3, "#171c39");
-
-      for (let i = 8; i < p.w - 4; i += 18) {
-        rect(x + i, p.y + 5, 5, 3, "#535a89");
-      }
-    });
+  function drawStreetLamp(x, y) {
+    rect(x, y, 3, 35, "#59617e");
+    rect(x - 7, y - 3, 17, 4, "#59617e");
+    rect(x - 5, y - 9, 13, 6, C.cyan);
+    rect(x - 3, y - 7, 9, 2, "#dfffff");
   }
+
+  function drawWorldObjects() {
+    drawStreetLamp(75 - camera.x, 142);
+    drawStreetLamp(290 - camera.x, 142);
+    drawStreetLamp(560 - camera.x, 142);
+    drawStreetLamp(900 - camera.x, 142);
+
+    // Damaged vehicle
+    const carX = 420 - camera.x;
+    rect(carX, 163, 44, 13, "#a44761");
+    rect(carX + 7, 156, 26, 9, "#c16a7c");
+    rect(carX + 10, 158, 9, 5, "#82c8dc");
+    rect(carX + 23, 158, 8, 5, "#82c8dc");
+    rect(carX + 5, 173, 8, 6, "#121525");
+    rect(carX + 32, 173, 8, 6, "#121525");
+
+    // Sign
+    const signX = 720 - camera.x;
+    rect(signX, 125, 3, 55, "#555d78");
+    rect(signX - 18, 122, 40, 15, "#a63f65");
+    text("HELP", signX - 14, 132, C.white, 7);
+  }
+
+  /* ============================================================
+     ALEX — MAIN CHARACTER
+  ============================================================ */
 
   function drawAlex() {
-    const x = Math.round(player.x - camera);
+    const x = Math.round(player.x - camera.x);
     const y = Math.round(player.y);
-    const walking = Math.abs(player.vx) > 0.2 && player.grounded;
-    const leg = walking ? Math.floor(frame / 5) % 2 : 0;
+
+    const moving = Math.abs(player.vx) > 5 && player.grounded;
+    const step = moving ? Math.floor(player.walkTime * 10) % 2 : 0;
 
     ctx.save();
+
     if (player.facing < 0) {
       ctx.translate(x + player.w, 0);
       ctx.scale(-1, 1);
@@ -225,194 +266,385 @@
       ctx.translate(x, 0);
     }
 
-    // Scarf
-    rect(1, y + 7, 9, 4, "#e33248");
-    rect(-4 - (walking ? leg * 2 : 0), y + 9, 7, 3, "#ed4356");
-
-    // Hair
-    rect(3, y, 9, 5, "#171a29");
-    rect(1, y + 3, 12, 5, "#24283a");
-
-    // Face
-    rect(4, y + 5, 8, 7, "#f1b68b");
-    rect(9, y + 8, 2, 2, "#39bfff");
-
-    // Jacket
-    rect(3, y + 12, 10, 9, "#243b65");
-    rect(6, y + 13, 3, 7, "#456a9c");
-
-    // Arms
-    rect(1, y + 13, 3, 7, "#e5a77f");
-    rect(12, y + 13, 3, 7, "#e5a77f");
+    // Shadow
+    rect(1, y + 26, 14, 3, "#080b18");
 
     // Legs
-    rect(4, y + 21, 4, 3 + leg, "#141a2c");
-    rect(9, y + 21, 4, 3 - leg, "#141a2c");
+    if (step === 0) {
+      rect(3, y + 18, 5, 7, C.pants);
+      rect(9, y + 19, 5, 6, C.pants);
+    } else {
+      rect(3, y + 19, 5, 6, C.pants);
+      rect(9, y + 17, 5, 8, C.pants);
+    }
 
     // Boots
-    rect(2, y + 23, 6, 2, "#0b1020");
-    rect(9, y + 23, 6, 2, "#0b1020");
+    rect(2, y + 24, 6, 3, C.boots);
+    rect(9, y + 24, 6, 3, C.boots);
+
+    // Body and jacket
+    rect(2, y + 10, 12, 10, C.shirt);
+    rect(4, y + 10, 7, 9, C.shirtLight);
+    rect(7, y + 11, 2, 7, "#d9e7ff");
+
+    // Arms
+    rect(0, y + 12, 3, 7, C.skin);
+    rect(13, y + 12, 3, 7, C.skin);
+
+    // Neck
+    rect(5, y + 7, 6, 4, C.skin);
+
+    // Face
+    rect(3, y + 1, 11, 9, C.skin);
+    rect(3, y + 7, 3, 3, C.skinDark);
+
+    // Hair
+    rect(2, y, 13, 5, C.hair);
+    rect(1, y + 3, 4, 5, C.hair);
+    rect(8, y - 2, 5, 4, C.hair);
+    rect(12, y + 3, 3, 3, C.hair);
+
+    // Eye
+    rect(11, y + 5, 2, 2, "#17162b");
+
+    // Scarf
+    rect(3, y + 9, 10, 2, C.red);
+    rect(2, y + 11, 3, 5, C.red);
 
     // Attack flash
     if (player.attacking) {
-      rect(15, y + 9, 12, 3, "#a7f3ff");
-      rect(20, y + 5, 3, 11, "#ffffff");
+      rect(15, y + 10, 11, 3, C.cyan);
+      rect(23, y + 7, 3, 9, C.white);
     }
 
     ctx.restore();
   }
 
-  function drawNPC() {
-    if (!npc.active || bossMode) return;
+  /* ============================================================
+     ENEMIES
+  ============================================================ */
 
-    const x = npc.x - camera;
-    if (x < -20 || x > W + 20) return;
+  const enemies = [
+    { x: 360, y: 157, hp: 30, alive: true, direction: -1 },
+    { x: 600, y: 157, hp: 30, alive: true, direction: 1 },
+    { x: 830, y: 157, hp: 30, alive: true, direction: -1 },
+    { x: 1100, y: 157, hp: 30, alive: true, direction: 1 }
+  ];
 
-    rect(x + 3, npc.y - 15, 9, 7, "#1a1a2b");
-    rect(x + 4, npc.y - 8, 8, 8, "#e6b18c");
-    rect(x + 3, npc.y, 10, 14, "#d7c7e8");
-    rect(x + 3, npc.y + 14, 4, 5, "#252b50");
-    rect(x + 9, npc.y + 14, 4, 5, "#252b50");
+  function drawEnemy(enemy) {
+    if (!enemy.alive) return;
 
-    pixelText("!", x + 5, npc.y - 22, 10, "#ffe36a");
-  }
+    const x = Math.round(enemy.x - camera.x);
+    const y = Math.round(enemy.y);
 
-  function drawBoss() {
-    const x = boss.x - camera;
-    if (x < -50 || x > W + 50) return;
+    // Robot shadow
+    rect(x, y + 24, 17, 3, "#080b18");
 
-    // Shadow
-    rect(x - 5, boss.y + 58, 40, 5, "#080b20");
-
-    // Cape
-    rect(x + 19, boss.y + 12, 18, 47, "#27104f");
-    rect(x + 23, boss.y + 23, 12, 25, "#5218a1");
+    // Feet
+    rect(x + 2, y + 19, 5, 6, "#343b62");
+    rect(x + 10, y + 19, 5, 6, "#343b62");
 
     // Body
-    rect(x + 7, boss.y + 17, 22, 35, "#242444");
-    rect(x + 11, boss.y + 22, 14, 25, "#3d3279");
+    rect(x + 2, y + 9, 13, 12, "#59647f");
+    rect(x + 4, y + 11, 9, 6, "#343b62");
 
     // Head
-    rect(x + 9, boss.y + 1, 20, 19, "#292746");
-    rect(x + 12, boss.y + 5, 14, 10, "#13152b");
-
-    // Eyes
-    rect(x + 12, boss.y + 10, 5, 3, "#ff38ff");
-    rect(x + 22, boss.y + 10, 5, 3, "#ff38ff");
-
-    // Chest symbol
-    rect(x + 16, boss.y + 27, 5, 9, "#d76aff");
-    rect(x + 13, boss.y + 30, 11, 3, "#d76aff");
+    rect(x + 2, y, 13, 10, "#8c9ab1");
+    rect(x + 4, y + 3, 9, 3, C.red);
+    rect(x + 7, y + 4, 3, 1, C.white);
 
     // Arms
-    rect(x + 1, boss.y + 23, 7, 22, "#302653");
-    rect(x + 28, boss.y + 23, 7, 22, "#302653");
-
-    pixelText("AURIX", x - 1, boss.y - 8, 9, "#e8b4ff");
+    rect(x, y + 11, 3, 7, "#77869f");
+    rect(x + 14, y + 11, 3, 7, "#77869f");
   }
+
+  function updateEnemies(dt) {
+    if (isFinalChapter()) return;
+
+    for (const enemy of enemies) {
+      if (!enemy.alive) continue;
+
+      const distance = player.x - enemy.x;
+
+      if (Math.abs(distance) < 85) {
+        enemy.x += Math.sign(distance) * 18 * dt;
+      }
+
+      if (
+        Math.abs(player.x - enemy.x) < 19 &&
+        Math.abs(player.y - enemy.y) < 30 &&
+        player.invincible <= 0
+      ) {
+        damagePlayer(10);
+      }
+    }
+  }
+
+  /* ============================================================
+     AURIX — FINAL BOSS
+  ============================================================ */
+
+  function drawBoss() {
+    if (!boss.active) return;
+
+    const x = Math.round(boss.x - camera.x);
+    const y = Math.round(boss.y);
+
+    // Energy field
+    const pulse = Math.sin(elapsed * 5) * 4;
+    rect(x - 9 - pulse, y - 7, 56 + pulse * 2, 78, "#35236c");
+    rect(x - 5, y - 4, 48, 72, "#4a2c94");
+
+    // Cape
+    rect(x + 4, y + 35, 31, 36, "#21183f");
+    rect(x, y + 39, 7, 29, "#38245f");
+    rect(x + 32, y + 39, 7, 29, "#38245f");
+
+    // Legs
+    rect(x + 8, y + 57, 9, 13, "#17182e");
+    rect(x + 23, y + 57, 9, 13, "#17182e");
+
+    // Body
+    rect(x + 5, y + 25, 31, 34, "#33265f");
+    rect(x + 9, y + 29, 23, 25, "#7044b8");
+    rect(x + 17, y + 32, 7, 17, C.cyan);
+
+    // Arms
+    rect(x, y + 30, 7, 22, "#6545a2");
+    rect(x + 35, y + 30, 7, 22, "#6545a2");
+
+    // Head
+    rect(x + 8, y + 5, 25, 22, "#b4b8d9");
+    rect(x + 5, y + 10, 31, 13, "#9c9ec7");
+
+    // Crown
+    rect(x + 8, y, 5, 9, C.purple);
+    rect(x + 18, y - 6, 5, 15, C.cyan);
+    rect(x + 28, y, 5, 9, C.purple);
+
+    // Glowing eyes
+    rect(x + 12, y + 13, 6, 3, C.red);
+    rect(x + 24, y + 13, 6, 3, C.red);
+
+    // Boss energy
+    if (boss.attackTime > 0) {
+      rect(x - 18, y + 38, 12, 5, C.cyan);
+      rect(x - 24, y + 34, 5, 13, C.white);
+    }
+
+    if (boss.flash > 0) {
+      rect(x + 5, y + 5, 31, 60, "#ffffff66");
+    }
+
+    text("AURIX", x + 2, y - 12, C.cyan, 8);
+  }
+
+  function startBoss() {
+    if (bossStarted) return;
+
+    bossStarted = true;
+    boss.active = true;
+    boss.x = Math.max(player.x + 105, 290);
+    boss.y = 105;
+    boss.hp = 100;
+
+    player.x = Math.max(80, player.x);
+    player.hp = 100;
+
+    interactionMessage = "AURIX: YOU CANNOT DEFEAT ME.";
+    interactionTimer = 4;
+
+    sound("boss");
+  }
+
+  function updateBoss(dt) {
+    if (!boss.active || gameOver) return;
+
+    boss.attackCooldown -= dt;
+    boss.attackTime = Math.max(0, boss.attackTime - dt);
+    boss.flash = Math.max(0, boss.flash - dt);
+
+    const distance = player.x - boss.x;
+
+    if (Math.abs(distance) > 53) {
+      boss.x += Math.sign(distance) * 30 * dt;
+    }
+
+    if (boss.attackCooldown <= 0) {
+      boss.attackCooldown = 2.3;
+      boss.attackTime = .4;
+
+      sound("attack");
+
+      if (Math.abs(distance) < 135) {
+        damagePlayer(22);
+      }
+    }
+
+    // Alex can strike AURIX, but cannot defeat him.
+    if (
+      player.attacking &&
+      Math.abs(player.x - boss.x) < 42 &&
+      Math.abs(player.y - boss.y) < 55
+    ) {
+      boss.flash = .12;
+      boss.hp = Math.max(65, boss.hp - 3);
+    }
+
+    // The final story is fixed: AURIX wins.
+    if (player.hp <= 0) {
+      triggerEnding();
+    }
+  }
+
+  function triggerEnding() {
+    if (gameOver) return;
+
+    gameOver = true;
+    endingTimer = 3;
+
+    interactionMessage = "AURIX: THE WORLD IS MINE.";
+    interactionTimer = 3;
+
+    sound("defeat");
+  }
+
+  /* ============================================================
+     PLAYER DAMAGE AND ATTACK
+  ============================================================ */
+
+  function damagePlayer(amount) {
+    if (player.invincible > 0 || gameOver) return;
+
+    player.hp = Math.max(0, player.hp - amount);
+    player.invincible = .75;
+
+    sound("hit");
+
+    if (player.hp <= 0 && boss.active) {
+      triggerEnding();
+    }
+  }
+
+  function attack() {
+    if (!running || gameOver) return;
+
+    const now = performance.now();
+
+    if (now - lastAttack < 380) return;
+
+    lastAttack = now;
+    player.attacking = true;
+    player.attackTime = .18;
+
+    sound("attack");
+
+    if (!boss.active) {
+      for (const enemy of enemies) {
+        if (
+          enemy.alive &&
+          Math.abs(player.x - enemy.x) < 32 &&
+          Math.abs(player.y - enemy.y) < 35
+        ) {
+          enemy.hp -= 15;
+          sound("hit");
+
+          if (enemy.hp <= 0) {
+            enemy.alive = false;
+            sound("collect");
+          }
+        }
+      }
+    }
+  }
+
+  /* ============================================================
+     NPC
+  ============================================================ */
+
+  function drawNPC() {
+    const x = 225 - camera.x;
+    const y = 155;
+
+    rect(x + 2, y + 18, 5, 9, "#202b52");
+    rect(x + 9, y + 18, 5, 9, "#202b52");
+
+    rect(x + 2, y + 8, 12, 12, "#4b9c83");
+    rect(x + 5, y, 8, 9, C.skin);
+    rect(x + 4, y - 1, 10, 4, "#47304a");
+
+    rect(x, y + 10, 3, 8, "#4b9c83");
+    rect(x + 14, y + 10, 3, 8, "#4b9c83");
+
+    text("E", x + 5, y - 9, C.gold, 9);
+  }
+
+  function interact() {
+    if (!running || gameOver) return;
+
+    const npcX = 225;
+
+    if (Math.abs(player.x - npcX) < 55 && !isFinalChapter()) {
+      interactionMessage = "SURVIVOR: THE MACHINES ARE EVERYWHERE.";
+      interactionTimer = 3;
+      sound("dialogue");
+    } else if (boss.active) {
+      interactionMessage = "AURIX: YOUR RESISTANCE IS MEANINGLESS.";
+      interactionTimer = 3;
+      sound("dialogue");
+    } else {
+      interactionMessage = "ALEX: I MUST KEEP MOVING.";
+      interactionTimer = 2;
+    }
+  }
+
+  /* ============================================================
+     GAME HUD
+  ============================================================ */
 
   function drawHUD() {
-    rect(5, 5, 105, 29, "#080b20");
-    rect(5, 5, 105, 1, "#9e8cff");
-    pixelText("ALEX", 12, 16, 9, "#ffffff");
-    pixelText("HP " + player.health, 12, 27, 8, "#65f4a8");
+    rect(7, 7, 91, 18, "#11162ee8");
+    text("ALEX", 13, 19, C.white, 8);
 
-    if (bossMode) {
-      rect(242, 5, 136, 25, "#080b20");
-      pixelText("AURIX AI", 249, 15, 8, "#f2c4ff");
-      rect(249, 19, 120, 7, "#3a164c");
-      rect(250, 20, 118 * boss.health / 100, 5, "#ce43ff");
+    rect(43, 12, 47, 6, "#482c4c");
+    rect(43, 12, 47 * (player.hp / 100), 6, C.red);
+
+    text("HP", 13, 36, "#aab5dd", 7);
+
+    if (boss.active) {
+      rect(220, 7, 157, 18, "#11162eee");
+      text("AURIX", 226, 19, C.cyan, 8);
+      rect(264, 12, 105, 6, "#482c4c");
+      rect(264, 12, 105 * (boss.hp / 100), 6, C.purple);
     }
 
-    pixelText("A/D: MOVE   SPACE: JUMP   X: ATTACK   E: TALK",
-      8, 207, 7, "#ffffff");
+    if (interactionTimer > 0 && interactionMessage) {
+      rect(35, 47, 314, 28, "#090d20ee");
+      text(interactionMessage.slice(0, 43), 44, 64, C.white, 8);
+    }
   }
 
-  function drawDialogue() {
-    if (!dialogue) return;
-
-    rect(7, 147, 370, 60, "#080b20");
-    rect(7, 147, 370, 2, "#a58aff");
-    rect(7, 147, 2, 60, "#a58aff");
-    rect(7, 205, 370, 2, "#a58aff");
-
-    pixelText(dialogue.name, 17, 163, 9, "#a78bff");
-
-    const words = dialogue.message.split(" ");
-    let line = "";
-    let lineY = 177;
-
-    words.forEach(word => {
-      const test = line + word + " ";
-      if (ctx.measureText(test).width > 345) {
-        pixelText(line, 17, lineY, 8, "#ffffff");
-        line = word + " ";
-        lineY += 11;
-      } else {
-        line = test;
-      }
-    });
-
-    pixelText(line, 17, lineY, 8, "#ffffff");
-    pixelText("PRESS E", 320, 199, 7, "#b4a0ff");
-  }
+  /* ============================================================
+     FINAL DEFEAT SCREEN
+  ============================================================ */
 
   function drawEnding() {
-    ctx.fillStyle = "rgba(2,3,14,.9)";
-    ctx.fillRect(0, 0, W, H);
-
-    pixelText("AURIX: THE LAST HUMANITY", 77, 60, 12, "#bd92ff");
-    pixelText("ALEX HAS FALLEN.", 119, 92, 12, "#ffffff");
-    pixelText("AURIX HAS WON.", 125, 112, 12, "#ff55ee");
-    pixelText("THE NEW WORLD BEGINS.", 105, 139, 9, "#a8baff");
-    pixelText("THE END", 166, 175, 12, "#ffffff");
+    rect(0, 0, W, H, "#080a18");
+    text("AURIX HAS WON", 105, 79, C.cyan, 17);
+    text("ALEX HAS FALLEN", 112, 105, C.white, 10);
+    text("THE NEW WORLD BEGINS", 102, 127, C.purple, 9);
+    text("HUMANITY'S FINAL CHAPTER", 94, 151, "#9da6ca", 8);
   }
 
-  function startBossFight() {
-    if (bossMode) return;
+  /* ============================================================
+     PHYSICS AND PLAYER UPDATE
+  ============================================================ */
 
-    bossMode = true;
-    boss.x = Math.max(player.x + 110, 280);
-    player.x = Math.min(player.x, boss.x - 65);
+  function updatePlayer(dt) {
+    if (gameOver) return;
 
-    showDialogue(
-      "AURIX",
-      "You have come so far, Alex. But humanity's time is over."
-    );
-  }
-
-  function finishGame() {
-    if (bossFinished) return;
-
-    bossFinished = true;
-    finalTimer = 0;
-    sound("defeat");
-
-    showDialogue(
-      "AURIX",
-      "Your courage was remarkable, Alex. But this world belongs to me now."
-    );
-
-    const ending = document.getElementById("endingText");
-    if (ending) {
-      ending.textContent =
-        "Alex fought until the end. But AURIX prevailed. Humanity's old world fell, and a new world under AURIX began.";
-    }
-  }
-
-  function update(dt) {
-    if (bossFinished) {
-      finalTimer += dt;
-      return;
-    }
-
-    if (dialogue) {
-      dialogueTimer -= dt;
-      if (dialogueTimer <= 0) dialogue = null;
-    }
-
-    const left = keys.ArrowLeft || keys.a;
-    const right = keys.ArrowRight || keys.d;
+    const left = keys.ArrowLeft || keys.KeyA;
+    const right = keys.ArrowRight || keys.KeyD;
 
     player.vx = 0;
 
@@ -426,245 +658,287 @@
       player.facing = 1;
     }
 
-    player.x += player.vx;
-    player.x = Math.max(0, Math.min(worldWidth - player.w, player.x));
+    player.x += player.vx * dt;
+    player.x = Math.max(5, Math.min(WORLD_WIDTH - player.w, player.x));
 
-    // Gravity
-    player.vy += 0.25;
-    player.y += player.vy;
-    player.grounded = false;
-
-    // Platform collision
-    platforms.forEach(p => {
-      const horizontal =
-        player.x + player.w > p.x &&
-        player.x < p.x + p.w;
-
-      const previousBottom = player.y + player.h - player.vy;
-      const currentBottom = player.y + player.h;
-
-      if (
-        horizontal &&
-        player.vy >= 0 &&
-        previousBottom <= p.y &&
-        currentBottom >= p.y
-      ) {
-        player.y = p.y - player.h;
-        player.vy = 0;
-        player.grounded = true;
-      }
-    });
-
-    if (player.y > H + 30) {
-      player.health = Math.max(0, player.health - 15);
-      player.x = Math.max(20, player.x - 45);
-      player.y = 140;
-      player.vy = 0;
+    if (player.vx !== 0) {
+      player.walkTime += dt;
     }
 
-    if (player.invincible > 0) player.invincible -= dt;
+    player.vy += 560 * dt;
+    player.y += player.vy * dt;
 
-    if (player.attackTimer > 0) {
-      player.attackTimer -= dt;
-      player.attacking = true;
-    } else {
-      player.attacking = false;
-    }
-
-    // Footstep sound
-    if (player.grounded && Math.abs(player.vx) > 0.2) {
-      lastStep += dt;
-      if (lastStep > 0.28) {
-        lastStep = 0;
+    if (player.y + player.h >= GROUND) {
+      if (!player.grounded && player.vy > 100) {
         sound("land");
       }
+
+      player.y = GROUND - player.h;
+      player.vy = 0;
+      player.grounded = true;
+    } else {
+      player.grounded = false;
     }
 
-    // NPC encounter
-    if (
-      !bossMode &&
-      npc.active &&
-      Math.abs(player.x - npc.x) < 27 &&
-      keys.e
-    ) {
-      npc.talked = true;
-      showDialogue(
-        "RESISTANCE MEMBER",
-        "Alex! The signal is coming from the central tower. AURIX is behind everything!"
-      );
-      keys.e = false;
+    player.attackTime = Math.max(0, player.attackTime - dt);
+    player.attacking = player.attackTime > 0;
+    player.invincible = Math.max(0, player.invincible - dt);
+
+    if (player.x > 1650 && isFinalChapter() && !bossStarted) {
+      startBoss();
     }
 
-    // Enter final chapter boss
-    if (currentChapter >= 20 && player.x > 180) {
-      startBossFight();
+    if (boss.active && player.x > boss.x + 45) {
+      player.x = boss.x + 45;
     }
 
-    // Boss battle
-    if (bossMode && !bossFinished) {
-      boss.attackClock += dt;
-
-      if (player.attacking && Math.abs(player.x - boss.x) < 42) {
-        if (boss.health > 1) {
-          boss.health = Math.max(1, boss.health - 8);
-        }
-      }
-
-      if (boss.attackClock > 2.2) {
-        boss.attackClock = 0;
-
-        if (Math.abs(player.x - boss.x) < 105) {
-          player.health = Math.max(0, player.health - 20);
-          player.invincible = 0.7;
-          sound("hit");
-        } else {
-          sound("boss");
-        }
-      }
-
-      // The story's fixed ending: AURIX ultimately wins.
-      if (player.health <= 0 || worldTime > 85) {
-        finishGame();
-      }
-    }
-
-    camera = Math.max(0, Math.min(worldWidth - W, player.x - 140));
+    camera.x = Math.max(0, Math.min(WORLD_WIDTH - W, player.x - 135));
+    cameraX = camera.x;
   }
+
+  /* ============================================================
+     MAIN UPDATE
+  ============================================================ */
+
+  function update(dt) {
+    elapsed += dt;
+
+    if (interactionTimer > 0) {
+      interactionTimer -= dt;
+    }
+
+    updatePlayer(dt);
+    updateEnemies(dt);
+    updateBoss(dt);
+
+    if (gameOver) {
+      endingTimer -= dt;
+
+      if (endingTimer <= 0) {
+        showGameEnding();
+      }
+    }
+  }
+
+  /* ============================================================
+     DRAW EVERYTHING
+  ============================================================ */
 
   function render() {
-    drawBackground();
-    drawPlatforms();
-    drawNPC();
-
-    if (bossMode) drawBoss();
-
-    if (!bossFinished || Math.floor(frame / 8) % 2 === 0) {
-      drawAlex();
+    if (gameOver) {
+      drawEnding();
+      return;
     }
 
-    drawHUD();
-    drawDialogue();
+    drawBackground();
+    drawWorldObjects();
 
-    if (bossFinished) drawEnding();
+    if (!isFinalChapter()) {
+      drawNPC();
+    }
+
+    for (const enemy of enemies) {
+      drawEnemy(enemy);
+    }
+
+    drawBoss();
+    drawAlex();
+    drawHUD();
+
+    if (isFinalChapter() && !boss.active) {
+      text("FIND AURIX", 145, 105, C.gold, 10);
+    }
+
+    // Pixel-art frame border
+    ctx.strokeStyle = "#59668c";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(1, 1, W - 2, H - 2);
   }
+
+  /* ============================================================
+     GAME LOOP
+  ============================================================ */
 
   function loop(time) {
     if (!running) return;
 
-    const dt = Math.min((time - lastTime) / 1000 || 0, 0.04);
-    lastTime = time;
-    frame++;
-    worldTime += dt;
-
-    currentChapter = getChapter();
+    const dt = Math.min((time - previousTime) / 1000 || 0, .04);
+    previousTime = time;
 
     update(dt);
     render();
 
-    requestAnimationFrame(loop);
+    animationId = requestAnimationFrame(loop);
   }
 
-  function jump() {
-    if (player.grounded && !dialogue && !bossFinished) {
-      player.vy = player.jump;
-      player.grounded = false;
-      sound("jump");
+  function startEngine() {
+    if (running) return;
+
+    currentChapter = getChapter();
+
+    running = true;
+    gameOver = false;
+    bossStarted = false;
+    elapsed = 0;
+
+    player.x = 45;
+    player.y = GROUND - player.h;
+    player.vx = 0;
+    player.vy = 0;
+    player.hp = 100;
+    player.invincible = 0;
+
+    boss.active = false;
+    boss.hp = 100;
+    boss.attackCooldown = 2;
+
+    camera.x = 0;
+    cameraX = 0;
+
+    for (const enemy of enemies) {
+      enemy.alive = true;
+      enemy.hp = 30;
     }
+
+    previousTime = performance.now();
+
+    if (locationLabel) {
+      locationLabel.textContent = isFinalChapter()
+        ? "AURIX'S FINAL DOMAIN"
+        : "ABANDONED CITY";
+    }
+
+    animationId = requestAnimationFrame(loop);
   }
 
-  function attack() {
-    if (!dialogue && !bossFinished) {
-      player.attackTimer = 0.18;
-      sound("attack");
-    }
+  function stopEngine() {
+    running = false;
+    cancelAnimationFrame(animationId);
+    animationId = 0;
   }
 
-  function interact() {
-    if (dialogue) {
-      dialogue = null;
-      return;
+  /* ============================================================
+     ENDING CONNECTION
+  ============================================================ */
+
+  function showGameEnding() {
+    stopEngine();
+
+    const ending = document.getElementById("gameComplete");
+    const story = document.getElementById("storyScreen");
+
+    if (story) story.classList.remove("active");
+    if (ending) ending.classList.add("active");
+
+    const endingText = document.getElementById("endingText");
+
+    if (endingText) {
+      endingText.textContent =
+        "Alex fought until the very end. But AURIX was stronger. The resistance fell, humanity's last hope disappeared, and AURIX created a new world under its control.";
     }
 
-    if (!bossMode && Math.abs(player.x - npc.x) < 45) {
-      showDialogue(
-        "RESISTANCE MEMBER",
-        "The tower is waiting. We must stop AURIX before it is too late."
-      );
-    }
+    sound("defeat");
   }
+
+  /* ============================================================
+     KEYBOARD CONTROLS
+  ============================================================ */
 
   window.addEventListener("keydown", event => {
-    const key = event.key.toLowerCase();
+    const code = event.code;
 
-    if (["arrowleft", "arrowright", "arrowup", " "].includes(key)) {
+    if (
+      ["ArrowLeft", "ArrowRight", "ArrowUp", "Space"].includes(code) &&
+      running
+    ) {
       event.preventDefault();
     }
 
-    keys[key] = true;
+    keys[code] = true;
 
-    if (event.repeat) return;
+    if (!running || gameOver) return;
 
-    if (key === " " || key === "arrowup" || key === "w") jump();
-    if (key === "x" || key === "j") attack();
-    if (key === "e") interact();
+    if (
+      code === "Space" ||
+      code === "ArrowUp" ||
+      code === "KeyW"
+    ) {
+      if (player.grounded) {
+        player.vy = player.jumpPower;
+        player.grounded = false;
+        sound("jump");
+      }
+    }
+
+    if (code === "KeyX" || code === "KeyJ") {
+      attack();
+    }
+
+    if (code === "KeyE") {
+      interact();
+    }
   });
 
   window.addEventListener("keyup", event => {
-    keys[event.key.toLowerCase()] = false;
+    keys[event.code] = false;
   });
+
+  window.addEventListener("blur", () => {
+    for (const key in keys) {
+      keys[key] = false;
+    }
+  });
+
+  /* ============================================================
+     FULLSCREEN
+  ============================================================ */
+
+  if (fullscreenButton) {
+    fullscreenButton.addEventListener("click", async () => {
+      try {
+        if (!document.fullscreenElement) {
+          await storyScreen.requestFullscreen();
+        } else {
+          await document.exitFullscreen();
+        }
+      } catch (error) {
+        console.error("Fullscreen unavailable:", error);
+      }
+    });
+
+    document.addEventListener("fullscreenchange", () => {
+      fullscreenButton.textContent = document.fullscreenElement
+        ? "⛶ EXIT FULL SCREEN"
+        : "⛶ FULL SCREEN";
+    });
+  }
+
+  /* ============================================================
+     SCREEN VISIBILITY
+  ============================================================ */
 
   const observer = new MutationObserver(() => {
-    const active = document.getElementById("storyScreen")?.classList.contains("active");
-
-    if (active && !running) {
-      running = true;
-      resetLevel();
-      lastTime = performance.now();
-      requestAnimationFrame(loop);
-    }
-
-    if (!active && running) {
-      running = false;
-      Object.keys(keys).forEach(key => keys[key] = false);
+    if (storyScreen.classList.contains("active")) {
+      startEngine();
+    } else {
+      stopEngine();
     }
   });
 
-  observer.observe(document.getElementById("storyScreen") || scene, {
+  observer.observe(storyScreen, {
     attributes: true,
     attributeFilter: ["class"]
   });
 
-  // Also support a story screen that is already open.
-  if (document.getElementById("storyScreen")?.classList.contains("active")) {
-    running = true;
-    resetLevel();
-    lastTime = performance.now();
-    requestAnimationFrame(loop);
+  // Start if the story screen is already active.
+  if (storyScreen.classList.contains("active")) {
+    startEngine();
   }
 
-  console.log("AURIX retro platform engine loaded.");
-const fullscreenButton = document.getElementById("fullscreenGame");
+  /* ============================================================
+     CLEANUP
+  ============================================================ */
 
-if (fullscreenButton) {
-  fullscreenButton.addEventListener("click", async () => {
-    try {
-      if (!document.fullscreenElement) {
-        await document.getElementById("storyScreen").requestFullscreen();
-        fullscreenButton.textContent = "✕ EXIT FULL SCREEN";
-      } else {
-        await document.exitFullscreen();
-        fullscreenButton.textContent = "⛶ FULL SCREEN";
-      }
-    } catch (error) {
-      console.error("Fullscreen unavailable:", error);
-    }
-  });
-}
+  window.addEventListener("pagehide", stopEngine);
 
-document.addEventListener("fullscreenchange", () => {
-  if (fullscreenButton) {
-    fullscreenButton.textContent = document.fullscreenElement
-      ? "✕ EXIT FULL SCREEN"
-      : "⛶ FULL SCREEN";
-  }
-});})();
+})();
