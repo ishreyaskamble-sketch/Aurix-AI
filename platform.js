@@ -1,8 +1,7 @@
-```javascript
 /* ============================================================
    AURIX: THE LAST HUMANITY
    90s RETRO PIXEL HORROR PLATFORMER
-   PLATFORM ENGINE V2
+   PLATFORM ENGINE V3
 ============================================================ */
 
 (() => {
@@ -24,13 +23,11 @@
     return;
   }
 
-  // Remove an older game canvas.
   const oldCanvas = scene.querySelector("#aurixPlatformCanvas");
   if (oldCanvas) oldCanvas.remove();
 
   scene.appendChild(canvas);
 
-  // Hide the book-style dialogue panel during gameplay.
   const storyContent = screen.querySelector(".story-content");
   if (storyContent) storyContent.style.display = "none";
 
@@ -126,8 +123,8 @@
     }
   }
 
-  function showMessage(text, duration = 180) {
-    message = text;
+  function showMessage(value, duration = 180) {
+    message = value;
     messageTimer = duration;
   }
 
@@ -174,11 +171,11 @@
 
     enemyPositions.forEach((x, i) => {
       enemies.push({
-        x,
+        x: x,
         y: FLOOR - 30,
         w: 24,
         h: 30,
-        hp: chapter >= 20 ? 3 : 2,
+        hp: 2,
         speed: 0.5 + (chapter % 3) * 0.12,
         direction: i % 2 ? -1 : 1,
         alive: true,
@@ -187,7 +184,7 @@
     });
 
     batteries = [420, 850, 1260, 1740, 2210, 2700].map(x => ({
-      x,
+      x: x,
       y: FLOOR - 25,
       taken: false
     }));
@@ -196,7 +193,7 @@
 
     for (let x = 0; x < WORLD; x += 85) {
       decorations.push({
-        x,
+        x: x,
         type: Math.floor(Math.random() * 5),
         height: 35 + Math.random() * 100
       });
@@ -213,9 +210,7 @@
   function keyDown(e) {
     const key = e.key.toLowerCase();
 
-    if (
-      ["arrowleft", "arrowright", "arrowup", " "].includes(key)
-    ) {
+    if (["arrowleft", "arrowright", "arrowup", " "].includes(key)) {
       e.preventDefault();
     }
 
@@ -223,15 +218,19 @@
 
     if (!running) return;
 
-    if ((key === " " || key === "w" || key === "arrowup") &&
-        player.grounded && !gameOver && !levelComplete) {
+    if (
+      (key === " " || key === "w" || key === "arrowup") &&
+      player.grounded && !gameOver && !levelComplete
+    ) {
       player.vy = player.jump;
       player.grounded = false;
       audio("jump");
     }
 
-    if ((key === "x" || key === "j") &&
-        !gameOver && !levelComplete && attackTimer <= 0) {
+    if (
+      (key === "x" || key === "j") &&
+      !gameOver && !levelComplete && attackTimer <= 0
+    ) {
       attackTimer = 14;
       player.attacking = true;
       audio("attack");
@@ -259,9 +258,14 @@
   window.addEventListener("keyup", keyUp);
 
   function interact() {
-    if (gameOver || levelComplete) return;
+    if (gameOver) return;
 
-    if (player.x > WORLD - 160) {
+    if (levelComplete) {
+      nextLevel();
+      return;
+    }
+
+    if (player.x >= WORLD - 160) {
       finishLevel();
       return;
     }
@@ -292,7 +296,6 @@
     player.x += player.vx * step;
     player.x = clamp(player.x, 0, WORLD - player.w);
 
-    // Gravity.
     player.vy += 0.42 * step;
     player.vy = Math.min(player.vy, 10);
 
@@ -316,14 +319,12 @@
       }
     }
 
-    // Fall recovery.
     if (player.y > H + 100) {
       damagePlayer(20);
       player.y = 180;
       player.vy = 0;
     }
 
-    // Enemy movement.
     for (const enemy of enemies) {
       if (!enemy.alive) continue;
 
@@ -340,8 +341,10 @@
 
       enemy.x = clamp(enemy.x, 0, WORLD - enemy.w);
 
-      if (Math.abs(distance) < 28 &&
-          player.y + player.h > enemy.y + 5) {
+      if (
+        Math.abs(distance) < 28 &&
+        player.y + player.h > enemy.y + 5
+      ) {
         if (invincibleTimer <= 0) {
           damagePlayer(12);
           player.vx = distance > 0 ? -4 : 4;
@@ -349,7 +352,6 @@
         }
       }
 
-      // Attack collision.
       if (attackTimer > 0) {
         const attackX = player.facing === 1
           ? player.x + player.w
@@ -374,7 +376,6 @@
       }
     }
 
-    // Batteries.
     for (const battery of batteries) {
       if (battery.taken) continue;
 
@@ -399,16 +400,10 @@
 
     player.frame += Math.abs(player.vx) * 0.1 * step;
 
-    // Camera follows Alex.
-    camera = clamp(
-      player.x - W * 0.38,
-      0,
-      WORLD - W
-    );
+    camera = clamp(player.x - W * 0.38, 0, WORLD - W);
 
-    // Chapter exit.
     if (player.x >= WORLD - 90) {
-      showMessage("ALEX: WHAT IS WAITING FOR ME?");
+      finishLevel();
     }
   }
 
@@ -453,9 +448,10 @@
     if (window.AurixStory &&
         typeof window.AurixStory.startChapter === "function") {
       window.AurixStory.startChapter(chapter - 1);
+    } else {
+      createLevel();
     }
 
-    createLevel();
     showMessage("CHAPTER " + String(chapter).padStart(2, "0"));
   }
 
@@ -470,21 +466,19 @@
 
   function text(str, x, y, size, color) {
     ctx.fillStyle = color;
-    ctx.font = `bold ${size}px monospace`;
+    ctx.font = "bold " + size + "px monospace";
     ctx.fillText(str, x, y);
   }
 
   function drawBackground() {
     rect(0, 0, W, H, theme.sky);
 
-    // Stars / distant lights.
     for (let i = 0; i < 65; i++) {
       const x = (i * 97 - camera * 0.15) % W;
       const y = 15 + (i * 43) % 155;
       rect((x + W) % W, y, 1, 1, "#7787ad");
     }
 
-    // Far buildings.
     for (let i = 0; i < 24; i++) {
       const x = i * 115 - (camera * 0.28) % 115;
       const h = 100 + (i * 37) % 100;
@@ -501,7 +495,6 @@
       }
     }
 
-    // Near silhouettes.
     for (let i = 0; i < 15; i++) {
       const x = i * 150 - (camera * 0.55) % 150;
       const h = 50 + (i * 29) % 75;
@@ -510,7 +503,6 @@
       rect(x + 28, FLOOR - h + 10, 5, 6, "#44506d");
     }
 
-    // Ground.
     rect(0, FLOOR, W, H - FLOOR, theme.ground);
     rect(0, FLOOR, W, 3, "#68728f");
 
@@ -519,7 +511,6 @@
       rect(x - (camera % 32) + 8, FLOOR + 25, 13, 2, "#424c69");
     }
 
-    // Fog.
     const fog = ctx.createLinearGradient(0, 180, 0, 340);
     fog.addColorStop(0, "rgba(100,120,170,0)");
     fog.addColorStop(1, "rgba(100,120,170,0.10)");
@@ -550,34 +541,27 @@
     const walking = Math.abs(player.vx) > 0.3;
     const leg = walking ? Math.floor(player.frame) % 2 : 0;
 
-    // Shadow.
     rect(x - 3, y + player.h, 28, 3, "#080b18");
 
-    // Hair.
     rect(x + 5, y + 1, 13, 7, "#25213a");
     rect(x + 3, y + 6, 17, 4, "#25213a");
 
-    // Face.
     rect(x + 6, y + 8, 12, 10, "#e5a77d");
     rect(x + (player.facing === 1 ? 14 : 7), y + 11, 3, 2, "#11111c");
 
-    // Jacket.
     rect(x + 4, y + 18, 16, 15, "#315d92");
     rect(x + 4, y + 18, 4, 13, "#62a5cf");
     rect(x + 9, y + 20, 2, 10, "#a8c9d8");
 
-    // Arms.
     rect(x + 1, y + 20, 4, 11, "#d49b7b");
     rect(x + 19, y + 20, 4, 11, "#d49b7b");
 
-    // Legs.
     rect(x + 5, y + 32, 5, 8 + leg, "#25283e");
     rect(x + 14, y + 32, 5, 8 + (1 - leg), "#25283e");
 
     rect(x + 3, y + 39 + leg, 8, 3, "#080b18");
     rect(x + 13, y + 39 + (1 - leg), 8, 3, "#080b18");
 
-    // Attack effect.
     if (player.attacking) {
       const ax = player.facing === 1 ? x + 22 : x - 24;
       rect(ax, y + 17, 25, 4, "#e8faff");
@@ -594,18 +578,13 @@
 
     if (x < -40 || x > W + 40) return;
 
-    // Metal body.
     rect(x + 4, y + 8, 17, 19, "#727b91");
     rect(x + 2, y + 12, 21, 11, "#9ca6b9");
 
-    // Head.
     rect(x + 3, y, 19, 12, "#929bad");
     rect(x + 5, y + 3, 15, 5, "#20263b");
-
-    // Red sensor.
     rect(x + 9, y + 4, 7, 3, "#ff526d");
 
-    // Legs.
     rect(x + 5, y + 27, 5, 4, "#444d65");
     rect(x + 15, y + 27, 5, 4, "#444d65");
 
@@ -651,8 +630,10 @@
     text("CHAPTER " + String(chapter).padStart(2, "0"), W - 150, 21, 9, theme.light);
     text("ENERGY " + collected, W - 150, 37, 9, "#ffffff");
 
-    text("A / D  MOVE     SPACE  JUMP     X  ATTACK     E  INTERACT",
-      12, H - 9, 8, "#c4cee5");
+    text(
+      "A / D MOVE   SPACE JUMP   X ATTACK   E INTERACT",
+      12, H - 9, 8, "#c4cee5"
+    );
   }
 
   function drawMessage() {
@@ -667,7 +648,6 @@
   }
 
   function drawDarkness() {
-    // A circular light around Alex.
     const px = player.x - camera + player.w / 2;
     const py = player.y + 20;
 
@@ -827,7 +807,6 @@
     attributeFilter: ["class"]
   });
 
-  // Fullscreen support.
   const fullscreenButton = document.getElementById("fullscreenGame");
 
   if (fullscreenButton) {
@@ -844,7 +823,6 @@
     });
   }
 
-  // Expose controls for debugging and future game expansion.
   window.AurixPlatform = {
     start: startEngine,
     stop: stopEngine,
