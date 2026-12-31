@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AURIX: The Last Humanity</title>
+  <link rel="stylesheet" href="game.css">
+</head>
+<body>
+
+<div id="game">
+
+  <header class="game-header">
+    <div class="logo">AURIX <span>THE LAST HUMANITY</span></div>
+    <div class="chapter">CHAPTER 01 — THE FALL</div>
+  </header>
+
+  <main id="game-screen">
+
+    <div id="scene">
+      <div id="location">ABANDONED CITY — 11:47 PM</div>
+
+      <div id="scene-content">
+        <div class="scene-message">
+          SIGNAL LOST...
+        </div>
+      </div>
+
+      <div id="interaction-message">
+        Explore the abandoned city.
+      </div>
+    </div>
+
+    <section id="status-panel">
+
+      <div class="status-section">
+        <h3>ALEX MORGAN</h3>
+        <div class="health-label">
+          <span>HP</span>
+          <span id="hp-value">100 / 100</span>
+        </div>
+        <div class="health-track">
+          <div id="hp-bar"></div>
+        </div>
+        <p id="health-status">STATUS: FINE</p>
+      </div>
+
+      <div class="status-section">
+        <h3>INVENTORY</h3>
+        <div id="inventory">
+          <span>EMPTY</span>
+        </div>
+      </div>
+
+      <div class="status-section">
+        <h3>SYSTEM</h3>
+        <button id="save-button">SAVE GAME</button>
+        <button id="menu-button">MENU</button>
+      </div>
+
+    </section>
+
+    <section id="dialogue">
+      <div id="character-name">SYSTEM</div>
+      <p id="dialogue-text">
+        Welcome to the last days of humanity.
+      </p>
+      <button id="continue-button">CONTINUE ▶</button>
+    </section>
+
+  </main>
+
+  <footer>
+    AURIX STUDIOS © 1996 — SURVIVAL IS NOT GUARANTEED
+  </footer>
+
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
