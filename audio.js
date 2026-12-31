@@ -1,200 +1,261 @@
-/* ==========================================
+```javascript
+/* =========================================================
    AURIX: THE LAST HUMANITY
-   ORIGINAL 90s RETRO SOUND ENGINE
-========================================== */
+   RETRO 8-BIT AUDIO ENGINE
+   Original Chiptune Music + Sound Effects
+========================================================= */
 
-const RetroAudio = (() => {
-  let ctx = null;
-  let master = null;
+(() => {
+  "use strict";
+
+  let audioContext = null;
+  let masterGain = null;
+  let musicGain = null;
+  let musicEnabled = true;
+  let sfxEnabled = true;
   let musicTimer = null;
   let musicStep = 0;
-  let musicEnabled = true;
-  let musicStarted = false;
 
-  const melody = [
-    659, 0, 784, 0, 880, 784, 659, 0,
-    523, 0, 659, 0, 784, 659, 523, 0
-  ];
+  const BPM = 112;
+  const beat = 60 / BPM;
 
-  const bass = [
-    131, 131, 196, 196,
-    110, 110, 165, 165
-  ];
-
-  function init() {
-    if (ctx) {
-      if (ctx.state === "suspended") ctx.resume();
+  function initializeAudio() {
+    if (audioContext) {
+      if (audioContext.state === "suspended") {
+        audioContext.resume();
+      }
       return;
     }
 
     const AudioContextClass =
       window.AudioContext || window.webkitAudioContext;
 
-    if (!AudioContextClass) return;
+    if (!AudioContextClass) {
+      console.warn("Web Audio is not supported.");
+      return;
+    }
 
-    ctx = new AudioContextClass();
-    master = ctx.createGain();
-    master.gain.value = 0.16;
-    master.connect(ctx.destination);
+    audioContext = new AudioContextClass();
+
+    masterGain = audioContext.createGain();
+    masterGain.gain.value = 0.65;
+    masterGain.connect(audioContext.destination);
+
+    musicGain = audioContext.createGain();
+    musicGain.gain.value = 0.18;
+    musicGain.connect(masterGain);
   }
 
-  function tone(freq, duration = 0.1, type = "square", volume = 0.3) {
-    if (!ctx || !master || !musicEnabled) return;
+  function note(frequency, duration, type = "square", volume = 0.15, destination = null) {
+    if (!audioContext) return;
 
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
 
-    osc.type = type;
-    osc.frequency.value = freq;
-
-    gain.gain.setValueAtTime(volume, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(
-      0.001,
-      ctx.currentTime + duration
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(
+      Math.max(30, frequency),
+      audioContext.currentTime
     );
 
-    osc.connect(gain);
-    gain.connect(master);
+    gain.gain.setValueAtTime(volume, audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(
+      0.001,
+      audioContext.currentTime + duration
+    );
 
-    osc.start();
-    osc.stop(ctx.currentTime + duration);
+    oscillator.connect(gain);
+    gain.connect(destination || masterGain);
+
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + duration);
   }
 
-  function startMusic() {
-    init();
+  function noise(duration = 0.12, volume = 0.1) {
+    if (!audioContext) return;
 
-    if (!ctx || musicStarted || !musicEnabled) return;
+    const bufferSize = Math.floor(audioContext.sampleRate * duration);
+    const buffer = audioContext.createBuffer(
+      1,
+      bufferSize,
+      audioContext.sampleRate
+    );
 
-    musicStarted = true;
-    musicStep = 0;
+    const data = buffer.getChannelData(0);
 
-    musicTimer = setInterval(() => {
-      if (!musicEnabled || !ctx) return;
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
 
-      const note = melody[musicStep % melody.length];
-      const bassNote = bass[musicStep % bass.length];
+    const source = audioContext.createBufferSource();
+    const gain = audioContext.createGain();
 
-      if (note) tone(note, 0.14, "square", 0.12);
-      tone(bassNote, 0.17, "triangle", 0.09);
+    source.buffer = buffer;
+    gain.gain.value = volume;
 
-      musicStep++;
-    }, 180);
-  }
+    source.connect(gain);
+    gain.connect(masterGain);
 
-  function stopMusic() {
-    if (musicTimer) clearInterval(musicTimer);
-    musicTimer = null;
-    musicStarted = false;
+    source.start();
   }
 
   function play(name) {
-    init();
-    if (!ctx || !musicEnabled) return;
+    initializeAudio();
+
+    if (!audioContext || !sfxEnabled) return;
 
     switch (name) {
       case "jump":
-        tone(330, 0.08);
-        tone(550, 0.12);
-        break;
-
-      case "land":
-        tone(120, 0.07, "triangle", 0.2);
-        break;
-
-      case "dialogue":
-        tone(700, 0.045, "square", 0.09);
+        note(260, 0.10, "square", 0.12);
+        note(420, 0.12, "square", 0.10);
         break;
 
       case "attack":
-        tone(180, 0.08, "sawtooth");
-        tone(90, 0.12, "square");
+        note(520, 0.06, "sawtooth", 0.12);
+        note(180, 0.10, "square", 0.08);
         break;
 
       case "hit":
-        tone(100, 0.18, "sawtooth");
+        note(110, 0.18, "sawtooth", 0.16);
+        noise(0.10, 0.08);
         break;
 
-      case "collect":
-        tone(523, 0.08);
-        tone(784, 0.12);
-        tone(1046, 0.16);
+      case "enemy":
+        note(350, 0.08, "square", 0.10);
+        note(230, 0.10, "square", 0.08);
+        note(120, 0.16, "triangle", 0.10);
         break;
 
-      case "boss":
-        tone(110, 0.25, "sawtooth");
-        tone(82, 0.35, "square");
+      case "talk":
+        note(650, 0.06, "square", 0.08);
+        note(850, 0.07, "square", 0.08);
+        break;
+
+      case "select":
+        note(440, 0.07, "square", 0.07);
+        break;
+
+      case "confirm":
+        note(440, 0.08, "square", 0.10);
+        note(660, 0.12, "square", 0.10);
         break;
 
       case "victory":
-        tone(523, 0.15);
-        tone(659, 0.15);
-        tone(784, 0.15);
-        tone(1046, 0.35);
+        [392, 494, 587, 784].forEach((frequency, index) => {
+          setTimeout(() => {
+            note(frequency, 0.18, "square", 0.10);
+          }, index * 130);
+        });
         break;
 
-      case "defeat":
-        tone(440, 0.2);
-        tone(330, 0.25);
-        tone(220, 0.4);
+      case "boss":
+        note(90, 0.5, "sawtooth", 0.15);
+        note(130, 0.4, "square", 0.08);
         break;
+
+      default:
+        note(400, 0.07, "square", 0.08);
     }
   }
 
-  function toggle() {
-    init();
-    musicEnabled = !musicEnabled;
+  const melody = [
+    392, 0, 494, 587, 0, 494, 392, 0,
+    330, 392, 494, 0, 587, 494, 392, 0,
+    440, 0, 554, 659, 0, 554, 440, 0,
+    349, 440, 554, 0, 659, 554, 440, 0
+  ];
 
-    if (!musicEnabled) {
+  const bass = [
+    98, 98, 147, 147, 82, 82, 123, 123,
+    110, 110, 165, 165, 87, 87, 131, 131
+  ];
+
+  function musicTick() {
+    if (!audioContext || !musicEnabled) return;
+
+    const melodyFrequency = melody[musicStep % melody.length];
+    const bassFrequency = bass[musicStep % bass.length];
+
+    if (melodyFrequency) {
+      note(melodyFrequency, beat * 0.65, "square", 0.055, musicGain);
+    }
+
+    if (musicStep % 2 === 0) {
+      note(bassFrequency, beat * 0.85, "triangle", 0.08, musicGain);
+    }
+
+    musicStep++;
+  }
+
+  function startMusic() {
+    initializeAudio();
+
+    if (!audioContext || musicTimer) return;
+
+    musicEnabled = true;
+    musicStep = 0;
+
+    if (musicGain) {
+      musicGain.gain.setTargetAtTime(
+        0.18,
+        audioContext.currentTime,
+        0.2
+      );
+    }
+
+    musicTick();
+    musicTimer = setInterval(musicTick, beat * 500);
+  }
+
+  function stopMusic() {
+    musicEnabled = false;
+
+    if (musicTimer) {
+      clearInterval(musicTimer);
+      musicTimer = null;
+    }
+  }
+
+  function toggleMusic() {
+    if (musicEnabled) {
       stopMusic();
-      if (master) master.gain.value = 0;
     } else {
-      if (master) master.gain.value = 0.16;
       startMusic();
     }
 
     return musicEnabled;
   }
 
-  return {
-    init,
+  function toggleSFX() {
+    sfxEnabled = !sfxEnabled;
+    return sfxEnabled;
+  }
+
+  function toggle() {
+    return toggleMusic();
+  }
+
+  function resume() {
+    initializeAudio();
+
+    if (audioContext && audioContext.state === "suspended") {
+      audioContext.resume();
+    }
+  }
+
+  // Browsers require a user interaction before playing audio.
+  document.addEventListener("pointerdown", resume, { once: true });
+  document.addEventListener("keydown", resume, { once: true });
+
+  window.RetroAudio = {
+    play,
     startMusic,
     stopMusic,
-    play,
-    toggle
+    toggleMusic,
+    toggleSFX,
+    toggle,
+    resume
   };
+
 })();
-
-/* Start retro music after the player starts the game */
-document.addEventListener("DOMContentLoaded", () => {
-  const startButton = document.getElementById("startStory");
-
-  if (startButton) {
-    startButton.addEventListener("click", () => {
-      RetroAudio.init();
-      RetroAudio.startMusic();
-    });
-  }
-
-  const nextButton = document.getElementById("nextStory");
-
-  if (nextButton) {
-    nextButton.addEventListener("click", () => {
-      RetroAudio.play("dialogue");
-    });
-  }
-
-  /* M key toggles sound */
-  document.addEventListener("keydown", event => {
-    if (event.key.toLowerCase() === "m") {
-      RetroAudio.toggle();
-    }
-
-    if (event.code === "Space") {
-      RetroAudio.play("jump");
-    }
-
-    if (event.key.toLowerCase() === "x") {
-      RetroAudio.play("attack");
-    }
-  });
-});
+```
