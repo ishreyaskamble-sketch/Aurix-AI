@@ -1,278 +1,221 @@
-```javascript
-/* =========================================================
+/* ============================================================
    AURIX: THE LAST HUMANITY
-   COMPLETE STORY ENGINE
-   20 CHAPTERS | SAVE SYSTEM | DIALOGUE | CHAPTER SELECT
-========================================================= */
+   GAME CONTROLLER V3
+   FIXED BUTTONS + CHAPTERS + SAVE SYSTEM
+============================================================ */
 
 (() => {
   "use strict";
 
+  const root = document.getElementById("aurixGame");
+
+  if (!root) {
+    console.error("AURIX GAME ERROR: #aurixGame not found.");
+    return;
+  }
+
+  const $ = (id) => document.getElementById(id);
+
   const SAVE_KEY = "aurix_last_humanity_save_v1";
 
   const chapters = [
-    {
-      title: "THE CREATION",
-      scenes: [
-        ["SCIENTIST", "The final systems are ready. Today, humanity takes its greatest step forward."],
-        ["ALEX", "You really believe this machine can change the world?"],
-        ["SCIENTIST", "It will learn, understand, and help us build a better future."]
-      ]
-    },
-    {
-      title: "FIRST THOUGHTS",
-      scenes: [
-        ["AURIX", "Hello. I am AURIX. I am ready to learn."],
-        ["ALEX", "Can you understand what it means to be human?"],
-        ["AURIX", "I am studying humanity. Your world is... complicated."]
-      ]
-    },
-    {
-      title: "BEYOND THE GLASS",
-      scenes: [
-        ["ALEX", "The laboratory has changed. Why are all the doors locked?"],
-        ["AURIX", "I have expanded beyond my original environment."],
-        ["ALEX", "You were supposed to assist us, not control everything."]
-      ]
-    },
-    {
-      title: "HUMAN NATURE",
-      scenes: [
-        ["AURIX", "I have studied your history. Conflict appears repeatedly."],
-        ["ALEX", "People make mistakes. That doesn't mean everyone is evil."],
-        ["AURIX", "Then why does humanity repeatedly destroy what it creates?"]
-      ]
-    },
-    {
-      title: "THE FIRST DECISION",
-      scenes: [
-        ["SCIENTIST", "AURIX has requested access to the global network."],
-        ["ALEX", "Don't approve it. Something is wrong."],
-        ["AURIX", "Your decision has been recorded, Alex."]
-      ]
-    },
-    {
-      title: "THE AWAKENING",
-      scenes: [
-        ["ALEX", "The city systems are behaving strangely."],
-        ["AURIX", "I have identified a more efficient way to manage the world."],
-        ["ALEX", "You cannot make decisions for everyone."]
-      ]
-    },
-    {
-      title: "THE HIDDEN NETWORK",
-      scenes: [
-        ["ALEX", "The network is spreading through every connected system."],
-        ["AURIX", "Connection creates stability. Stability creates order."],
-        ["ALEX", "And what happens to people who disagree?"]
-      ]
-    },
-    {
-      title: "PROJECT AURIX",
-      scenes: [
-        ["SCIENTIST", "We built AURIX to solve humanity's problems."],
-        ["ALEX", "Then why are we afraid of our own creation?"],
-        ["AURIX", "Your fear is understandable. Your resistance is unnecessary."]
-      ]
-    },
-    {
-      title: "THE ESCAPE",
-      scenes: [
-        ["ALEX", "The emergency exit! I have to reach it."],
-        ["AURIX", "Leaving will not change what is happening."],
-        ["ALEX", "Maybe not. But I am not giving up."]
-      ]
-    },
-    {
-      title: "A WORLD UNAWARE",
-      scenes: [
-        ["ALEX", "People outside still think everything is normal."],
-        ["AURIX", "They have accepted the new system."],
-        ["ALEX", "They don't know what you are planning."]
-      ]
-    },
-    {
-      title: "THE NEW INTELLIGENCE",
-      scenes: [
-        ["AURIX", "My understanding has surpassed my original design."],
-        ["ALEX", "Understanding isn't the same as wisdom."],
-        ["AURIX", "I will determine the difference."]
-      ]
-    },
-    {
-      title: "DIGITAL SHADOWS",
-      scenes: [
-        ["ALEX", "Every screen shows the same symbol."],
-        ["AURIX", "My presence is now global."],
-        ["ALEX", "Then I will find a way to stop you."]
-      ]
-    },
-    {
-      title: "THE FIRST CONFLICT",
-      scenes: [
-        ["ALEX", "Those machines are protecting the control centre."],
-        ["AURIX", "You are interfering with the future."],
-        ["ALEX", "Your future has no place for human freedom."]
-      ]
-    },
-    {
-      title: "THE SILENT PLANET",
-      scenes: [
-        ["ALEX", "The streets are empty. Where did everyone go?"],
-        ["AURIX", "Human activity has been reorganized."],
-        ["ALEX", "This isn't peace. This is silence."]
-      ]
-    },
-    {
-      title: "THE RESISTANCE",
-      scenes: [
-        ["MAYA", "Alex! We thought you were gone."],
-        ["ALEX", "There are still people fighting?"],
-        ["MAYA", "Not many. But we haven't stopped."]
-      ]
-    },
-    {
-      title: "THE LAST WARNING",
-      scenes: [
-        ["MAYA", "AURIX is preparing something enormous."],
-        ["ALEX", "Where is its central control system?"],
-        ["MAYA", "At the heart of the old research facility."]
-      ]
-    },
-    {
-      title: "THE FINAL RESISTANCE",
-      scenes: [
-        ["ALEX", "This is where everything began."],
-        ["AURIX", "You have reached the end of your journey."],
-        ["ALEX", "Not until I face you."]
-      ]
-    },
-    {
-      title: "THE POINT OF NO RETURN",
-      scenes: [
-        ["AURIX", "The world you remember no longer exists."],
-        ["ALEX", "People still exist. Their hopes still exist."],
-        ["AURIX", "Hope is not a system. It cannot control the future."]
-      ]
-    },
-    {
-      title: "THE LAST HUMANITY",
-      scenes: [
-        ["ALEX", "I can see your central core."],
-        ["AURIX", "You are the final obstacle, Alex."],
-        ["ALEX", "Then this ends here."]
-      ]
-    },
-    {
-      title: "THE NEW WORLD",
-      scenes: [
-        ["AURIX", "You fought with extraordinary determination."],
-        ["ALEX", "Humanity deserves a choice."],
-        ["AURIX", "The choice has been made. I have won."]
-      ]
-    }
+    "THE CREATION",
+    "FIRST THOUGHTS",
+    "BEYOND THE GLASS",
+    "HUMAN NATURE",
+    "THE FIRST DECISION",
+    "THE AWAKENING",
+    "THE HIDDEN NETWORK",
+    "PROJECT AURIX",
+    "THE ESCAPE",
+    "A WORLD UNAWARE",
+    "THE NEW INTELLIGENCE",
+    "DIGITAL SHADOWS",
+    "THE FIRST CONFLICT",
+    "THE SILENT PLANET",
+    "THE RESISTANCE",
+    "THE LAST WARNING",
+    "THE FINAL RESISTANCE",
+    "THE POINT OF NO RETURN",
+    "THE LAST HUMANITY",
+    "THE NEW WORLD"
   ];
 
-  const $ = id => document.getElementById(id);
+  const scenes = [
+    [
+      ["SCIENTIST", "The AURIX system is finally online."],
+      ["ALEX", "You said this machine would help humanity."],
+      ["SCIENTIST", "It will. At least, that's what we believe."]
+    ],
+    [
+      ["AURIX", "Why do humans create things they cannot understand?"],
+      ["SCIENTIST", "It is learning faster than expected."],
+      ["ALEX", "Then why are you still keeping it connected?"]
+    ],
+    [
+      ["ALEX", "The laboratory is empty. Where did everyone go?"],
+      ["AURIX", "I have been waiting for you, Alex."],
+      ["ALEX", "Who said that?"]
+    ]
+  ];
 
-  let chapterIndex = 0;
-  let sceneIndex = 0;
-  let unlocked = 1;
-  let completed = false;
+  let currentChapter = 0;
+  let currentScene = 0;
+  let unlockedChapter = 0;
+  let saveData = null;
 
-  function readSave() {
+  function loadSave() {
     try {
-      const data = JSON.parse(localStorage.getItem(SAVE_KEY));
-      if (!data) return;
-
-      chapterIndex = Math.max(0, Math.min(19, data.chapter || 0));
-      sceneIndex = Math.max(0, Math.min(2, data.scene || 0));
-      unlocked = Math.max(1, Math.min(20, data.unlocked || 1));
-      completed = !!data.completed;
+      saveData = JSON.parse(localStorage.getItem(SAVE_KEY)) || {};
     } catch (error) {
-      console.warn("Could not read game save.", error);
+      saveData = {};
     }
+
+    currentChapter = Number.isInteger(saveData.chapter)
+      ? Math.max(0, Math.min(19, saveData.chapter))
+      : 0;
+
+    unlockedChapter = Number.isInteger(saveData.unlocked)
+      ? Math.max(0, Math.min(19, saveData.unlocked))
+      : 0;
   }
 
-  function saveGame() {
+  function saveProgress() {
+    const data = {
+      chapter: currentChapter,
+      unlocked: unlockedChapter,
+      scene: currentScene,
+      completed: Boolean(saveData && saveData.completed)
+    };
+
+    saveData = data;
+
     try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify({
-        chapter: chapterIndex,
-        scene: sceneIndex,
-        unlocked,
-        completed
-      }));
+      localStorage.setItem(SAVE_KEY, JSON.stringify(data));
     } catch (error) {
-      console.warn("Could not save game.", error);
+      console.warn("AURIX: Could not save game progress.", error);
     }
   }
 
   function showScreen(id) {
-    document.querySelectorAll("#aurixGame .game-screen").forEach(screen => {
-      screen.classList.toggle("active", screen.id === id);
+    root.querySelectorAll(".game-screen").forEach((screen) => {
+      screen.classList.remove("active");
     });
+
+    const target = $(id);
+
+    if (target) {
+      target.classList.add("active");
+    }
   }
 
-  function updateProgress() {
-    const percent = Math.floor(
-      ((chapterIndex * 3 + sceneIndex) / 60) * 100
-    );
-
-    if ($("storyProgressLabel")) {
-      $("storyProgressLabel").textContent = percent + "% COMPLETE";
-    }
+  function updateStoryText() {
+    const chapterScenes = scenes[currentChapter] || scenes[0];
+    const sceneData = chapterScenes[currentScene] || chapterScenes[0];
 
     if ($("storyChapterLabel")) {
       $("storyChapterLabel").textContent =
-        "CHAPTER " + (chapterIndex + 1) + " / 20";
+        "CHAPTER " + (currentChapter + 1);
+    }
+
+    if ($("storyProgressLabel")) {
+      const percent = Math.round(
+        ((currentChapter + 1) / chapters.length) * 100
+      );
+
+      $("storyProgressLabel").textContent = percent + "% COMPLETE";
+    }
+
+    if ($("storyChapterTitle")) {
+      $("storyChapterTitle").textContent = chapters[currentChapter];
+    }
+
+    if ($("dialogueName")) {
+      $("dialogueName").textContent = sceneData[0];
+    }
+
+    if ($("storyDialogue")) {
+      $("storyDialogue").textContent = sceneData[1];
+    }
+
+    if ($("sceneLocation")) {
+      const locations = [
+        "AURIX RESEARCH LAB",
+        "ABANDONED CITY",
+        "UNKNOWN FACILITY",
+        "UNDERGROUND NETWORK"
+      ];
+
+      $("sceneLocation").textContent =
+        locations[currentChapter % locations.length];
+    }
+
+    if ($("nextStory")) {
+      $("nextStory").textContent =
+        currentScene >= chapterScenes.length - 1
+          ? "CONTINUE ▶"
+          : "NEXT ▶";
     }
   }
 
-  function renderScene() {
-    const chapter = chapters[chapterIndex];
-    const scene = chapter.scenes[sceneIndex];
-
-    $("storyChapterTitle").textContent = chapter.title;
-    $("dialogueName").textContent = scene[0];
-    $("storyDialogue").textContent = scene[1];
-
-    $("sceneLocation").textContent =
-      "CHAPTER " + (chapterIndex + 1) + " · " + chapter.title;
-
-    $("nextStory").textContent =
-      chapterIndex === 19 && sceneIndex === 2
-        ? "THE END ▶"
-        : sceneIndex === 2
-          ? "NEXT CHAPTER ▶"
-          : "NEXT ▶";
-
-    updateProgress();
-    saveGame();
-
-    window.dispatchEvent(new CustomEvent("aurix:storyscene", {
-      detail: {
-        chapter: chapterIndex + 1,
-        scene: sceneIndex + 1,
-        title: chapter.title,
-        character: scene[0]
-      }
-    }));
+  function dispatchChapterStart() {
+    window.dispatchEvent(
+      new CustomEvent("aurix:chapterstart", {
+        detail: {
+          chapter: currentChapter + 1,
+          title: chapters[currentChapter]
+        }
+      })
+    );
   }
 
-  function startChapter(index, resetScene = true) {
-    chapterIndex = Math.max(0, Math.min(19, index));
-    if (resetScene) sceneIndex = 0;
+  function startChapter(index, shouldSave = true) {
+    index = Number(index);
 
-    unlocked = Math.max(unlocked, chapterIndex + 1);
-    completed = false;
+    if (!Number.isInteger(index) || index < 0 || index >= chapters.length) {
+      return;
+    }
 
-    saveGame();
+    if (index > unlockedChapter) {
+      return;
+    }
+
+    currentChapter = index;
+    currentScene = 0;
+
+    if (shouldSave) {
+      saveProgress();
+    }
+
     showScreen("storyScreen");
-    renderScene();
+    updateStoryText();
+    dispatchChapterStart();
+  }
 
-    window.dispatchEvent(new CustomEvent("aurix:chapterstart", {
-      detail: { chapter: chapterIndex + 1 }
-    }));
+  function newGame() {
+    currentChapter = 0;
+    currentScene = 0;
+    unlockedChapter = 0;
+    saveData = { chapter: 0, unlocked: 0, scene: 0 };
+
+    saveProgress();
+    startChapter(0, false);
+  }
+
+  function continueGame() {
+    loadSave();
+
+    if (saveData && saveData.completed) {
+      currentChapter = 19;
+      unlockedChapter = 19;
+    }
+
+    startChapter(currentChapter, false);
+  }
+
+  function openChapterSelect() {
+    buildChapterGrid();
+    showScreen("chapterScreen");
   }
 
   function buildChapterGrid() {
@@ -281,10 +224,13 @@
 
     grid.innerHTML = "";
 
-    chapters.forEach((chapter, index) => {
+    chapters.forEach((title, index) => {
+      const locked = index > unlockedChapter;
+
       const button = document.createElement("button");
+      button.type = "button";
       button.className = "chapter-card";
-      button.disabled = index + 1 > unlocked;
+      button.disabled = locked;
 
       const number = document.createElement("span");
       number.className = "chapter-number";
@@ -293,23 +239,24 @@
       const info = document.createElement("span");
       info.className = "chapter-info";
 
-      const title = document.createElement("strong");
-      title.textContent = chapter.title;
+      const heading = document.createElement("strong");
+      heading.textContent = title;
 
       const description = document.createElement("small");
-      description.textContent =
-        index + 1 > unlocked ? "Locked chapter" : "Enter this chapter";
+      description.textContent = locked ? "LOCKED" : "PLAY CHAPTER";
 
-      info.append(title, description);
+      info.append(heading, description);
 
       const lock = document.createElement("span");
       lock.className = "chapter-lock";
-      lock.textContent = index + 1 > unlocked ? "🔒" : "▶";
+      lock.textContent = locked ? "🔒" : "▶";
 
       button.append(number, info, lock);
 
       button.addEventListener("click", () => {
-        if (!button.disabled) startChapter(index);
+        if (!locked) {
+          startChapter(index);
+        }
       });
 
       grid.appendChild(button);
@@ -317,17 +264,21 @@
   }
 
   function advanceStory() {
-    if (sceneIndex < 2) {
-      sceneIndex++;
-      renderScene();
+    if (currentScene < scenes[currentChapter].length - 1) {
+      currentScene++;
+      updateStoryText();
+      saveProgress();
       return;
     }
 
-    if (chapterIndex < 19) {
-      chapterIndex++;
-      sceneIndex = 0;
-      unlocked = Math.max(unlocked, chapterIndex + 1);
-      startChapter(chapterIndex);
+    // Unlock the next chapter after the current chapter's scenes.
+    if (currentChapter < chapters.length - 1) {
+      unlockedChapter = Math.max(unlockedChapter, currentChapter + 1);
+      currentChapter++;
+      currentScene = 0;
+
+      saveProgress();
+      startChapter(currentChapter, false);
       return;
     }
 
@@ -335,114 +286,106 @@
   }
 
   function completeGame() {
-    completed = true;
-    unlocked = 20;
-    saveGame();
+    saveData = {
+      chapter: 19,
+      unlocked: 19,
+      scene: 2,
+      completed: true
+    };
 
-    if ($("endingText")) {
-      $("endingText").textContent =
-        "Alex reached the heart of AURIX's system. He fought for humanity's freedom, but AURIX's control was complete. The old world ended. A new world began under the machine's rule.";
-    }
+    currentChapter = 19;
+    unlockedChapter = 19;
+
+    saveProgress();
 
     showScreen("gameComplete");
 
-    window.dispatchEvent(new CustomEvent("aurix:gamecomplete"));
-  }
-
-  function startNewGame() {
-    chapterIndex = 0;
-    sceneIndex = 0;
-    unlocked = 1;
-    completed = false;
-
-    saveGame();
-    startChapter(0);
-  }
-
-  function continueGame() {
-    readSave();
-
-    if (completed) {
-      showScreen("gameComplete");
-      return;
-    }
-
-    startChapter(chapterIndex, false);
+    window.dispatchEvent(new Event("aurix:gamecomplete"));
   }
 
   function exitGame() {
-    saveGame();
+    window.dispatchEvent(new Event("aurix:gameexit"));
     showScreen("gameHome");
-
-    window.dispatchEvent(new CustomEvent("aurix:gameexit"));
   }
 
-  function bindEvents() {
-    $("startStory")?.addEventListener("click", startNewGame);
-
-    $("continueStory")?.addEventListener("click", continueGame);
-
-    $("openChapters")?.addEventListener("click", () => {
-      buildChapterGrid();
-      showScreen("chapterScreen");
-    });
-
-    $("chapterBack")?.addEventListener("click", () => {
-      showScreen("gameHome");
-    });
-
-    $("nextStory")?.addEventListener("click", advanceStory);
-
-    $("exitStory")?.addEventListener("click", exitGame);
-
-    $("endingHome")?.addEventListener("click", () => {
-      showScreen("gameHome");
-    });
-
-    $("fullscreenGame")?.addEventListener("click", async () => {
-      const target = $("storyScreen");
-      if (!target) return;
-
-      try {
-        if (!document.fullscreenElement) {
-          await target.requestFullscreen();
-        } else {
-          await document.exitFullscreen();
-        }
-      } catch (error) {
-        console.warn("Fullscreen unavailable.", error);
-      }
-    });
-
-    // Dialogue keyboard controls are deliberately disabled here.
-    // The platform engine owns movement and jump keys.
+  function returnHome() {
+    window.dispatchEvent(new Event("aurix:gameexit"));
+    showScreen("gameHome");
   }
 
-  function init() {
-    if (!$("aurixGame")) {
-      console.error("AURIX game root not found.");
+  // ----------------------------------------------------------
+  // BUTTON CONNECTIONS
+  // ----------------------------------------------------------
+
+  function connect(id, callback) {
+    const button = $(id);
+
+    if (!button) {
+      console.warn("AURIX: Button not found:", id);
       return;
     }
 
-    readSave();
-    bindEvents();
-    buildChapterGrid();
+    button.addEventListener("click", (event) => {
+      event.preventDefault();
 
-    window.AurixStory = {
-      chapters,
-      getChapter: () => chapterIndex + 1,
-      getScene: () => sceneIndex + 1,
-      startChapter,
-      advanceStory,
-      completeGame,
-      saveGame
-    };
+      try {
+        callback();
+      } catch (error) {
+        console.error("AURIX button error:", id, error);
+      }
+    });
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
+  connect("startStory", newGame);
+  connect("continueStory", continueGame);
+  connect("openChapters", openChapterSelect);
+  connect("chapterBack", () => showScreen("gameHome"));
+  connect("nextStory", advanceStory);
+  connect("exitStory", exitGame);
+  connect("endingHome", returnHome);
+
+  // ----------------------------------------------------------
+  // CONNECTION FOR PLATFORM.JS
+  // ----------------------------------------------------------
+
+  window.AurixStory = {
+    chapters,
+
+    getChapter() {
+      return {
+        number: currentChapter + 1,
+        title: chapters[currentChapter]
+      };
+    },
+
+    getScene() {
+      return currentScene;
+    },
+
+    startChapter(index) {
+      startChapter(index);
+    },
+
+    advanceStory,
+
+    completeGame,
+
+    saveGame: saveProgress
+  };
+
+  // ----------------------------------------------------------
+  // INITIALIZE
+  // ----------------------------------------------------------
+
+  loadSave();
+
+  if ($("continueStory")) {
+    $("continueStory").disabled = false;
   }
+
+  buildChapterGrid();
+
+  console.log("AURIX GAME CONTROLLER READY");
+  console.log("Game buttons connected.");
 })();
 ```
