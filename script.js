@@ -1,6 +1,7 @@
 /* ==================================================
-   AURIX AI — DREAMSCAPE FRONTEND JAVASCRIPT
+   AURIX AI — COMPLETE FRONTEND JAVASCRIPT
    Chat • Images • History • Voice • Navigation
+   THE LAST HUMANITY integration
 ================================================== */
 
 const API_URL = "https://nova-ai-backend.ishreyaskamble.workers.dev";
@@ -399,7 +400,6 @@ async function regenerate(index) {
   saveChats();
   renderChat();
 
-  // Resend without inserting a duplicate user message.
   await sendMessage(prompt);
 }
 
@@ -444,7 +444,6 @@ async function generateImage() {
     }
 
     const image = document.createElement("img");
-
     image.alt = "AURIX generated artwork";
 
     if (
@@ -480,20 +479,6 @@ async function generateImage() {
   }
 }
 
-/* GAME MAKER */
-
-async function generateGame() {
-  const prompt = $("gamePrompt").value.trim();
-
-  if (!prompt || busy) return;
-
-  $("gameStatus").textContent =
-    "Game generation is not connected yet. Your Worker needs a game-generation endpoint.";
-
-  // No game endpoint is assumed.
-  // We need to inspect your Worker before connecting this feature.
-}
-
 /* VOICE INPUT */
 
 function startVoice() {
@@ -507,7 +492,6 @@ function startVoice() {
   }
 
   const recognition = new Recognition();
-
   recognition.lang = "en-IN";
 
   recognition.onstart = () => setStatus("Listening...");
@@ -585,7 +569,7 @@ function showPage(name) {
   const titles = {
     chat: "✦ AURIX AI",
     image: "Image Generator",
-    game: "Game Maker"
+    game: "THE LAST HUMANITY"
   };
 
   $("pageTitle").textContent = titles[name] || "AURIX AI";
@@ -593,13 +577,13 @@ function showPage(name) {
   closeSidebar();
 }
 
+/* NAVIGATION EVENTS */
+
 document.querySelectorAll(".nav-item").forEach(button => {
   button.addEventListener("click", () => {
     showPage(button.dataset.page);
   });
 });
-
-/* WELCOME SUGGESTIONS */
 
 document.querySelectorAll(".suggestion").forEach(button => {
   button.addEventListener("click", () => {
@@ -666,7 +650,6 @@ $("documentButton").addEventListener("click", () => {
 });
 
 $("generateImage").addEventListener("click", generateImage);
-$("generateGame").addEventListener("click", generateGame);
 
 /* INITIALIZE */
 
