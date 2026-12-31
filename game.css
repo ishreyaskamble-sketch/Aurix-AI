@@ -1,31 +1,37 @@
 /* =========================================================
    AURIX: THE LAST HUMANITY
-   90s RETRO HORROR GAME — MATCHED TO YOUR INDEX.HTML
+   PS1 SURVIVAL HORROR — VISUAL ENGINE V5
+   FIXED CAMERA • 90s RETRO • CINEMATIC
 ========================================================= */
 
 .aurix-game {
-  --bg: #080a14;
-  --panel: #111729;
-  --border: #35405b;
-  --cyan: #68e8ef;
-  --purple: #a78bfa;
-  --red: #f34e65;
-  --gold: #f6d27b;
-  --white: #f0f1fa;
-  --muted: #9ca7bf;
+  --black: #08090d;
+  --dark: #101116;
+  --panel: #171920;
+  --border: #41434b;
+  --white: #d9d9d2;
+  --muted: #85878b;
+  --red: #b9363d;
+  --cyan: #8aafb0;
+  --gold: #c7a66d;
 
   position: relative;
   width: 100%;
   min-height: 650px;
   overflow: hidden;
-  background: var(--bg);
   color: var(--white);
-  font-family: "Space Grotesk", monospace;
+  background: var(--black);
+  font-family: "Courier New", monospace;
+  isolation: isolate;
 }
 
-.aurix-game * {
+.aurix-game *,
+.aurix-game *::before,
+.aurix-game *::after {
   box-sizing: border-box;
 }
+
+/* ================= SCREEN MANAGEMENT ================= */
 
 .game-screen {
   display: none;
@@ -42,29 +48,28 @@
 /* ================= TITLE SCREEN ================= */
 
 #gameHome {
-  min-height: 650px;
   justify-content: center;
   align-items: center;
+  padding: 30px 20px;
   text-align: center;
-  padding: 35px 20px;
+
   background:
-    radial-gradient(ellipse at 50% 50%, #1a2444 0%, transparent 55%),
-    linear-gradient(#080b18, #090d19);
+    linear-gradient(90deg, #00000070, transparent 50%, #00000070),
+    radial-gradient(ellipse at center, #34333a 0%, #15151b 48%, #050609 100%);
 }
 
 .game-hero {
-  width: min(100%, 760px);
+  width: min(100%, 720px);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 22px;
+  gap: 20px;
 }
 
 .game-overline {
-  color: var(--cyan);
+  color: #a7a9a6;
   font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 5px;
+  letter-spacing: 6px;
 }
 
 .game-logo {
@@ -73,13 +78,17 @@
   display: grid;
   place-items: center;
   position: relative;
-  background: #101a30;
-  border: 3px solid var(--cyan);
-  box-shadow: 0 0 35px #68e8ef30;
-  color: var(--cyan);
+
+  border: 2px solid #777b7c;
+  background: linear-gradient(145deg, #24292c, #08090d);
+
+  color: #d3d8d4;
   font-size: 65px;
   font-weight: 900;
-  animation: aurixLogo 3s ease-in-out infinite;
+
+  box-shadow:
+    0 0 35px #aeb9b51a,
+    inset 0 0 20px #ffffff08;
 }
 
 .game-logo span {
@@ -89,93 +98,91 @@
 .game-logo small {
   position: absolute;
   top: 115px;
-  width: 240px;
-  color: var(--muted);
+  width: 260px;
+  color: #888b8d;
   font-size: 9px;
   letter-spacing: 4px;
 }
 
-@keyframes aurixLogo {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-7px); }
-}
-
 .game-tagline {
-  margin: 25px 0 0;
-  color: #c1c9df;
-  font-size: 14px;
-  line-height: 2;
+  margin-top: 25px;
+  color: #a5a5a2;
+  font-size: 12px;
+  line-height: 2.2;
+  letter-spacing: 2px;
 }
 
 .game-home-actions {
-  width: min(100%, 310px);
+  width: min(100%, 300px);
   display: flex;
   flex-direction: column;
-  gap: 11px;
-  margin-top: 5px;
+  gap: 10px;
+  margin-top: 10px;
 }
 
 .game-primary,
 .game-secondary,
 .game-back {
-  min-height: 46px;
+  min-height: 44px;
   padding: 12px 18px;
-  border: 2px solid var(--cyan);
-  background: var(--cyan);
-  color: #07101b;
+
+  border: 1px solid #64686a;
+  background: #1b1d21;
+  color: #d9d9d2;
+
   font-family: inherit;
   font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 1.5px;
+  font-weight: bold;
+  letter-spacing: 2px;
+
   cursor: pointer;
-  transition: .18s ease;
+  transition: .2s ease;
+}
+
+.game-primary {
+  border-color: #a6aaa5;
+  background: #b5b6ad;
+  color: #101116;
 }
 
 .game-primary:hover {
-  background: #b4faff;
-  transform: translateY(-2px);
-  box-shadow: 0 5px 20px #68e8ef35;
-}
-
-.game-secondary,
-.game-back {
-  border-color: var(--border);
-  background: #151d31;
-  color: var(--white);
+  background: #e0e0d4;
+  box-shadow: 0 0 20px #d9d9d220;
 }
 
 .game-secondary:hover,
 .game-back:hover {
-  border-color: var(--cyan);
-  color: var(--cyan);
-  transform: translateY(-2px);
+  border-color: #b7b9b1;
+  background: #292b30;
+  color: white;
 }
 
 .game-meta {
   display: flex;
-  flex-wrap: wrap;
   justify-content: center;
-  gap: 20px;
+  flex-wrap: wrap;
+  gap: 18px;
   margin-top: 15px;
-  color: #76829f;
+  color: #777a7d;
   font-size: 9px;
   letter-spacing: 2px;
 }
 
 .game-controls-hint {
-  color: #8d99b4;
+  color: #777a7d;
   font-size: 10px;
-  line-height: 1.8;
+  line-height: 2;
 }
 
-/* ================= CHAPTER SELECT ================= */
+/* ================= CHAPTER SELECTION ================= */
 
 #chapterScreen {
-  padding: 30px clamp(14px, 4vw, 45px);
   flex-direction: column;
+  padding: 30px clamp(15px, 4vw, 45px);
+
   background:
-    radial-gradient(ellipse at top, #202b4c, transparent 65%),
-    var(--bg);
+    radial-gradient(ellipse at top, #28282d, transparent 65%),
+    #090a0e;
 }
 
 .game-section-heading {
@@ -185,67 +192,71 @@
 .game-section-heading > span {
   display: block;
   margin-top: 25px;
-  color: var(--cyan);
+  color: #9ba4a0;
   font-size: 10px;
   letter-spacing: 4px;
 }
 
 .game-section-heading h2 {
-  margin: 10px 0;
+  margin: 12px 0;
+  color: #deded5;
   font-size: clamp(25px, 5vw, 38px);
+  letter-spacing: 2px;
 }
 
 .game-section-heading p {
-  color: var(--muted);
+  color: #85878b;
   font-size: 12px;
-}
-
-.game-back {
-  min-height: 36px;
-  padding: 8px 14px;
+  line-height: 1.8;
 }
 
 .chapter-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 10px;
   width: 100%;
 }
 
 .chapter-card {
-  min-height: 78px;
+  min-height: 76px;
   display: flex;
   align-items: center;
-  gap: 13px;
-  padding: 13px;
-  border: 1px solid var(--border);
-  background: #121a2d;
-  color: var(--white);
+  gap: 12px;
+
+  padding: 12px;
+
+  border: 1px solid #34363d;
+  background: linear-gradient(135deg, #1a1b20, #101116);
+  color: #d6d6ce;
+
   text-align: left;
+  font-family: inherit;
   cursor: pointer;
   transition: .2s ease;
 }
 
 .chapter-card:hover:not(:disabled) {
-  border-color: var(--cyan);
-  background: #1c2943;
+  border-color: #9a9b91;
+  background: #28292d;
   transform: translateY(-2px);
 }
 
 .chapter-card:disabled {
-  opacity: .4;
+  opacity: .35;
   cursor: not-allowed;
 }
 
 .chapter-number {
-  min-width: 38px;
-  height: 38px;
+  min-width: 37px;
+  height: 37px;
   display: grid;
   place-items: center;
-  background: #25304a;
-  color: var(--cyan);
-  font-size: 12px;
-  font-weight: 900;
+
+  background: #292a2e;
+  border: 1px solid #4b4c4d;
+
+  color: #b8b9af;
+  font-size: 10px;
 }
 
 .chapter-info {
@@ -253,144 +264,324 @@
   flex: 1;
   flex-direction: column;
   gap: 5px;
-}
-
-.chapter-info strong {
   font-size: 11px;
 }
 
-.chapter-info small {
-  color: var(--muted);
+.chapter-lock {
+  color: #898b8b;
   font-size: 9px;
 }
 
-.chapter-lock {
-  color: var(--muted);
+.game-back {
+  min-height: 35px;
+  margin-top: 20px;
 }
 
-/* ================= GAMEPLAY SCREEN ================= */
+/* ================= GAMEPLAY ================= */
 
 #storyScreen {
   min-height: 650px;
   flex-direction: column;
-  background: #080a14;
+  background: #08090d;
 }
 
+/* TOP BAR */
+
 .story-topbar {
-  min-height: 48px;
+  min-height: 49px;
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
   gap: 12px;
+
   padding: 8px 15px;
-  border-bottom: 1px solid #303a54;
-  background: #101729;
+
+  border-bottom: 1px solid #393b3e;
+  background: #111216;
   z-index: 5;
 }
 
 #storyChapterLabel {
-  color: var(--cyan);
+  color: #b9b9ae;
   font-size: 10px;
-  font-weight: 900;
+  font-weight: bold;
   letter-spacing: 2px;
 }
 
 #storyProgressLabel {
-  color: var(--muted);
+  color: #777a7d;
   font-size: 10px;
 }
 
 .story-topbar .game-secondary {
-  min-height: 32px;
-  padding: 6px 10px;
+  min-height: 31px;
+  padding: 6px 12px;
   font-size: 9px;
 }
 
+/* ================= FIXED CAMERA SCENE ================= */
+
 .story-scene {
-  width: 100%;
-  height: clamp(300px, 55vw, 560px);
-  min-height: 300px;
   position: relative;
+  width: 100%;
+  height: clamp(330px, 57vw, 560px);
+  min-height: 330px;
+
   overflow: hidden;
   isolation: isolate;
-  background: #080b18;
-  border-bottom: 2px solid #303a54;
+
+  background: #101116;
+  border-bottom: 2px solid #41434b;
 }
+
+/* Game canvas */
 
 #aurixPlatformCanvas {
   position: absolute;
   inset: 0;
+
   z-index: 1;
+
   display: block;
   width: 100%;
   height: 100%;
+
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
 
+/* Cinematic vignette */
+
+.story-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+
+  pointer-events: none;
+
+  background:
+    linear-gradient(
+      90deg,
+      #00000055,
+      transparent 12%,
+      transparent 88%,
+      #00000055
+    ),
+    linear-gradient(
+      0deg,
+      #00000060,
+      transparent 25%,
+      #00000018
+    ),
+    radial-gradient(
+      ellipse,
+      transparent 35%,
+      #0000004d 100%
+    );
+}
+
+/* Scanline overlay */
+
+.story-scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+
+  pointer-events: none;
+
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 2px,
+    #00000024 3px,
+    transparent 4px
+  );
+
+  opacity: .55;
+}
+
 .scene-location {
   position: absolute;
-  top: 13px;
-  left: 13px;
-  z-index: 3;
-  padding: 7px 11px;
-  border: 1px solid #68e8ef55;
-  background: #080b18dd;
-  color: var(--cyan);
+  top: 14px;
+  left: 14px;
+  z-index: 4;
+
+  padding: 8px 12px;
+
+  border-left: 3px solid #9ba69d;
+  background: #08090ddd;
+
+  color: #d2d4cb;
   font-size: 9px;
-  font-weight: 900;
+  font-weight: bold;
   letter-spacing: 2px;
+
   pointer-events: none;
 }
 
-/* Dialogue is hidden by the gameplay engine.
-   It can be shown later for character conversations. */
+/* ================= STORY DIALOGUE ================= */
 
 .story-content {
   position: relative;
-  z-index: 4;
-  padding: 16px;
-  background: #101729;
+  z-index: 5;
+
+  padding: 17px;
+
+  border-top: 1px solid #383a3e;
+  background:
+    linear-gradient(135deg, #1b1c20, #101116);
 }
 
 .story-chapter-title {
-  color: var(--gold);
-  font-size: 20px;
+  margin: 0 0 12px;
+  color: #b7a47d;
+  font-size: 19px;
+  letter-spacing: 2px;
 }
 
-.story-dialogue-name {
-  color: var(--cyan);
+.story-dialogue-name,
+#dialogueName {
+  display: block;
+  margin-bottom: 8px;
+
+  color: #aeb9b1;
   font-size: 11px;
-  font-weight: 900;
+  font-weight: bold;
+  letter-spacing: 3px;
 }
 
-.story-dialogue {
-  color: #dce4f5;
+.story-dialogue,
+#storyDialogue {
+  min-height: 40px;
+
+  color: #d3d4ce;
   font-size: 12px;
-  line-height: 1.8;
+  line-height: 1.9;
+  letter-spacing: .3px;
 }
 
 .story-actions {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 10px;
+  margin-top: 12px;
 }
 
-/* ================= ENDING ================= */
+/* ================= NEW HORROR HUD ================= */
+
+#aurixHUD {
+  position: relative;
+  z-index: 5;
+
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+
+  padding: 15px 17px;
+
+  border-top: 1px solid #393b40;
+  background:
+    linear-gradient(135deg, #191a1f, #0e0f13);
+
+  color: #deded6;
+  font-family: "Courier New", monospace;
+}
+
+#aurixHUD strong {
+  display: block;
+  margin-bottom: 9px;
+
+  color: #b4b5aa;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.aurix-hud-health,
+.aurix-hud-inventory {
+  flex: 1;
+  min-width: 130px;
+}
+
+.aurix-hud-health span {
+  display: block;
+  color: #c5c5bc;
+  font-size: 11px;
+}
+
+#aurixHP {
+  color: #d7d7cb;
+}
+
+.aurix-hp-track {
+  height: 9px;
+  margin-top: 8px;
+
+  overflow: hidden;
+
+  border: 1px solid #5b5b55;
+  background: #29292a;
+}
+
+#aurixHPBar {
+  width: 100%;
+  height: 100%;
+
+  background: #7d9c7a;
+
+  transition:
+    width .3s ease,
+    background .3s ease;
+}
+
+#aurixHPStatus {
+  display: block;
+  margin-top: 6px;
+
+  color: #92938a;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+#aurixItems {
+  color: #c2c4ba;
+  font-size: 11px;
+  line-height: 1.9;
+}
+
+.aurix-hud-controls {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+
+  color: #81837e;
+  font-size: 9px;
+  letter-spacing: .5px;
+}
+
+/* ================= GAME ENDING ================= */
 
 #gameComplete {
-  min-height: 650px;
   justify-content: center;
   align-items: center;
+
+  min-height: 650px;
   padding: 30px 20px;
+
   text-align: center;
+
   background:
-    radial-gradient(ellipse at center, #30203b, transparent 60%),
-    #080a14;
+    radial-gradient(ellipse at center, #352125, transparent 65%),
+    #08090d;
 }
 
 .ending-content {
   width: min(100%, 600px);
+
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -400,25 +591,30 @@
 .ending-symbol {
   width: 90px;
   height: 90px;
+
   display: grid;
   place-items: center;
-  border: 2px solid var(--red);
-  color: var(--red);
+
+  border: 2px solid #a53b43;
+  color: #b94b52;
+
   font-size: 48px;
-  font-weight: 900;
-  box-shadow: 0 0 30px #f34e6530;
+
+  box-shadow: 0 0 35px #a53b4330;
 }
 
 .ending-content h2 {
   margin: 0;
-  font-size: clamp(28px, 5vw, 45px);
+  color: #d2c7c2;
+  font-size: clamp(27px, 5vw, 45px);
+  letter-spacing: 3px;
 }
 
 .ending-content p {
   max-width: 500px;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.9;
+  color: #99918f;
+  font-size: 12px;
+  line-height: 2;
 }
 
 /* ================= FULLSCREEN ================= */
@@ -427,7 +623,7 @@
   width: 100%;
   height: 100%;
   min-height: 0;
-  background: #080a14;
+  background: #08090d;
 }
 
 #storyScreen:fullscreen .story-scene {
@@ -436,21 +632,23 @@
   min-height: 0;
 }
 
+/* ================= INTERACTION ================= */
+
+.aurix-game button:focus-visible {
+  outline: 2px solid #b8c3b8;
+  outline-offset: 3px;
+}
+
+.aurix-game button:active:not(:disabled) {
+  transform: scale(.98);
+}
+
 /* ================= RESPONSIVE ================= */
 
 @media (max-width: 650px) {
   .aurix-game,
   .game-screen {
     min-height: 600px;
-  }
-
-  #gameHome {
-    min-height: 600px;
-  }
-
-  .game-meta {
-    gap: 10px;
-    font-size: 8px;
   }
 
   .chapter-grid {
@@ -462,23 +660,42 @@
   }
 
   .story-scene {
-    height: 330px;
+    height: 350px;
+  }
+
+  #aurixHUD {
+    gap: 12px;
+  }
+
+  .aurix-hud-controls {
+    width: 100%;
+    padding-top: 10px;
+    border-top: 1px solid #303136;
   }
 }
 
 @media (max-width: 390px) {
   .game-logo {
-    width: 82px;
-    height: 82px;
+    width: 80px;
+    height: 80px;
   }
 
   .game-tagline {
-    font-size: 12px;
+    font-size: 10px;
   }
 
-  .game-primary,
-  .game-secondary {
-    font-size: 10px;
+  .story-scene {
+    height: 300px;
   }
 }
 
+/* ================= REDUCED MOTION ================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .aurix-game *,
+  .aurix-game *::before,
+  .aurix-game *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
