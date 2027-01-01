@@ -658,3 +658,14 @@ showPage("chat");
 setStatus("Ready");
 
 console.log("AURIX AI loaded successfully.");
+document.addEventListener("keydown", (e) => {
+  const el = e.target;
+
+  if (
+    el.matches("input, textarea, [contenteditable='true']")
+  ) {
+    return;
+  }
+
+  // Put your game keyboard shortcuts below.
+});
