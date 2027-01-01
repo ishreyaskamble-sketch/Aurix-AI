@@ -1,7 +1,7 @@
 /* ==================================================
    AURIX AI — COMPLETE FRONTEND JAVASCRIPT
    Chat • Images • History • Voice • Navigation
-   THE LAST HUMANITY integration
+   Old game page removed
 ================================================== */
 
 const API_URL = "https://nova-ai-backend.ishreyaskamble.workers.dev";
@@ -568,11 +568,13 @@ function showPage(name) {
 
   const titles = {
     chat: "✦ AURIX AI",
-    image: "Image Generator",
-    game: "THE LAST HUMANITY"
+    image: "Image Generator"
   };
 
-  $("pageTitle").textContent = titles[name] || "AURIX AI";
+  const pageTitle = $("pageTitle");
+  if (pageTitle) {
+    pageTitle.textContent = titles[name] || "AURIX AI";
+  }
 
   closeSidebar();
 }
@@ -626,13 +628,6 @@ $("sendButton").addEventListener("click", () => {
   sendMessage();
 });
 
-input.addEventListener("keydown", event => {
-  if (event.key === "Enter" && !event.shiftKey) {
-    event.preventDefault();
-    sendMessage();
-  }
-});
-
 $("clearButton").addEventListener("click", () => {
   const chat = activeChat();
 
@@ -651,21 +646,48 @@ $("documentButton").addEventListener("click", () => {
 
 $("generateImage").addEventListener("click", generateImage);
 
+/* KEYBOARD HANDLING */
+
+/*
+  Backspace must work normally in the message box.
+  This handler does not prevent its default browser behaviour.
+*/
+input.addEventListener("keydown", event => {
+  if (event.key === "Backspace") {
+    event.stopPropagation();
+  }
+
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    sendMessage();
+  }
+}, true);
+
 /* INITIALIZE */
+
+/* Remove the old Last Humanity navigation item and page. */
+document.querySelectorAll('.nav-item[data-page="game"]').forEach(item => {
+  item.remove();
+});
+
+$("gamePage")?.remove();
 
 renderAll();
 showPage("chat");
 setStatus("Ready");
 
 console.log("AURIX AI loaded successfully.");
-document.addEventListener("keydown", (e) => {
-  const el = e.target;
+
+/* Global shortcuts must not interfere with text editing. */
+document.addEventListener("keydown", event => {
+  const target = event.target;
 
   if (
-    el.matches("input, textarea, [contenteditable='true']")
+    target instanceof HTMLElement &&
+    target.closest("input, textarea, select, [contenteditable='true']")
   ) {
     return;
   }
 
-  // Put your game keyboard shortcuts below.
+  // Add non-editing page shortcuts here only if needed.
 });
