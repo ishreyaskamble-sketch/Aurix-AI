@@ -4,219 +4,162 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="AURIX AI — Chat and create images with your AI assistant.">
-  <title>AURIX AI</title>
-
+  <meta name="description" content="AURIX AI — your all-in-one AI assistant and creative workspace.">
+  <title>AURIX AI — Your AI Workspace</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-<div class="app">
-
-  <aside class="sidebar" id="sidebar">
-    <div class="brand">
-      <div class="brand-logo">A</div>
-      <span>AURIX <b>AI</b></span>
-    </div>
-
-    <button class="new-chat-button" id="newChat">
-      <span>＋</span> New Chat
-    </button>
-
-    <div class="sidebar-label">WORKSPACE</div>
-
-    <nav class="navigation">
-      <button class="nav-item active" data-page="chat">
-        <span>✦</span> AI Chat
-      </button>
-
-      <button class="nav-item" data-page="image">
-        <span>▧</span> Image Generator
-      </button>
-    </nav>
-
-    <div class="sidebar-label">RECENT CHATS</div>
-    <div class="history-list" id="history"></div>
-
-    <div class="sidebar-bottom">
-      <div class="connection-status">
-        <span class="status-dot"></span>
-        <span id="connectionStatus">Ready</span>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="AURIX AI home">
+        <span class="brand-mark">A</span><span class="brand-name">AURIX<span>AI</span></span>
+      </a>
+      <button class="primary-button new-chat" id="newChat"><span>＋</span> New chat</button>
+      <div class="nav-label">WORKSPACE</div>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-page="home"><span class="nav-icon">⌂</span> Overview</button>
+        <button class="nav-item" data-page="chat"><span class="nav-icon">✧</span> AI Chat</button>
+        <button class="nav-item" data-page="image"><span class="nav-icon">▧</span> Image Studio</button>
+        <button class="nav-item" data-page="writer"><span class="nav-icon">✎</span> AI Writer</button>
+        <button class="nav-item" data-page="presentations"><span class="nav-icon">▤</span> Presentations</button>
+        <button class="nav-item" data-page="documents"><span class="nav-icon">▱</span> Document Assistant</button>
+        <button class="nav-item" data-page="voice"><span class="nav-icon">◖</span> Voice Studio</button>
+        <button class="nav-item" data-page="translator"><span class="nav-icon">文</span> Translator</button>
+      </nav>
+      <div class="sidebar-section">
+        <div class="nav-label">RECENT CHATS <button id="clearHistory" class="tiny-action">Clear</button></div>
+        <div id="history" class="history-list"><p class="empty-history">Your conversations will appear here.</p></div>
       </div>
-
-      <div class="sidebar-footer">
-        AURIX AI · Your creative assistant
+      <div class="sidebar-bottom">
+        <div class="status-line"><span class="status-dot" id="statusDot"></span><span id="connectionStatus">Checking connection…</span></div>
+        <button class="profile-card" id="settingsButton">
+          <span class="avatar">A</span><span><strong>AURIX Workspace</strong><small>Personal workspace</small></span><span class="more">•••</span>
+        </button>
       </div>
-    </div>
-  </aside>
+    </aside>
 
-  <div class="sidebar-overlay" id="mobileMenu"></div>
+    <main class="main-area">
+      <header class="topbar">
+        <button class="icon-button mobile-menu" id="menuButton" aria-label="Open menu">☰</button>
+        <div class="breadcrumb"><span>AURIX AI</span><b>/</b><strong id="pageCrumb">Overview</strong></div>
+        <div class="top-actions"><span class="plan-pill"><i></i> AI WORKSPACE</span><button class="icon-button" id="helpButton" aria-label="Help">?</button></div>
+      </header>
 
-  <main class="main-content">
-
-    <header class="topbar">
-      <button class="icon-button mobile-menu-button"
-        id="menuButton" aria-label="Open menu">☰</button>
-
-      <div class="topbar-title" id="pageTitle">✦ AURIX AI</div>
-
-      <button class="icon-button mobile-close"
-        id="closeMenu" aria-label="Close menu">✕</button>
-    </header>
-
-    <!-- CHAT PAGE -->
-
-    <section class="page active" id="chatPage">
-
-      <div class="chat-layout">
-
-        <div class="welcome-screen" id="welcome">
-
-          <div class="welcome-mascot">
-            <div class="mascot-orbit"></div>
-            <div class="mascot-core">A</div>
+      <section class="page active-page" id="homePage">
+        <div class="hero">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="sparkle">✦</span> YOUR ALL-IN-ONE AI WORKSPACE</div>
+            <h1>Make something<br><span>brilliant.</span></h1>
+            <p>Think, create, write and explore — all in one place with AURIX AI.</p>
+            <button class="primary-button hero-button" data-open-page="chat">Start a conversation <span>→</span></button>
           </div>
-
-          <h1>Meet <span>AURIX</span></h1>
-
-          <p>
-            Your AI assistant. Ask questions, explore ideas
-            and create something amazing.
-          </p>
-
-          <div class="suggestion-grid">
-
-            <button class="suggestion-card"
-              data-prompt="Explain something interesting about space.">
-              <span>🌌</span>
-              <b>Explore knowledge</b>
-              <small>Discover something new</small>
-            </button>
-
-            <button class="suggestion-card"
-              data-prompt="Help me write a creative story.">
-              <span>✍️</span>
-              <b>Write a story</b>
-              <small>Bring ideas to life</small>
-            </button>
-
-            <button class="suggestion-card"
-              data-prompt="Give me a creative coding project idea.">
-              <span>💻</span>
-              <b>Code something</b>
-              <small>Build a project</small>
-            </button>
-
-            <button class="suggestion-card" data-page="image">
-              <span>🎨</span>
-              <b>Create an image</b>
-              <small>Explore image generation</small>
-            </button>
-
+          <div class="hero-art" aria-hidden="true">
+            <div class="orb orb-one"></div><div class="orb orb-two"></div>
+            <div class="art-card"><div class="art-logo">A</div><div class="art-lines"><i></i><i></i><i></i></div><div class="art-spark">✦</div></div>
           </div>
         </div>
-
-        <div class="messages-container" id="chatArea">
-          <div class="messages" id="messages"></div>
+        <div class="section-heading"><div><span class="eyebrow">GET STARTED</span><h2>What would you like to create?</h2></div><span class="section-note">Choose a workspace</span></div>
+        <div class="tool-grid">
+          <button class="tool-card" data-open-page="chat"><span class="tool-icon purple">✧</span><strong>AI Chat</strong><p>Ask questions, brainstorm ideas and solve problems.</p><span class="card-arrow">↗</span></button>
+          <button class="tool-card" data-open-page="image"><span class="tool-icon pink">▧</span><strong>Image Studio</strong><p>Turn your ideas into original AI images.</p><span class="card-arrow">↗</span></button>
+          <button class="tool-card" data-open-page="writer"><span class="tool-icon blue">✎</span><strong>AI Writer</strong><p>Draft stories, posts, emails and more.</p><span class="card-arrow">↗</span></button>
+          <button class="tool-card" data-open-page="presentations"><span class="tool-icon orange">▤</span><strong>Presentations</strong><p>Plan slide decks and presentation content.</p><span class="card-arrow">↗</span></button>
+          <button class="tool-card" data-open-page="documents"><span class="tool-icon green">▱</span><strong>Document Assistant</strong><p>Ask questions about text and documents.</p><span class="card-arrow">↗</span></button>
+          <button class="tool-card" data-open-page="voice"><span class="tool-icon violet">◖</span><strong>Voice Studio</strong><p>Speak your prompt and listen to responses.</p><span class="card-arrow">↗</span></button>
+          <button class="tool-card" data-open-page="translator"><span class="tool-icon teal">文</span><strong>Translator</strong><p>Translate and understand different languages.</p><span class="card-arrow">↗</span></button>
         </div>
+        <div class="bottom-note"><span>✦</span> AURIX AI brings your ideas and tools together.</div>
+      </section>
 
-        <div class="chat-composer">
-
-          <div class="composer-tools">
-
-            <button class="tool-button"
-              id="documentButton" title="Upload document">📎</button>
-
-            <input type="file" id="documentInput"
-              accept=".txt,.md,.csv" hidden>
-
-            <button class="tool-button"
-              id="voiceButton" title="Voice input">🎙️</button>
-
-            <button class="tool-button"
-              id="clearButton" title="Clear chat">🗑️</button>
-
-          </div>
-
-          <div class="composer-input-row">
-
-            <textarea id="messageInput"
-              placeholder="Message AURIX..."
-              rows="1"></textarea>
-
-            <button class="send-button"
-              id="sendButton"
-              aria-label="Send message">➤</button>
-
-          </div>
-
-          <div class="composer-note">
-            AURIX AI can make mistakes. Check important information.
-          </div>
-
-        </div>
-
-      </div>
-
-    </section>
-
-    <!-- IMAGE GENERATOR PAGE -->
-
-    <section class="page secondary-page" id="imagePage">
-
-      <div class="page-container">
-
-        <div class="studio-heading">
-
-          <div class="studio-icon">🎨</div>
-
-          <h1>Image Generator</h1>
-
-          <p>
-            Turn your imagination into images with AURIX AI.
-          </p>
-
-        </div>
-
-        <div class="studio-card">
-
-          <label for="imagePrompt">Describe your image</label>
-
-          <textarea
-            id="imagePrompt"
-            class="studio-input"
-            placeholder="A futuristic city at sunset, cinematic lighting..."
-            rows="4"></textarea>
-
-          <button class="primary-button" id="generateImage">
-            ✨ Generate Image
-          </button>
-
-          <div class="image-preview" id="imagePreview">
-
-            <div class="preview-placeholder">
-              <span>▧</span>
-              <p>Your generated image will appear here.</p>
+      <section class="page workspace-page" id="chatPage">
+        <div class="workspace-heading"><div><span class="eyebrow">AURIX ASSISTANT</span><h1>AI Chat</h1><p>Ask anything. Explore ideas. Get things done.</p></div><button class="outline-button" id="clearButton">＋ New conversation</button></div>
+        <div class="chat-layout">
+          <div class="chat-panel">
+            <div class="chat-messages" id="messages">
+              <div class="welcome" id="welcome"><div class="welcome-mark">✦</div><h2>What can I help you with?</h2><p>Start with a question or choose a suggestion below.</p><div class="suggestion-grid"><button class="suggestion">Explain a difficult topic simply</button><button class="suggestion">Help me write something</button><button class="suggestion">Give me creative ideas</button><button class="suggestion">Help me debug my code</button></div></div>
             </div>
-
+            <div class="composer-wrap">
+              <div class="attachment-preview" id="attachmentPreview" hidden></div>
+              <div class="composer">
+                <button class="composer-tool" id="documentButton" title="Attach a text file">＋</button>
+                <input id="documentInput" type="file" accept=".txt,.md,.csv,.json,.html,.css,.js,.py,.pdf" hidden>
+                <textarea id="messageInput" rows="1" placeholder="Message AURIX AI…"></textarea>
+                <button class="composer-tool" id="voiceButton" title="Voice input">🎙</button>
+                <button class="send-button" id="sendButton" aria-label="Send message">↑</button>
+              </div>
+              <div class="composer-foot"><span> AURIX can make mistakes. Check important information.</span><span id="modeLabel">AI Chat</span></div>
+            </div>
           </div>
-
         </div>
+      </section>
 
-      </div>
+      <section class="page workspace-page" id="imagePage">
+        <div class="workspace-heading"><div><span class="eyebrow">CREATIVE WORKSPACE</span><h1>Image Studio</h1><p>Describe your idea and create an original image.</p></div></div>
+        <div class="studio-card">
+          <label class="field-label" for="imagePrompt">Describe your image</label>
+          <textarea id="imagePrompt" class="large-textarea" rows="4" placeholder="A cinematic landscape at sunset, dreamy atmosphere, detailed digital art…"></textarea>
+          <div class="studio-controls"><label>Image size <select id="imageSize"><option value="512">512 × 512</option><option value="768" selected>768 × 768</option><option value="1024">1024 × 1024</option></select></label><button class="primary-button" id="generateImage">✦ Generate image</button></div>
+          <div class="image-result" id="imageResult"><div class="image-placeholder"><span>▧</span><strong>Your creation will appear here</strong><small>Enter a prompt to get started.</small></div></div>
+        </div>
+      </section>
 
-    </section>
+      <section class="page workspace-page" id="writerPage">
+        <div class="workspace-heading"><div><span class="eyebrow">PRODUCTIVITY</span><h1>AI Writer</h1><p>Create a first draft with help from AURIX.</p></div></div>
+        <div class="studio-card">
+          <label class="field-label" for="writerPrompt">What should AURIX write?</label>
+          <textarea id="writerPrompt" class="large-textarea" rows="4" placeholder="Write a short, engaging introduction about…"></textarea>
+          <div class="studio-controls"><label>Writing type <select id="writerType"><option>Article</option><option>Story</option><option>Email</option><option>Social media post</option><option>Description</option><option>Essay</option></select></label><button class="primary-button" data-prompt-tool="writer">✦ Generate draft</button></div>
+          <div class="generated-output" id="writerOutput"><span class="output-muted">Your draft will appear here.</span></div>
+        </div>
+      </section>
 
-  </main>
+      <section class="page workspace-page" id="presentationsPage">
+        <div class="workspace-heading"><div><span class="eyebrow">PRODUCTIVITY</span><h1>Presentation Studio</h1><p>Build a clear slide-by-slide presentation outline.</p></div></div>
+        <div class="studio-card">
+          <label class="field-label" for="presentationPrompt">Presentation topic</label>
+          <textarea id="presentationPrompt" class="large-textarea" rows="4" placeholder="Create a 7-slide presentation about renewable energy…"></textarea>
+          <div class="studio-controls"><label>Audience <select id="presentationAudience"><option>General audience</option><option>School students</option><option>Business</option><option>Technical audience</option></select></label><button class="primary-button" data-prompt-tool="presentation">✦ Create outline</button></div>
+          <div class="generated-output" id="presentationOutput"><span class="output-muted">Your slide outline will appear here.</span></div>
+        </div>
+      </section>
 
-</div>
+      <section class="page workspace-page" id="documentsPage">
+        <div class="workspace-heading"><div><span class="eyebrow">PRODUCTIVITY</span><h1>Document Assistant</h1><p>Paste text or attach a supported text-based file to ask questions.</p></div></div>
+        <div class="studio-card">
+          <label class="field-label" for="documentText">Document text</label>
+          <textarea id="documentText" class="large-textarea" rows="8" placeholder="Paste the text you want AURIX to analyze here…"></textarea>
+          <div class="studio-controls"><label>Task <select id="documentTask"><option>Summarize this document</option><option>Explain it in simple language</option><option>Find the key points</option><option>Create questions and answers</option></select></label><button class="primary-button" data-prompt-tool="document">✦ Analyze document</button></div>
+          <div class="generated-output" id="documentOutput"><span class="output-muted">Your document analysis will appear here.</span></div>
+        </div>
+      </section>
 
-<!-- AURIX MAIN JAVASCRIPT ONLY -->
-<script src="script.js"></script>
+      <section class="page workspace-page" id="voicePage">
+        <div class="workspace-heading"><div><span class="eyebrow">AUDIO WORKSPACE</span><h1>Voice Studio</h1><p>Use your microphone to speak to AURIX, or listen to a response.</p></div></div>
+        <div class="studio-card voice-card">
+          <div class="voice-orb">◖</div><h2>Speak your idea</h2><p id="voiceStatus">Voice input uses your browser's speech recognition support.</p>
+          <button class="primary-button" id="startVoice">🎙 Start speaking</button>
+          <textarea id="voiceText" class="large-textarea voice-text" rows="3" placeholder="Your recognized speech will appear here…"></textarea>
+          <button class="outline-button" id="sendVoice">Send to AI Chat</button>
+        </div>
+      </section>
 
+      <section class="page workspace-page" id="translatorPage">
+        <div class="workspace-heading"><div><span class="eyebrow">LANGUAGE TOOLS</span><h1>Translator</h1><p>Translate text and ask for explanations of phrases.</p></div></div>
+        <div class="studio-card">
+          <label class="field-label" for="translateText">Text to translate</label>
+          <textarea id="translateText" class="large-textarea" rows="5" placeholder="Enter text here…"></textarea>
+          <div class="studio-controls"><label>Translate into <select id="targetLanguage"><option>English</option><option>Hindi</option><option>Marathi</option><option>Spanish</option><option>French</option><option>German</option><option>Japanese</option><option>Arabic</option></select></label><button class="primary-button" data-prompt-tool="translator">⇄ Translate</button></div>
+          <div class="generated-output" id="translatorOutput"><span class="output-muted">Your translation will appear here.</span></div>
+        </div>
+      </section>
+
+      <footer class="app-footer">Made with <span>✦</span> by AURIX AI</footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="script.js"></script>
 </body>
 </html>
