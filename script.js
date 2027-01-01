@@ -1,256 +1,323 @@
 (() => {
   "use strict";
 
-  // ==========================================
-  // AURIX AI — FRONTEND SCRIPT
-  // ==========================================
-
   const API_URL = "https://nova-ai-backend.ishreyaskamble.workers.dev";
   const STORAGE_KEY = "aurix_workspace_chats_v1";
 
-  const $ = (id) => document.getElementById(id);
+  const $ = id => document.getElementById(id);
 
   const state = {
     page: "home",
     chats: loadChats(),
     currentChat: null,
-    isLoading: false,
-    selectedFile: null,
+    busy: false,
+    attachment: null,
     cameraStream: null,
+    facingMode: "environment",
     recognition: null,
-    presentation: [],
-    presentationTitle: "AURIX AI Presentation",
-    lastMessage: null
+    lastSlides: []
   };
 
-  // ==========================================
+  // -----------------------------
   // STORAGE
-  // ==========================================
+  // -----------------------------
 
   function loadChats() {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      return saved ? JSON.parse(saved) : [];
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      return Array.isArray(saved) ? saved : [];
     } catch {
       return [];
     }
   }
 
   function saveChats() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.chats));
-  }
-
-  function createId() {
-    return Date.now().toString(36) +
-      Math.random().toString(36).slice(2, 8);
-  }
-
-  function getCurrentChat() {
-    return state.chats.find(
-      chat => chat.id === state.currentChat
-    );
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.chats));
+    } catch {
+      toast("Could not save chat history.");
+    }
   }
 
   function createChat() {
     const chat = {
-      id: createId(),
-      title: "New chat",
+      id: Date.now().toString(),
+      title: "New conversation",
       messages: [],
-      createdAt: Date.now()
+      updated: Date.now()
     };
 
     state.chats.unshift(chat);
     state.currentChat = chat.id;
-
     saveChats();
     renderHistory();
     renderMessages();
-
-    return chat;
   }
 
-  function ensureChat() {
-    return getCurrentChat() || createChat();
+  function getCurrentChat() {
+    return state.chats.find(chat => chat.id === state.currentChat);
   }
 
-  // ==========================================
-  // BACKEND REQUESTS
-  // ==========================================
+  // -----------------------------
+  // UTILITIES
+  // -----------------------------
+
+  function toast(message) {
+    const element = $("toast");
+    if (!element) return;
+
+    element.textContent = message;
+    element.classList.add("show");
+
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => {
+      element.classList.remove("show");
+    }, 3000);
+  }
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[char]);
+  }
+
+  function setBusy(busy, button) {
+    state.busy = busy;
+
+    if (button) {
+      button.disabled = busy;
+      button.dataset.originalText ??= button.textContent;
+      button.textContent = busy ? "Please wait…" : button.dataset.originalText;
+    }
+  }
 
   async function apiPost(endpoint, body) {
-    const response = await fetch(
-      `${API_URL}${endpoint}`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(body)
-      }
-    );
+    const response = await fetch(`${API_URL}${endpoint}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(body)
+    });
 
     let data;
 
     try {
       data = await response.json();
     } catch {
-      throw new Error("The server returned an invalid response.");
+      throw new Error("The Worker returned an invalid response.");
     }
 
     if (!response.ok || data.success === false) {
       throw new Error(
-        data.error ||
-        data.message ||
-        `Server error: ${response.status}`
+        data.details || data.error || `Request failed (${response.status})`
       );
     }
 
     return data;
   }
 
-  async function checkBackend() {
+  function setConnection(online, message) {
     const status = $("connectionStatus");
+    const dot = $("statusDot");
 
+    if (status) status.textContent = message;
+    if (dot) dot.classList.toggle("offline", !online);
+  }
+
+  async function checkConnection() {
     try {
       const response = await fetch(API_URL);
       const data = await response.json();
 
-      if (status) {
-        status.textContent = data.status === "online"
-          ? "Connected"
-          : "Connection issue";
-
-        status.dataset.status = data.status;
+      if (!response.ok || !data.success) {
+        throw new Error("Worker unavailable");
       }
 
-      return data;
-    } catch (error) {
-      if (status) {
-        status.textContent = "Offline";
-        status.dataset.status = "offline";
-      }
-
-      return null;
+      setConnection(true, "AI connected");
+    } catch {
+      setConnection(false, "Connection unavailable");
     }
   }
 
-  // ==========================================
-  // CHAT
-  // ==========================================
+  // -----------------------------
+  // NAVIGATION
+  // -----------------------------
 
-  function addMessage(role, content) {
-    const chat = ensureChat();
+  const pageNames = {
+    home: "Overview",
+    chat: "AI Chat",
+    image: "Image Studio",
+    writer: "AI Writer",
+    presentations: "Presentations",
+    documents: "Document Assistant",
+    voice: "Voice Studio",
+    translator: "Translator"
+  };
 
-    const message = {
-      id: createId(),
-      role,
-      content: String(content),
-      createdAt: Date.now()
-    };
+  function openPage(name) {
+    if (!pageNames[name]) return;
 
-    chat.messages.push(message);
+    state.page = name;
 
-    if (chat.messages.length === 1 && role === "user") {
-      chat.title = String(content).slice(0, 35);
+    document.querySelectorAll(".page").forEach(page => {
+      page.classList.remove("active-page");
+    });
+
+    const page = $(`${name}Page`);
+    if (page) page.classList.add("active-page");
+
+    document.querySelectorAll(".nav-item").forEach(button => {
+      button.classList.toggle("active", button.dataset.page === name);
+    });
+
+    if ($("pageCrumb")) {
+      $("pageCrumb").textContent = pageNames[name];
     }
 
-    saveChats();
-    renderMessages();
-    renderHistory();
+    if ($("modeLabel")) {
+      $("modeLabel").textContent = pageNames[name];
+    }
 
-    return message;
+    $("sidebar")?.classList.remove("sidebar-open");
+  }
+
+  document.querySelectorAll("[data-page]").forEach(button => {
+    button.addEventListener("click", () => {
+      openPage(button.dataset.page);
+    });
+  });
+
+  document.querySelectorAll("[data-open-page]").forEach(button => {
+    button.addEventListener("click", () => {
+      openPage(button.dataset.openPage);
+    });
+  });
+
+  $("menuButton")?.addEventListener("click", () => {
+    $("sidebar")?.classList.toggle("sidebar-open");
+  });
+
+  // -----------------------------
+  // CHAT HISTORY
+  // -----------------------------
+
+  function renderHistory() {
+    const container = $("history");
+    if (!container) return;
+
+    container.replaceChildren();
+
+    if (!state.chats.length) {
+      const empty = document.createElement("p");
+      empty.className = "empty-history";
+      empty.textContent = "Your conversations will appear here.";
+      container.appendChild(empty);
+      return;
+    }
+
+    state.chats.forEach(chat => {
+      const button = document.createElement("button");
+      button.className = "history-item";
+      button.textContent = chat.title;
+      button.classList.toggle("active", chat.id === state.currentChat);
+
+      button.addEventListener("click", () => {
+        state.currentChat = chat.id;
+        openPage("chat");
+        renderHistory();
+        renderMessages();
+      });
+
+      container.appendChild(button);
+    });
   }
 
   function renderMessages() {
-    const area = $("messages");
-    const welcome = $("welcome");
+    const container = $("messages");
+    if (!container) return;
+
+    container.replaceChildren();
+
     const chat = getCurrentChat();
 
-    if (!area) return;
+    if (!chat || !chat.messages.length) {
+      const welcome = document.createElement("div");
+      welcome.className = "welcome";
+      welcome.innerHTML = `
+        <div class="welcome-mark">✦</div>
+        <h2>What can I help you with?</h2>
+        <p>Start with a question or choose a suggestion below.</p>
+        <div class="suggestion-grid">
+          <button class="suggestion">Explain a difficult topic simply</button>
+          <button class="suggestion">Help me write something</button>
+          <button class="suggestion">Give me creative ideas</button>
+          <button class="suggestion">Help me debug my code</button>
+        </div>
+      `;
 
-    area.innerHTML = "";
+      welcome.querySelectorAll(".suggestion").forEach(button => {
+        button.addEventListener("click", () => {
+          $("messageInput").value = button.textContent;
+          sendChat();
+        });
+      });
 
-    const messages = chat ? chat.messages : [];
-
-    if (welcome) {
-      welcome.style.display = messages.length ? "none" : "";
+      container.appendChild(welcome);
+      return;
     }
 
-    messages.forEach(message => {
-      const wrapper = document.createElement("div");
-      wrapper.className = `message ${message.role}`;
+    chat.messages.forEach(message => {
+      const bubble = document.createElement("div");
+      bubble.className = `message ${message.role}`;
+
+      const label = document.createElement("strong");
+      label.textContent = message.role === "user" ? "You" : "AURIX AI";
 
       const content = document.createElement("div");
       content.className = "message-content";
       content.textContent = message.content;
 
-      wrapper.appendChild(content);
+      bubble.append(label, content);
 
       if (message.role === "assistant") {
-        const actions = document.createElement("div");
-        actions.className = "message-actions";
-
         const copy = document.createElement("button");
-        copy.type = "button";
+        copy.className = "outline-button";
         copy.textContent = "Copy";
-        copy.addEventListener("click", () => {
-          copyText(message.content);
+        copy.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(message.content);
+            toast("Copied!");
+          } catch {
+            toast("Copy was not available.");
+          }
         });
-
-        actions.appendChild(copy);
-        wrapper.appendChild(actions);
+        bubble.appendChild(copy);
       }
 
-      area.appendChild(wrapper);
+      container.appendChild(bubble);
     });
 
-    area.scrollTop = area.scrollHeight;
+    container.scrollTop = container.scrollHeight;
   }
 
-  function renderHistory() {
-    const history = $("history");
-    if (!history) return;
+  function addMessage(role, content) {
+    let chat = getCurrentChat();
 
-    history.innerHTML = "";
+    if (!chat) {
+      createChat();
+      chat = getCurrentChat();
+    }
 
-    state.chats.forEach(chat => {
-      const item = document.createElement("div");
-      item.className = "history-item";
+    chat.messages.push({ role, content });
+    chat.updated = Date.now();
 
-      if (chat.id === state.currentChat) {
-        item.classList.add("active");
-      }
-
-      const title = document.createElement("span");
-      title.textContent = chat.title || "New chat";
-
-      const remove = document.createElement("button");
-      remove.type = "button";
-      remove.textContent = "×";
-      remove.title = "Delete chat";
-
-      remove.addEventListener("click", event => {
-        event.stopPropagation();
-        deleteChat(chat.id);
-      });
-
-      item.append(title, remove);
-
-      item.addEventListener("click", () => {
-        state.currentChat = chat.id;
-        renderHistory();
-        renderMessages();
-      });
-
-      history.appendChild(item);
-    });
-  }
-
-  function deleteChat(id) {
-    state.chats = state.chats.filter(chat => chat.id !== id);
-
-    if (state.currentChat === id) {
-      state.currentChat = null;
+    if (role === "user" && chat.title === "New conversation") {
+      chat.title = content.slice(0, 32) || "New conversation";
     }
 
     saveChats();
@@ -258,475 +325,484 @@
     renderMessages();
   }
 
-  function clearCurrentChat() {
-    const chat = getCurrentChat();
+  // -----------------------------
+  // CHAT REQUEST
+  // -----------------------------
 
-    if (!chat) return;
+  async function sendChat() {
+    if (state.busy) return;
 
-    chat.messages = [];
-    chat.title = "New chat";
+    const input = $("messageInput");
+    const message = input?.value.trim() || "";
 
-    saveChats();
-    renderHistory();
-    renderMessages();
-  }
-
-  function setLoading(loading) {
-    state.isLoading = loading;
+    if (!message && !state.attachment) {
+      toast("Enter a message first.");
+      return;
+    }
 
     const button = $("sendButton");
-    if (button) {
-      button.disabled = loading;
-      button.textContent = loading ? "Thinking..." : "Send";
-    }
-  }
-
-  async function sendMessage() {
-    const input = $("messageInput");
-    if (!input || state.isLoading) return;
-
-    const message = input.value.trim();
-    if (!message) return;
+    const attachment = state.attachment;
 
     input.value = "";
-    state.lastMessage = message;
+    state.attachment = null;
 
-    addMessage("user", message);
-    setLoading(true);
+    $("attachmentPreview")?.replaceChildren();
+
+    addMessage(
+      "user",
+      message || "Please analyse my attached image."
+    );
+
+    setBusy(true, button);
 
     try {
-      const data = await apiPost("/chat", {
-        message,
-        history: getCurrentChat()?.messages || []
-      });
+      const body = { message };
 
-      const reply =
-        data.reply ||
-        data.response ||
-        data.message ||
-        data.result ||
-        "I couldn't generate a response.";
+      if (attachment?.type === "image") {
+        body.image = attachment.data;
+      }
+
+      const data = await apiPost("/chat", body);
+      const reply = data.reply || data.response || data.message;
+
+      if (!reply) {
+        throw new Error("The AI returned an empty reply.");
+      }
 
       addMessage("assistant", reply);
 
     } catch (error) {
-      addMessage(
-        "assistant",
-        `Error: ${error.message}`
-      );
+      addMessage("assistant", `Sorry, I couldn't complete that request: ${error.message}`);
+      toast(error.message);
     } finally {
-      setLoading(false);
+      setBusy(false, button);
     }
   }
 
-  async function regenerateMessage() {
-    if (!state.lastMessage || state.isLoading) return;
+  $("sendButton")?.addEventListener("click", sendChat);
 
-    const chat = getCurrentChat();
-    if (!chat) return;
+  $("messageInput")?.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      sendChat();
+    }
+  });
 
-    const lastUserMessage = [...chat.messages]
-      .reverse()
-      .find(message => message.role === "user");
+  $("newChat")?.addEventListener("click", () => {
+    createChat();
+    openPage("chat");
+  });
 
-    if (!lastUserMessage) return;
+  $("clearButton")?.addEventListener("click", () => {
+    createChat();
+    toast("New conversation started.");
+  });
 
-    chat.messages = chat.messages.filter(
-      message => message.createdAt <= lastUserMessage.createdAt
-    );
-
+  $("clearHistory")?.addEventListener("click", () => {
+    state.chats = [];
+    state.currentChat = null;
     saveChats();
+    renderHistory();
     renderMessages();
+    toast("Chat history cleared.");
+  });
 
-    const input = $("messageInput");
-    if (input) {
-      input.value = lastUserMessage.content;
-      await sendMessage();
-    }
-  }
+  // -----------------------------
+  // IMAGE STUDIO
+  // -----------------------------
 
-  // ==========================================
-  // IMAGE GENERATOR
-  // ==========================================
+  $("generateImage")?.addEventListener("click", async () => {
+    if (state.busy) return;
 
-  async function generateImage() {
-    const input = $("messageInput");
-    if (!input) return;
+    const prompt = $("imagePrompt")?.value.trim();
+    const result = $("imageResult");
+    const button = $("generateImage");
 
-    const prompt = input.value.trim();
     if (!prompt) {
-      alert("Enter an image description first.");
+      toast("Describe the image first.");
       return;
     }
 
-    addMessage("user", `Generate image: ${prompt}`);
-    input.value = "";
+    setBusy(true, button);
 
-    setLoading(true);
+    if (result) {
+      result.textContent = "Creating your image…";
+    }
 
     try {
       const data = await apiPost("/image", {
-        prompt
+        prompt,
+        size: Number($("imageSize")?.value || 768)
       });
 
-      const imageUrl =
-        data.image ||
-        data.url ||
-        data.imageUrl ||
-        data.result;
-
-      if (typeof imageUrl === "string" &&
-          imageUrl.startsWith("http")) {
-        addImageMessage(imageUrl, prompt);
-      } else if (data.image) {
-        addMessage("assistant", "Image generated successfully.");
-      } else {
-        throw new Error("No image was returned by the server.");
+      if (!data.image) {
+        throw new Error("The image response did not contain an image.");
       }
+
+      const image = document.createElement("img");
+      image.src = data.image;
+      image.alt = prompt;
+      image.className = "generated-image";
+
+      if (result) {
+        result.replaceChildren(image);
+
+        const download = document.createElement("a");
+        download.href = data.image;
+        download.download = "aurix-ai-image.png";
+        download.className = "outline-button";
+        download.textContent = "Download image";
+        result.appendChild(download);
+      }
+
+      toast("Image created!");
 
     } catch (error) {
-      addMessage("assistant", `Image error: ${error.message}`);
+      if (result) result.textContent = `Image generation failed: ${error.message}`;
+      toast(error.message);
     } finally {
-      setLoading(false);
+      setBusy(false, button);
     }
-  }
+  });
 
-  function addImageMessage(url, prompt) {
-    const area = $("messages");
-    if (!area) return;
+  // -----------------------------
+  // AI WRITER
+  // -----------------------------
 
-    const wrapper = document.createElement("div");
-    wrapper.className = "message assistant";
+  async function runPromptTool(tool) {
+    if (state.busy) return;
 
-    const text = document.createElement("p");
-    text.textContent = `Generated image: ${prompt}`;
-
-    const image = document.createElement("img");
-    image.src = url;
-    image.alt = prompt;
-    image.style.maxWidth = "100%";
-    image.style.borderRadius = "14px";
-
-    wrapper.append(text, image);
-    area.appendChild(wrapper);
-
-    area.scrollTop = area.scrollHeight;
-  }
-
-  // ==========================================
-  // PRESENTATION GENERATOR — FIXED
-  // ==========================================
-
-  function normalizeSlides(slides) {
-    if (!Array.isArray(slides)) {
-      throw new Error("The server did not return a slides array.");
-    }
-
-    return slides.map((slide, index) => {
-      let content = slide.content ?? slide.bullets ?? "";
-
-      if (Array.isArray(content)) {
-        content = content.map(item => {
-          if (typeof item === "string") return item;
-          return JSON.stringify(item);
-        });
-      } else if (typeof content === "string") {
-        content = content
-          .split(/\n/)
-          .map(line => line.replace(/^[-*•]\s*/, "").trim())
-          .filter(Boolean);
-      } else {
-        content = [String(content)];
+    const configs = {
+      writer: {
+        input: "writerPrompt",
+        output: "writerOutput",
+        prompt: () =>
+          `Write a ${$("writerType").value} about: ${$("writerPrompt").value}`
+      },
+      document: {
+        input: "documentText",
+        output: "documentOutput",
+        prompt: () =>
+          `${$("documentTask").value}:\n\n${$("documentText").value}`
+      },
+      translator: {
+        input: "translateText",
+        output: "translatorOutput",
+        prompt: () =>
+          `Translate the following text into ${$("targetLanguage").value}. Preserve its meaning:\n\n${$("translateText").value}`
       }
+    };
 
-      return {
-        title: slide.title || `Slide ${index + 1}`,
-        bullets: content
-      };
-    });
-  }
+    const config = configs[tool];
+    if (!config) return;
 
-  async function createPresentation() {
-    const promptInput =
-      $("presentationTopic") ||
-      $("presentationPrompt") ||
-      $("messageInput");
-
-    const countInput = $("slideCount");
-
-    if (!promptInput) {
-      alert("Presentation topic input was not found.");
+    if (!$(`${config.input}`).value.trim()) {
+      toast("Enter some text first.");
       return;
     }
 
-    const topic = promptInput.value.trim();
+    const button = document.querySelector(`[data-prompt-tool="${tool}"]`);
+    const output = $(config.output);
 
-    if (!topic) {
-      alert("Enter a presentation topic.");
-      return;
-    }
-
-    const count = Math.max(
-      3,
-      Math.min(
-        20,
-        Number(countInput?.value) || 8
-      )
-    );
-
-    const button = $("createPresentation");
-
-    if (button) {
-      button.disabled = true;
-      button.textContent = "Creating...";
-    }
+    setBusy(true, button);
+    output.textContent = "AURIX is working…";
 
     try {
-      // IMPORTANT:
-      // Presentation generation uses /presentation,
-      // not the normal /chat endpoint.
-
-      const data = await apiPost("/presentation", {
-        prompt: topic,
-        slideCount: count,
-        audience: "General audience"
+      const data = await apiPost("/chat", {
+        message: config.prompt()
       });
 
-      state.presentation = normalizeSlides(data.slides);
-
-      state.presentationTitle =
-        data.title || topic;
-
-      renderPresentation();
+      output.textContent = data.reply || data.response || "No response received.";
 
     } catch (error) {
-      alert(`Presentation failed: ${error.message}`);
+      output.textContent = `Error: ${error.message}`;
+      toast(error.message);
     } finally {
-      if (button) {
-        button.disabled = false;
-        button.textContent = "Create Presentation";
-      }
+      setBusy(false, button);
     }
   }
 
-  function renderPresentation() {
-    const container =
-      $("presentationSlides") ||
-      $("slidesContainer") ||
-      $("presentationOutput");
+  document.querySelectorAll("[data-prompt-tool]").forEach(button => {
+    button.addEventListener("click", () => {
+      runPromptTool(button.dataset.promptTool);
+    });
+  });
 
-    if (!container) {
-      console.error("Presentation output container not found.");
-      return;
-    }
+  // -----------------------------
+  // PRESENTATION STUDIO
+  // -----------------------------
 
-    container.innerHTML = "";
+  function renderPresentation(slides) {
+    const output = $("presentationOutput");
+    if (!output) return;
 
-    state.presentation.forEach((slide, index) => {
-      const card = document.createElement("section");
+    output.replaceChildren();
+
+    slides.forEach((slide, index) => {
+      const card = document.createElement("div");
       card.className = "presentation-slide";
-
-      const heading = document.createElement("h2");
-      heading.textContent = slide.title;
 
       const number = document.createElement("small");
       number.textContent = `SLIDE ${index + 1}`;
 
+      const title = document.createElement("h2");
+      title.textContent = slide.title;
+
       const list = document.createElement("ul");
 
-      slide.bullets.forEach(bullet => {
+      slide.content.forEach(point => {
         const item = document.createElement("li");
-        item.textContent = bullet;
+        item.textContent = point;
         list.appendChild(item);
       });
 
-      card.append(number, heading, list);
-      container.appendChild(card);
+      card.append(number, title, list);
+      output.appendChild(card);
     });
+
+    const download = document.createElement("button");
+    download.className = "primary-button";
+    download.textContent = "↓ Download PowerPoint";
+    download.addEventListener("click", downloadPresentation);
+
+    output.appendChild(download);
   }
+
+  async function createPresentation() {
+    if (state.busy) return;
+
+    const prompt = $("presentationPrompt")?.value.trim();
+    const slideCount = Number($("presentationSlideCount")?.value || 7);
+    const audience = $("presentationAudience")?.value || "General audience";
+    const output = $("presentationOutput");
+    const button = $("createPresentation");
+
+    if (!prompt) {
+      toast("Enter a presentation topic.");
+      return;
+    }
+
+    setBusy(true, button);
+    output.textContent = "Creating your presentation…";
+
+    try {
+      const data = await apiPost("/presentation", {
+        prompt: `${prompt}\nAudience: ${audience}`,
+        slideCount
+      });
+
+      if (!Array.isArray(data.slides)) {
+        throw new Error("The AI response wasn't in slide format.");
+      }
+
+      const slides = data.slides.map(slide => {
+        let content = slide.content || slide.bullets || [];
+
+        if (typeof content === "string") {
+          content = content.split("\n").filter(Boolean);
+        }
+
+        return {
+          title: String(slide.title || "Untitled slide"),
+          content: Array.isArray(content)
+            ? content.map(item => String(item))
+            : [String(content)]
+        };
+      });
+
+      if (slides.length !== slideCount) {
+        throw new Error(
+          `Expected ${slideCount} slides, received ${slides.length}.`
+        );
+      }
+
+      state.lastSlides = slides;
+      renderPresentation(slides);
+      toast("Presentation created successfully!");
+
+    } catch (error) {
+      output.textContent = `Couldn't create the presentation: ${error.message}`;
+      toast(error.message);
+    } finally {
+      setBusy(false, button);
+    }
+  }
+
+  $("createPresentation")?.addEventListener("click", createPresentation);
 
   function downloadPresentation() {
-    if (!state.presentation.length) {
-      alert("Create a presentation first.");
+    if (!state.lastSlides.length) {
+      toast("Create a presentation first.");
       return;
     }
 
-    const lines = [
-      state.presentationTitle,
-      "",
-      ...state.presentation.flatMap((slide, index) => [
-        `SLIDE ${index + 1}: ${slide.title}`,
-        ...slide.bullets.map(bullet => `• ${bullet}`),
-        ""
-      ])
-    ];
-
-    const blob = new Blob(
-      [lines.join("\n")],
-      { type: "text/plain;charset=utf-8" }
-    );
-
-    downloadBlob(
-      blob,
-      "aurix-presentation.txt"
-    );
-  }
-
-  // ==========================================
-  // FILE UPLOAD / DOCUMENT READING
-  // ==========================================
-
-  function handleFileUpload(event) {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    state.selectedFile = file;
-
-    const status = $("fileStatus");
-    if (status) {
-      status.textContent = `Selected: ${file.name}`;
-    }
-
-    const reader = new FileReader();
-
-    reader.onload = () => {
-      const text = String(reader.result || "");
-
-      const input = $("messageInput");
-      if (input) {
-        input.value =
-          `Please analyze this document:\n\n${text.slice(0, 12000)}`;
-      }
-    };
-
-    if (
-      file.type.startsWith("text/") ||
-      /\.(txt|md|csv|json)$/i.test(file.name)
-    ) {
-      reader.readAsText(file);
-    } else {
-      alert(
-        "This basic document reader supports TXT, MD, CSV and JSON files. PDF and Word files need additional document parsing."
-      );
-    }
-  }
-
-  // ==========================================
-  // VOICE INPUT
-  // ==========================================
-
-  function startVoiceInput() {
-    const SpeechRecognition =
-      window.SpeechRecognition ||
-      window.webkitSpeechRecognition;
-
-    if (!SpeechRecognition) {
-      alert("Voice input is not supported in this browser.");
-      return;
-    }
-
-    if (state.recognition) {
-      state.recognition.stop();
-      state.recognition = null;
-      return;
-    }
-
-    const recognition = new SpeechRecognition();
-
-    recognition.lang = "en-IN";
-    recognition.continuous = false;
-    recognition.interimResults = true;
-
-    recognition.onresult = event => {
-      let transcript = "";
-
-      for (
-        let i = event.resultIndex;
-        i < event.results.length;
-        i++
-      ) {
-        transcript += event.results[i][0].transcript;
-      }
-
-      const input = $("messageInput");
-      if (input) input.value = transcript;
-    };
-
-    recognition.onerror = event => {
-      console.error("Voice recognition:", event.error);
-    };
-
-    recognition.onend = () => {
-      state.recognition = null;
-    };
-
-    state.recognition = recognition;
-    recognition.start();
-  }
-
-  function speakText(text) {
-    if (!("speechSynthesis" in window)) {
-      alert("Text-to-speech is not supported.");
-      return;
-    }
-
-    window.speechSynthesis.cancel();
-
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = "en-IN";
-
-    window.speechSynthesis.speak(utterance);
-  }
-
-  // ==========================================
-  // CAMERA
-  // ==========================================
-
-  async function startCamera() {
-    const video = $("cameraVideo");
-
-    if (!video) {
-      alert("Camera preview element was not found.");
+    if (!window.pptxgen) {
+      toast("PowerPoint library did not load. Check your internet connection.");
       return;
     }
 
     try {
-      state.cameraStream =
-        await navigator.mediaDevices.getUserMedia({
-          video: true,
-          audio: false
+      const pptx = new window.pptxgen();
+      pptx.layout = "LAYOUT_WIDE";
+      pptx.author = "AURIX AI";
+      pptx.subject = $("presentationPrompt")?.value || "AURIX Presentation";
+      pptx.title = "AURIX AI Presentation";
+      pptx.company = "AURIX AI";
+      pptx.theme = {
+        headFontFace: "Aptos Display",
+        bodyFontFace: "Aptos",
+        lang: "en-US"
+      };
+
+      state.lastSlides.forEach((item, index) => {
+        const slide = pptx.addSlide();
+
+        slide.background = { color: "FFFFFF" };
+
+        slide.addText(`AURIX AI  •  ${index + 1}`, {
+          x: 0.6, y: 0.35, w: 5, h: 0.3,
+          fontSize: 10,
+          color: "6955F5",
+          bold: true
         });
 
-      video.srcObject = state.cameraStream;
-      await video.play();
+        slide.addText(item.title, {
+          x: 0.7, y: 1.0, w: 11.5, h: 1.0,
+          fontSize: 28,
+          bold: true,
+          color: "29234A",
+          breakLine: false,
+          fit: "shrink"
+        });
+
+        slide.addText(
+          item.content.map(text => ({
+            text,
+            options: {
+              bullet: { indent: 20 },
+              hanging: 5,
+              breakLine: true
+            }
+          })),
+          {
+            x: 1.0, y: 2.3, w: 10.8, h: 4.2,
+            fontSize: 19,
+            color: "414052",
+            paraSpaceAfterPt: 16,
+            valign: "mid",
+            breakLine: false,
+            fit: "shrink"
+          }
+        );
+
+        slide.addShape(pptx.ShapeType.rect, {
+          x: 0, y: 7.35, w: 13.33, h: 0.15,
+          line: { color: "6955F5", transparency: 100 },
+          fill: { color: "6955F5" }
+        });
+      });
+
+      pptx.writeFile({ fileName: "AURIX-AI-Presentation.pptx" });
+      toast("PowerPoint download started!");
 
     } catch (error) {
-      alert(`Camera error: ${error.message}`);
+      toast("PowerPoint export failed: " + error.message);
     }
   }
 
-  function stopCamera() {
-    if (state.cameraStream) {
-      state.cameraStream.getTracks().forEach(
-        track => track.stop()
-      );
+  // -----------------------------
+  // DOCUMENT FILE ATTACHMENT
+  // -----------------------------
 
-      state.cameraStream = null;
-    }
+  $("documentButton")?.addEventListener("click", () => {
+    $("documentInput")?.click();
+  });
 
-    const video = $("cameraVideo");
-    if (video) video.srcObject = null;
-  }
+  $("documentInput")?.addEventListener("change", async event => {
+    const file = event.target.files?.[0];
+    if (!file) return;
 
-  async function captureCameraImage() {
-    const video = $("cameraVideo");
-
-    if (!video || !state.cameraStream) {
-      alert("Start the camera first.");
+    if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
+      toast("PDF text extraction isn't included in this version. Paste the document text instead.");
+      event.target.value = "";
       return;
     }
 
-    const canvas = document.createElement("canvas");
+    try {
+      const text = await file.text();
+      $("documentText").value = text;
+      openPage("documents");
+      toast("Document loaded into Document Assistant.");
+    } catch {
+      toast("Could not read this file.");
+    }
+
+    event.target.value = "";
+  });
+
+  // -----------------------------
+  // CAMERA
+  // -----------------------------
+
+  async function openCamera() {
+    const modal = $("cameraModal");
+    const video = $("cameraVideo");
+
+    try {
+      closeCamera();
+
+      state.cameraStream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: state.facingMode
+        },
+        audio: false
+      });
+
+      video.srcObject = state.cameraStream;
+      modal?.classList.add("open");
+      modal?.setAttribute("aria-hidden", "false");
+
+      $("cameraStatus").textContent = "Camera ready. Capture a photo.";
+
+    } catch (error) {
+      toast("Camera unavailable: " + error.message);
+    }
+  }
+
+  function closeCamera() {
+    state.cameraStream?.getTracks().forEach(track => track.stop());
+    state.cameraStream = null;
+
+    $("cameraModal")?.classList.remove("open");
+    $("cameraModal")?.setAttribute("aria-hidden", "true");
+  }
+
+  $("cameraButton")?.addEventListener("click", () => {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      $("cameraFileInput")?.click();
+      return;
+    }
+
+    openCamera();
+  });
+
+  $("closeCamera")?.addEventListener("click", closeCamera);
+
+  $("switchCamera")?.addEventListener("click", async () => {
+    state.facingMode =
+      state.facingMode === "environment" ? "user" : "environment";
+
+    await openCamera();
+  });
+
+  $("capturePhoto")?.addEventListener("click", () => {
+    const video = $("cameraVideo");
+    const canvas = $("cameraCanvas");
+
+    if (!video.videoWidth) {
+      toast("Camera is not ready.");
+      return;
+    }
 
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
@@ -734,167 +810,158 @@
     const context = canvas.getContext("2d");
     context.drawImage(video, 0, 0);
 
-    const image = canvas.toDataURL("image/jpeg", 0.85);
+    const data = canvas.toDataURL("image/jpeg", 0.85);
 
-    try {
-      const data = await apiPost("/chat", {
-        action: "vision",
-        image,
-        message: "Describe what you can see in this image."
-      });
+    state.attachment = {
+      type: "image",
+      data
+    };
 
-      addMessage(
-        "assistant",
-        data.reply || data.response || "Image analyzed."
-      );
+    const preview = $("attachmentPreview");
+    preview.replaceChildren();
 
-    } catch (error) {
-      addMessage("assistant", `Camera analysis error: ${error.message}`);
+    const image = document.createElement("img");
+    image.src = data;
+    image.alt = "Captured photo";
+    image.style.maxWidth = "90px";
+
+    preview.appendChild(image);
+    preview.hidden = false;
+
+    closeCamera();
+    openPage("chat");
+    toast("Photo attached. Send a message to analyse it.");
+  });
+
+  $("cameraFileInput")?.addEventListener("change", event => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      state.attachment = {
+        type: "image",
+        data: reader.result
+      };
+
+      const preview = $("attachmentPreview");
+      preview.replaceChildren();
+
+      const image = document.createElement("img");
+      image.src = reader.result;
+      image.alt = "Selected image";
+      image.style.maxWidth = "90px";
+
+      preview.appendChild(image);
+      preview.hidden = false;
+
+      toast("Image attached.");
+    };
+
+    reader.readAsDataURL(file);
+    event.target.value = "";
+  });
+
+  // -----------------------------
+  // VOICE INPUT
+  // -----------------------------
+
+  function startVoiceRecognition() {
+    const SpeechRecognition =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      toast("Speech recognition is not supported in this browser.");
+      return;
     }
-  }
 
-  // ==========================================
-  // UTILITIES
-  // ==========================================
-
-  async function copyText(text) {
-    try {
-      await navigator.clipboard.writeText(String(text));
-    } catch {
-      const textarea = document.createElement("textarea");
-      textarea.value = String(text);
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand("copy");
-      textarea.remove();
+    if (state.recognition) {
+      state.recognition.stop();
+      state.recognition = null;
     }
-  }
 
-  function downloadBlob(blob, filename) {
-    const url = URL.createObjectURL(blob);
+    const recognition = new SpeechRecognition();
+    recognition.lang = "en-IN";
+    recognition.continuous = true;
+    recognition.interimResults = true;
 
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = filename;
+    state.recognition = recognition;
 
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
+    recognition.onstart = () => {
+      $("voiceStatus").textContent = "Listening…";
+    };
 
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
+    recognition.onresult = event => {
+      let text = "";
 
-  function openPage(page) {
-    state.page = page;
-
-    document.querySelectorAll("[data-page]").forEach(element => {
-      element.classList.toggle(
-        "active",
-        element.dataset.page === page
-      );
-    });
-
-    document.querySelectorAll(".app-page").forEach(element => {
-      element.classList.toggle(
-        "active",
-        element.id === `${page}Page`
-      );
-    });
-  }
-
-  // ==========================================
-  // EVENT LISTENERS
-  // ==========================================
-
-  function bind(id, event, callback) {
-    const element = $(id);
-    if (element) {
-      element.addEventListener(event, callback);
-    }
-  }
-
-  function initializeEvents() {
-    bind("sendButton", "click", sendMessage);
-
-    bind("messageInput", "keydown", event => {
-      if (
-        event.key === "Enter" &&
-        !event.shiftKey
-      ) {
-        event.preventDefault();
-        sendMessage();
+      for (let i = 0; i < event.results.length; i++) {
+        text += event.results[i][0].transcript;
       }
-    });
 
-    bind("newChat", "click", createChat);
-    bind("clearButton", "click", clearCurrentChat);
+      $("voiceText").value = text;
+    };
 
-    bind("imageButton", "click", generateImage);
-    bind("voiceButton", "click", startVoiceInput);
+    recognition.onerror = event => {
+      $("voiceStatus").textContent = "Voice error: " + event.error;
+    };
 
-    bind("documentButton", "click", () => {
-      $("fileInput")?.click();
-    });
+    recognition.onend = () => {
+      $("voiceStatus").textContent = "Voice recognition stopped.";
+      state.recognition = null;
+    };
 
-    bind("fileInput", "change", handleFileUpload);
-
-    bind("createPresentation", "click", createPresentation);
-
-    bind("downloadPresentation", "click", downloadPresentation);
-
-    bind("regenerateButton", "click", regenerateMessage);
-
-    bind("cameraStart", "click", startCamera);
-    bind("cameraStop", "click", stopCamera);
-    bind("cameraCapture", "click", captureCameraImage);
-
-    bind("menuButton", "click", () => {
-      document.body.classList.toggle("sidebar-open");
-    });
-
-    document.querySelectorAll("[data-page]").forEach(element => {
-      element.addEventListener("click", () => {
-        openPage(element.dataset.page);
-      });
-    });
-
-    document.querySelectorAll("[data-prompt-tool]").forEach(element => {
-      element.addEventListener("click", () => {
-        const tool = element.dataset.promptTool;
-        openPage(tool);
-      });
-    });
-
-    bind("readAloudButton", "click", () => {
-      const chat = getCurrentChat();
-      const last = chat?.messages
-        .filter(message => message.role === "assistant")
-        .at(-1);
-
-      if (last) speakText(last.content);
-    });
+    recognition.start();
   }
 
-  // ==========================================
+  $("startVoice")?.addEventListener("click", startVoiceRecognition);
+
+  $("voiceButton")?.addEventListener("click", () => {
+    startVoiceRecognition();
+    openPage("voice");
+  });
+
+  $("sendVoice")?.addEventListener("click", () => {
+    const text = $("voiceText")?.value.trim();
+
+    if (!text) {
+      toast("Speak something first.");
+      return;
+    }
+
+    $("messageInput").value = text;
+    openPage("chat");
+    sendChat();
+  });
+
+  // -----------------------------
+  // SETTINGS AND HELP
+  // -----------------------------
+
+  $("settingsButton")?.addEventListener("click", () => {
+    toast("AURIX AI personal workspace.");
+  });
+
+  $("helpButton")?.addEventListener("click", () => {
+    toast("Choose a workspace from the sidebar to get started.");
+  });
+
+  // -----------------------------
   // STARTUP
-  // ==========================================
+  // -----------------------------
 
   function initialize() {
-    initializeEvents();
+    if (state.chats.length) {
+      state.currentChat = state.chats[0].id;
+    }
+
     renderHistory();
     renderMessages();
-    checkBackend();
+    checkConnection();
 
-    console.log("AURIX AI frontend initialized.");
+    console.log("AURIX AI frontend initialized:", VERSION);
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener(
-      "DOMContentLoaded",
-      initialize
-    );
-  } else {
-    initialize();
-  }
+  initialize();
 
 })();
