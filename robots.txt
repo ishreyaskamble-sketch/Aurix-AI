@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ishreyaskamble-sketch.github.io/Aurix-AI/sitemap.xml
